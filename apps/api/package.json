@@ -9,6 +9,8 @@
   },
   "dependencies": {
     "@ai-news/auth": "workspace:*",
+    "@ai-news/block-renderer": "workspace:*",
+    "@ai-news/block-studio": "workspace:*",
     "@ai-news/database": "workspace:*",
     "@ai-news/entities": "workspace:*",
     "@ai-news/events": "workspace:*",

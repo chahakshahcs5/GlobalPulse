@@ -524,6 +524,23 @@ exports.Prisma.BlockVariantScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.BlockTemplateScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  name: 'name',
+  description: 'description',
+  category: 'category',
+  version: 'version',
+  shared: 'shared',
+  organizationId: 'organizationId',
+  createdBy: 'createdBy',
+  canvas: 'canvas',
+  variables: 'variables',
+  blocks: 'blocks',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.LiveFeedScalarFieldEnum = {
   key: 'key',
   title: 'title',
@@ -1119,6 +1136,16 @@ exports.Prisma.BlockVariantOrderByRelevanceFieldEnum = {
   createdBy: 'createdBy'
 };
 
+exports.Prisma.BlockTemplateOrderByRelevanceFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  name: 'name',
+  description: 'description',
+  category: 'category',
+  organizationId: 'organizationId',
+  createdBy: 'createdBy'
+};
+
 exports.Prisma.LiveFeedOrderByRelevanceFieldEnum = {
   key: 'key',
   title: 'title',
@@ -1430,6 +1457,7 @@ exports.Prisma.ModelName = {
   FactCheck: 'FactCheck',
   StoryShare: 'StoryShare',
   BlockVariant: 'BlockVariant',
+  BlockTemplate: 'BlockTemplate',
   LiveFeed: 'LiveFeed',
   PollVote: 'PollVote',
   Category: 'Category',

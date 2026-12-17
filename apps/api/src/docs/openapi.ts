@@ -107,6 +107,61 @@ export const openApiSpec = {
         responses: { '200': { description: 'Streamable text/event-stream' } },
       },
     },
+    '/api/block-templates': {
+      get: {
+        summary: 'List canonical and organization block templates',
+        security: [{ OAuth2: ['news:read'] }],
+        responses: { '200': { description: 'Array of BlockTemplate definitions' } },
+      },
+      post: {
+        summary: 'Create a reusable multi-block template with typed variables',
+        security: [{ OAuth2: ['news:write'] }],
+        responses: { '201': { description: 'Created BlockTemplate' } },
+      },
+    },
+    '/api/block-templates/{id}': {
+      get: {
+        summary: 'Get a block template definition by ID or slug',
+        security: [{ OAuth2: ['news:read'] }],
+        responses: { '200': { description: 'BlockTemplate definition' } },
+      },
+      put: {
+        summary: 'Update an organization block template',
+        security: [{ OAuth2: ['news:write'] }],
+        responses: { '200': { description: 'Updated BlockTemplate' } },
+      },
+      delete: {
+        summary: 'Delete an organization block template',
+        security: [{ OAuth2: ['news:write'] }],
+        responses: { '204': { description: 'Deleted' } },
+      },
+    },
+    '/api/block-templates/{id}/hydrate': {
+      post: {
+        summary: 'Dry-run data binding and Zod validation for a block template',
+        security: [{ OAuth2: ['news:read'] }],
+        responses: { '200': { description: 'Hydrated blocks and slides' } },
+      },
+    },
+    '/api/block-templates/{id}/render': {
+      post: {
+        summary:
+          'Feed data into a block template and export as HTML, Email HTML, PNG, WebP, JPEG, SVG, PDF, or upload to storage',
+        security: [{ OAuth2: ['news:read'] }],
+        responses: {
+          '200': { description: 'Rendered binary asset or base64 slide bundle' },
+          '201': { description: 'Rendered and uploaded asset URLs (when delivery=upload)' },
+        },
+      },
+    },
+    '/api/blocks/render': {
+      post: {
+        summary:
+          'Render ad-hoc block slots directly into HTML, Email HTML, PNG, WebP, JPEG, SVG, or PDF',
+        security: [{ OAuth2: ['news:read'] }],
+        responses: { '200': { description: 'Rendered asset' } },
+      },
+    },
   },
 };
 

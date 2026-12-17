@@ -216,6 +216,8 @@ export const DiagramBlockView: React.FC<{
   const diagramContent = (
     <div
       data-diagram-container="true"
+      data-mermaid-definition={cleanDef}
+      data-mermaid-theme={theme}
       className="p-4 sm:p-6 bg-slate-50/50 dark:bg-slate-950/40 overflow-x-auto min-h-[220px] flex items-center justify-center transition-all"
     >
       {viewMode === 'diagram' ? (

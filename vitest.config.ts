@@ -44,6 +44,7 @@ export default defineConfig({
       '@ai-news/api-client': path.resolve(__dirname, 'libs/api-client/src/index.ts'),
       '@ai-news/blocks-ui': path.resolve(__dirname, 'libs/blocks-ui/src/index.ts'),
       '@ai-news/block-studio': path.resolve(__dirname, 'libs/block-studio/src/index.ts'),
+      '@ai-news/block-renderer': path.resolve(__dirname, 'libs/block-renderer/src/index.ts'),
       '@ai-news/observability': path.resolve(__dirname, 'libs/observability/src/index.ts'),
       '@ai-news/jobs': path.resolve(__dirname, 'libs/jobs/src/index.ts'),
       '@ai-news/graphql': path.resolve(__dirname, 'libs/graphql/src/index.ts'),

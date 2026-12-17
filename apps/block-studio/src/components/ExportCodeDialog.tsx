@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Check, Copy, Code, FileText, Globe, X } from 'lucide-react';
+import { Check, Copy, Code, Download, FileText, Globe, Image as ImageIcon, X } from 'lucide-react';
 import type { StoryBlock } from '@ai-news/schemas';
+import { renderBlocksBase64 } from '../lib/newsroom-api';
 import type { StudioTheme } from './StudioShell';
 import { useFocusTrap } from './useFocusTrap';
 
@@ -14,7 +15,7 @@ export interface ExportCodeDialogProps {
   onClose: () => void;
 }
 
-type TabType = 'react' | 'iframe' | 'jsonld';
+type TabType = 'react' | 'iframe' | 'jsonld' | 'render';
 
 export function ExportCodeDialog({
   block,
@@ -25,6 +26,8 @@ export function ExportCodeDialog({
 }: ExportCodeDialogProps) {
   const [activeTab, setActiveTab] = useState<TabType>('react');
   const [copied, setCopied] = useState(false);
+  const [downloading, setDownloading] = useState<'png' | 'pdf' | 'html' | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
 
   React.useEffect(() => {
@@ -75,8 +78,62 @@ export function NewsArticleBlock() {
     2
   );
 
+  const renderApiSnippet = `curl -X POST "${typeof window !== 'undefined' ? window.location.origin : 'https://studio.globalpulse.news'}/api/blocks/render" \\
+  -H "Authorization: Bearer YOUR_API_TOKEN" \\
+  -H "Content-Type: application/json" \\
+  -d '${JSON.stringify(
+    {
+      blocks: [
+        { id: block.id, blockType: block.blockType, sortOrder: 0, payload: { data: block.data } },
+      ],
+      canvas: { width: 1000, theme, deviceScaleFactor: 2 },
+      format: 'png',
+      delivery: 'upload',
+    },
+    null,
+    2
+  )}'`;
+
   const currentSnippet =
-    activeTab === 'react' ? reactSnippet : activeTab === 'iframe' ? iframeSnippet : jsonLdSnippet;
+    activeTab === 'react'
+      ? reactSnippet
+      : activeTab === 'iframe'
+        ? iframeSnippet
+        : activeTab === 'jsonld'
+          ? jsonLdSnippet
+          : renderApiSnippet;
+
+  const handleQuickExport = async (format: 'png' | 'pdf' | 'html') => {
+    setDownloading(format);
+    setDownloadError(null);
+    try {
+      const res = await renderBlocksBase64({
+        blocks: [
+          { id: block.id, blockType: block.blockType, sortOrder: 0, payload: { data: block.data } },
+        ],
+        data: {},
+        canvas: { width: 1000, theme, padding: 32, gap: 16, deviceScaleFactor: 2 },
+        format,
+        flattenClientBlocks: true,
+      });
+      const binary = atob(res.bufferBase64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+      const blob = new Blob([bytes], { type: res.mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${block.blockType}.${res.extension}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setDownloadError(err instanceof Error ? err.message : 'Export failed.');
+    } finally {
+      setDownloading(null);
+    }
+  };
 
   const handleCopy = async () => {
     try {
@@ -161,9 +218,44 @@ export function NewsArticleBlock() {
             <FileText className="h-3.5 w-3.5" />
             Schema.org JSON-LD
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('render')}
+            className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-semibold transition-colors ${
+              activeTab === 'render'
+                ? 'border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400'
+                : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+            }`}
+          >
+            <ImageIcon className="h-3.5 w-3.5" />
+            Image / PDF / HTML
+          </button>
         </div>
 
         <div className="relative p-6">
+          {activeTab === 'render' && (
+            <div className="mb-4 space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {(['png', 'pdf', 'html'] as const).map((fmt) => (
+                  <button
+                    key={fmt}
+                    type="button"
+                    disabled={downloading !== null}
+                    onClick={() => void handleQuickExport(fmt)}
+                    className="flex items-center gap-1.5 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-500/20 disabled:opacity-50 dark:text-blue-300"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    {downloading === fmt
+                      ? `Rendering ${fmt.toUpperCase()}...`
+                      : `Download ${fmt.toUpperCase()}`}
+                  </button>
+                ))}
+              </div>
+              {downloadError && (
+                <p className="text-xs text-rose-600 dark:text-rose-400">{downloadError}</p>
+              )}
+            </div>
+          )}
           <pre className="max-h-72 overflow-auto rounded-xl border border-slate-200 bg-slate-900 p-4 font-mono text-xs text-slate-100 shadow-inner dark:border-slate-800">
             <code>{currentSnippet}</code>
           </pre>

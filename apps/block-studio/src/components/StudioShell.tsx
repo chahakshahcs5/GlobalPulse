@@ -20,6 +20,7 @@ import { DataInspector } from './DataInspector';
 import { getStory, reorderBlocks } from '../lib/newsroom-api';
 import { StoryBlockLoader, type BlockSource } from './StoryBlockLoader';
 import { SaveToStoryDialog } from './SaveToStoryDialog';
+import { TemplateStudioShell } from './TemplateStudioShell';
 import type { StoryContext } from './story-context';
 import { useBlockVariants } from './useBlockVariants';
 
@@ -108,6 +109,7 @@ export function StudioShell() {
   const [tab, setTab] = React.useState<InspectorTab>('form');
   const [query, setQuery] = React.useState('');
   const [chromeTheme, setChromeTheme] = React.useState<ChromeTheme>('dark');
+  const [studioMode, setStudioMode] = React.useState<'block' | 'template'>('block');
   const [sidebarOpen, setSidebarOpen] = React.useState(true);
   const [inspectorOpen, setInspectorOpen] = React.useState(true);
   const [loaderOpen, setLoaderOpen] = React.useState(false);
@@ -139,6 +141,7 @@ export function StudioShell() {
    */
   React.useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    if (params.get('mode') === 'template') setStudioMode('template');
     const storyId = params.get('story');
     const session = params.get('draft');
     if (session) setComposerSession(session);
@@ -466,6 +469,19 @@ export function StudioShell() {
       .filter((group) => group.blocks.length > 0);
   }, [query, savedVariants]);
 
+  if (studioMode === 'template') {
+    return (
+      <TemplateStudioShell
+        chromeTheme={chromeTheme}
+        darkClass={chromeDarkClass}
+        onSwitchToSingleBlock={() => setStudioMode('block')}
+        onToggleChromeTheme={() =>
+          setChromeTheme((current) => (current === 'dark' ? 'light' : 'dark'))
+        }
+      />
+    );
+  }
+
   return (
     <div
       className="grid h-screen overflow-hidden bg-[#f8fafc] dark:bg-[#080c16]"
@@ -502,6 +518,7 @@ export function StudioShell() {
           setChromeTheme((current) => (current === 'dark' ? 'light' : 'dark'))
         }
         onToggleOpen={() => setSidebarOpen((current) => !current)}
+        onSwitchToTemplateStudio={() => setStudioMode('template')}
       />
 
       <PreviewCanvas

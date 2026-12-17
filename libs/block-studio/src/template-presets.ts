@@ -1,0 +1,1329 @@
+import type { BlockTemplate } from '@ai-news/schemas';
+
+const PRESET_TIMESTAMP = '2026-01-01T00:00:00.000Z';
+
+/**
+ * Production-ready, schema-validated multi-block templates covering every major
+ * usage pattern: explainer graphics, social cards, multi-slide carousels,
+ * executive PDF reports, product comparisons, newsletters, technical specs,
+ * and vertical video frames.
+ */
+export const CANONICAL_BLOCK_TEMPLATES: BlockTemplate[] = [
+  {
+    id: 'explainer_architecture',
+    slug: 'explainer-architecture',
+    name: 'Explainer Graphic — Architecture & Metrics',
+    description:
+      'Generate crisp explainer images combining a headline, key takeaways, a Mermaid system diagram, and a highlight metric for docs, blogs, or social uploads.',
+    category: 'explainer',
+    version: 1,
+    shared: true,
+    builtIn: true,
+    createdAt: PRESET_TIMESTAMP,
+    updatedAt: PRESET_TIMESTAMP,
+    canvas: {
+      preset: 'auto',
+      width: 1200,
+      height: null,
+      padding: 48,
+      gap: 24,
+      theme: 'dark',
+      layout: 'stack',
+      columns: 1,
+      deviceScaleFactor: 2,
+      background: {
+        type: 'gradient',
+        value: 'linear-gradient(135deg, #090d1a 0%, #111b33 55%, #0b1325 100%)',
+      },
+      brand: {
+        name: '{{brandName | Engineering Brief}}',
+        accentColor: '#3b82f6',
+        headerText: '{{badge | SYSTEM EXPLAINER}}',
+        footerText: '{{footerNote | Generated with GlobalPulse Block Studio}}',
+      },
+    },
+    variables: [
+      {
+        key: 'brandName',
+        label: 'Brand / Series Name',
+        type: 'string',
+        required: false,
+        defaultValue: 'Engineering Brief',
+        example: 'CloudInfra Visuals',
+      },
+      {
+        key: 'badge',
+        label: 'Header Badge',
+        type: 'string',
+        required: false,
+        defaultValue: 'SYSTEM EXPLAINER',
+      },
+      {
+        key: 'title',
+        label: 'Main Title',
+        type: 'string',
+        required: true,
+        example: 'How Event-Driven Image Pipelines Scale to 10k Renders/Min',
+      },
+      {
+        key: 'subtitle',
+        label: 'Subtitle',
+        type: 'string',
+        required: false,
+        defaultValue: 'From structured JSON payloads to deterministic PNG and PDF assets.',
+      },
+      {
+        key: 'diagramTitle',
+        label: 'Diagram Title',
+        type: 'string',
+        required: false,
+        defaultValue: 'Rendering Pipeline Flow',
+      },
+      {
+        key: 'diagramDefinition',
+        label: 'Mermaid Diagram Syntax',
+        type: 'string',
+        required: true,
+        example:
+          'flowchart LR\n  A[App JSON Data] --> B[Template Hydrator]\n  B --> C[Block Renderer]\n  C --> D[PNG / PDF Export]\n  D --> E[Object Storage Upload]',
+      },
+      {
+        key: 'diagramCaption',
+        label: 'Diagram Caption',
+        type: 'string',
+        required: false,
+        defaultValue: 'Schema validation runs before any asset is rendered or uploaded.',
+      },
+      {
+        key: 'takeaways',
+        label: 'Key Takeaways',
+        type: 'array',
+        required: true,
+        example: [
+          'Single JSON template powers HTML, PNG, WebP, SVG, and PDF outputs.',
+          'Zod schema validation guarantees zero broken renders in production.',
+          'Deterministic 2x retina scaling produces sharp social and doc visuals.',
+        ],
+      },
+      {
+        key: 'calloutText',
+        label: 'Bottom Note',
+        type: 'string',
+        required: false,
+        defaultValue:
+          'Tip: Pass ?format=png&delivery=upload to store and receive a CDN URL in one request.',
+      },
+      {
+        key: 'footerNote',
+        label: 'Footer Attribution',
+        type: 'string',
+        required: false,
+        defaultValue: 'Generated with GlobalPulse Block Studio',
+      },
+    ],
+    blocks: [
+      {
+        id: 'header',
+        blockType: 'heading',
+        sortOrder: 0,
+        payload: {
+          data: {
+            level: 1,
+            style: 'plain',
+            text: '{{title}}',
+            subtext: '{{subtitle}}',
+          },
+        },
+      },
+      {
+        id: 'diagram',
+        blockType: 'diagram',
+        sortOrder: 1,
+        payload: {
+          data: {
+            title: '{{diagramTitle}}',
+            format: 'mermaid',
+            definition: '{{diagramDefinition}}',
+            caption: '{{diagramCaption}}',
+          },
+        },
+      },
+      {
+        id: 'summary',
+        blockType: 'summary',
+        sortOrder: 2,
+        payload: {
+          data: {
+            layout: 'grid',
+            headline: 'Why teams use this workflow',
+            bulletPoints: '{{takeaways}}',
+            sentiment: 'positive',
+          },
+        },
+      },
+      {
+        id: 'note',
+        blockType: 'callout',
+        sortOrder: 3,
+        condition: { variable: 'calloutText', truthy: true },
+        payload: {
+          data: {
+            style: 'tip',
+            title: 'Automation Ready',
+            text: '{{calloutText}}',
+          },
+        },
+      },
+    ],
+  },
+
+  {
+    id: 'social_og_card',
+    slug: 'social-og-card',
+    name: 'Open Graph / Social Preview Card (1200×630)',
+    description:
+      'Fixed 1200×630 landscape social preview card combining a bold headline and headline KPI statistic for link previews, X/Twitter, and LinkedIn.',
+    category: 'social',
+    version: 1,
+    shared: true,
+    builtIn: true,
+    createdAt: PRESET_TIMESTAMP,
+    updatedAt: PRESET_TIMESTAMP,
+    canvas: {
+      preset: 'og_image',
+      width: 1200,
+      height: 630,
+      padding: 44,
+      gap: 20,
+      theme: 'dark',
+      layout: 'grid',
+      columns: 3,
+      deviceScaleFactor: 2,
+      background: {
+        type: 'gradient',
+        value: 'linear-gradient(135deg, #0b1120 0%, #172554 100%)',
+      },
+      brand: {
+        name: '{{publisher | GlobalPulse}}',
+        accentColor: '#38bdf8',
+        headerText: '{{categoryLabel | DATA DISPATCH}}',
+        footerText: '{{domain | globalpulse.news}}',
+      },
+    },
+    variables: [
+      {
+        key: 'publisher',
+        label: 'Publisher Name',
+        type: 'string',
+        required: false,
+        defaultValue: 'GlobalPulse',
+      },
+      {
+        key: 'categoryLabel',
+        label: 'Category Tag',
+        type: 'string',
+        required: false,
+        defaultValue: 'DATA DISPATCH',
+      },
+      {
+        key: 'domain',
+        label: 'Domain / Handle',
+        type: 'string',
+        required: false,
+        defaultValue: 'globalpulse.news',
+      },
+      {
+        key: 'headline',
+        label: 'Card Headline',
+        type: 'string',
+        required: true,
+        example: 'Grid Battery Storage Costs Fell 38% Across Regional Markets',
+      },
+      {
+        key: 'subheadline',
+        label: 'Subheadline',
+        type: 'string',
+        required: false,
+        defaultValue: 'Verified utility filings across 14 regional operators in 2026.',
+      },
+      {
+        key: 'metricValue',
+        label: 'Headline Metric',
+        type: 'string',
+        required: true,
+        example: '38%',
+      },
+      {
+        key: 'metricLabel',
+        label: 'Metric Label',
+        type: 'string',
+        required: true,
+        example: 'YoY Cost Reduction',
+      },
+      {
+        key: 'metricDelta',
+        label: 'Trend Delta',
+        type: 'string',
+        required: false,
+        defaultValue: '-14.2 $/kWh vs 2025',
+      },
+    ],
+    blocks: [
+      {
+        id: 'card_heading',
+        blockType: 'heading',
+        sortOrder: 0,
+        colSpan: 2,
+        payload: {
+          data: {
+            level: 1,
+            style: 'plain',
+            text: '{{headline}}',
+            subtext: '{{subheadline}}',
+          },
+        },
+      },
+      {
+        id: 'card_stat',
+        blockType: 'statistic',
+        sortOrder: 1,
+        colSpan: 1,
+        payload: {
+          data: {
+            layout: 'card',
+            value: '{{metricValue}}',
+            label: '{{metricLabel}}',
+            trend: 'down',
+            trendValue: '{{metricDelta}}',
+          },
+        },
+      },
+    ],
+  },
+
+  {
+    id: 'carousel_5_slide',
+    slug: 'carousel-5-slide',
+    name: 'Multi-Slide Social Carousel (1080×1350)',
+    description:
+      '5-slide portrait carousel (1080×1350) designed for LinkedIn & Instagram. Exports as a 5-page PDF or 5 separate PNG slides via page breaks.',
+    category: 'carousel',
+    version: 1,
+    shared: true,
+    builtIn: true,
+    createdAt: PRESET_TIMESTAMP,
+    updatedAt: PRESET_TIMESTAMP,
+    canvas: {
+      preset: 'portrait_1080x1350',
+      width: 1080,
+      height: 1350,
+      padding: 56,
+      gap: 28,
+      theme: 'dark',
+      layout: 'stack',
+      columns: 1,
+      deviceScaleFactor: 2,
+      background: {
+        type: 'gradient',
+        value: 'linear-gradient(160deg, #090d16 0%, #0f172a 65%, #1e1b4b 100%)',
+      },
+      brand: {
+        name: '{{authorHandle | @globalpulse}}',
+        accentColor: '#818cf8',
+        headerText: '{{seriesTag | CAROUSEL BRIEFING}}',
+        footerText: '{{ctaFooter | Save & share for later}}',
+      },
+    },
+    variables: [
+      {
+        key: 'authorHandle',
+        label: 'Brand / Handle',
+        type: 'string',
+        required: false,
+        defaultValue: '@globalpulse',
+      },
+      {
+        key: 'seriesTag',
+        label: 'Series Label',
+        type: 'string',
+        required: false,
+        defaultValue: 'CAROUSEL BRIEFING',
+      },
+      {
+        key: 'ctaFooter',
+        label: 'Footer CTA',
+        type: 'string',
+        required: false,
+        defaultValue: 'Save & share for later',
+      },
+      {
+        key: 'hookTitle',
+        label: 'Slide 1 Hook Title',
+        type: 'string',
+        required: true,
+        example: 'Why 80% of Data Pipelines Fail Silently',
+      },
+      {
+        key: 'hookSubtitle',
+        label: 'Slide 1 Subtitle',
+        type: 'string',
+        required: false,
+        defaultValue: 'And the 3-step schema pattern that eliminates silent drift.',
+      },
+      {
+        key: 'statValue',
+        label: 'Slide 2 Big Number',
+        type: 'string',
+        required: true,
+        example: '4.6x',
+      },
+      {
+        key: 'statLabel',
+        label: 'Slide 2 Metric Label',
+        type: 'string',
+        required: true,
+        example: 'Faster incident detection with schema gates',
+      },
+      {
+        key: 'chartTitle',
+        label: 'Slide 3 Chart Title',
+        type: 'string',
+        required: false,
+        defaultValue: 'Weekly Failure Rate (%)',
+      },
+      {
+        key: 'chartValues',
+        label: 'Slide 3 Chart Rows',
+        type: 'array',
+        required: true,
+        example: [
+          { week: 'W1', rate: 14.2 },
+          { week: 'W2', rate: 9.8 },
+          { week: 'W3', rate: 4.1 },
+          { week: 'W4', rate: 1.4 },
+        ],
+      },
+      {
+        key: 'keyPoints',
+        label: 'Slide 4 Summary Points',
+        type: 'array',
+        required: true,
+        example: [
+          'Validate payloads at the boundary before rendering.',
+          'Version your block templates alongside application code.',
+          'Automate PNG and PDF asset generation in CI or workers.',
+        ],
+      },
+      {
+        key: 'closingQuote',
+        label: 'Slide 5 Closing Takeaway',
+        type: 'string',
+        required: true,
+        example:
+          'Good visual systems turn raw telemetry into decisions anyone can read in five seconds.',
+      },
+      {
+        key: 'quoteAuthor',
+        label: 'Quote Attribution',
+        type: 'string',
+        required: false,
+        defaultValue: 'Platform Architecture Team',
+      },
+    ],
+    blocks: [
+      {
+        id: 'slide_1_hook',
+        blockType: 'heading',
+        sortOrder: 0,
+        pageBreakAfter: true,
+        payload: {
+          data: {
+            level: 1,
+            style: 'boxed',
+            text: '{{hookTitle}}',
+            subtext: '{{hookSubtitle}}',
+          },
+        },
+      },
+      {
+        id: 'slide_2_stat',
+        blockType: 'statistic',
+        sortOrder: 1,
+        pageBreakAfter: true,
+        payload: {
+          data: {
+            layout: 'card',
+            value: '{{statValue}}',
+            label: '{{statLabel}}',
+            trend: 'up',
+            trendValue: '+360% reliability',
+          },
+        },
+      },
+      {
+        id: 'slide_3_chart',
+        blockType: 'chart',
+        sortOrder: 2,
+        pageBreakAfter: true,
+        payload: {
+          data: {
+            chartType: 'bar',
+            title: '{{chartTitle}}',
+            xAxis: { key: 'week', label: 'Week' },
+            yAxis: { label: 'Failure Rate', unit: '%' },
+            series: [{ name: 'Failure Rate', key: 'rate' }],
+            values: '{{chartValues}}',
+          },
+        },
+      },
+      {
+        id: 'slide_4_steps',
+        blockType: 'summary',
+        sortOrder: 3,
+        pageBreakAfter: true,
+        payload: {
+          data: {
+            layout: 'numbered',
+            headline: '3 Patterns That Work',
+            bulletPoints: '{{keyPoints}}',
+            sentiment: 'positive',
+          },
+        },
+      },
+      {
+        id: 'slide_5_cta',
+        blockType: 'quote',
+        sortOrder: 4,
+        payload: {
+          data: {
+            layout: 'pull',
+            quote: '{{closingQuote}}',
+            attribution: '{{quoteAuthor}}',
+          },
+        },
+      },
+    ],
+  },
+
+  {
+    id: 'executive_kpi_report',
+    slug: 'executive-kpi-report',
+    name: 'Executive Analytics Report (A4 PDF)',
+    description:
+      'Print-ready A4 portrait report with executive summary, trend chart, structured data table, and methodology callout.',
+    category: 'report',
+    version: 1,
+    shared: true,
+    builtIn: true,
+    createdAt: PRESET_TIMESTAMP,
+    updatedAt: PRESET_TIMESTAMP,
+    canvas: {
+      preset: 'a4_portrait',
+      width: 794,
+      height: null,
+      padding: 40,
+      gap: 20,
+      theme: 'light',
+      layout: 'stack',
+      columns: 1,
+      deviceScaleFactor: 2,
+      background: {
+        type: 'solid',
+        value: '#ffffff',
+      },
+      brand: {
+        name: '{{orgName | Enterprise Intelligence}}',
+        accentColor: '#2563eb',
+        headerText: '{{reportPeriod | Q4 2026 PERFORMANCE AUDIT}}',
+        footerText: '{{confidentiality | Confidential — Generated by Block Studio}}',
+      },
+    },
+    variables: [
+      {
+        key: 'orgName',
+        label: 'Organization Name',
+        type: 'string',
+        required: false,
+        defaultValue: 'Enterprise Intelligence',
+      },
+      {
+        key: 'reportPeriod',
+        label: 'Report Period',
+        type: 'string',
+        required: false,
+        defaultValue: 'Q4 2026 PERFORMANCE AUDIT',
+      },
+      {
+        key: 'confidentiality',
+        label: 'Footer Note',
+        type: 'string',
+        required: false,
+        defaultValue: 'Generated by Block Studio',
+      },
+      {
+        key: 'reportTitle',
+        label: 'Report Title',
+        type: 'string',
+        required: true,
+        example: 'Quarterly Platform Throughput & Reliability Report',
+      },
+      {
+        key: 'reportSubtitle',
+        label: 'Report Subtitle',
+        type: 'string',
+        required: false,
+        defaultValue: 'Automated export compiled from live production metrics.',
+      },
+      {
+        key: 'highlights',
+        label: 'Executive Bullet Points',
+        type: 'array',
+        required: true,
+        example: [
+          'Peak throughput increased 34% quarter-over-quarter with zero SLA breaches.',
+          'Median render latency dropped from 410ms to 185ms after cache warming.',
+          'Automated schema verification blocked 19 malformed template payloads.',
+        ],
+      },
+      {
+        key: 'trendValues',
+        label: 'Monthly Trend Data',
+        type: 'array',
+        required: true,
+        example: [
+          { month: 'Oct', rendered: 12400 },
+          { month: 'Nov', rendered: 15900 },
+          { month: 'Dec', rendered: 19800 },
+        ],
+      },
+      {
+        key: 'tableRows',
+        label: 'Breakdown Rows',
+        type: 'array',
+        required: true,
+        example: [
+          ['PNG Explainers', '28,400', '175ms', '99.98%'],
+          ['A4 PDF Reports', '11,200', '320ms', '99.95%'],
+          ['Email Digests', '8,500', '18ms', '100%'],
+        ],
+      },
+      {
+        key: 'methodologyNote',
+        label: 'Methodology Note',
+        type: 'string',
+        required: false,
+        defaultValue:
+          'All measurements reflect p50 end-to-end latency including payload validation and asset serialization.',
+      },
+    ],
+    blocks: [
+      {
+        id: 'report_title',
+        blockType: 'heading',
+        sortOrder: 0,
+        payload: {
+          data: {
+            level: 1,
+            style: 'underlined',
+            text: '{{reportTitle}}',
+            subtext: '{{reportSubtitle}}',
+          },
+        },
+      },
+      {
+        id: 'report_summary',
+        blockType: 'summary',
+        sortOrder: 1,
+        payload: {
+          data: {
+            layout: 'card',
+            headline: 'Executive Highlights',
+            bulletPoints: '{{highlights}}',
+            sentiment: 'positive',
+          },
+        },
+      },
+      {
+        id: 'report_chart',
+        blockType: 'chart',
+        sortOrder: 2,
+        payload: {
+          data: {
+            chartType: 'line',
+            title: 'Monthly Assets Generated',
+            xAxis: { key: 'month', label: 'Month', type: 'time' },
+            yAxis: { label: 'Assets', unit: 'renders' },
+            series: [{ name: 'Assets Rendered', key: 'rendered' }],
+            values: '{{trendValues}}',
+          },
+        },
+      },
+      {
+        id: 'report_table',
+        blockType: 'table',
+        sortOrder: 3,
+        payload: {
+          data: {
+            layout: 'striped',
+            title: 'Format Breakdown',
+            headers: ['Output Format', 'Volume', 'Median Latency', 'Success Rate'],
+            rows: '{{tableRows}}',
+            sortable: false,
+            filterable: false,
+            searchable: false,
+            downloadable: false,
+          },
+        },
+      },
+      {
+        id: 'report_methodology',
+        blockType: 'callout',
+        sortOrder: 4,
+        payload: {
+          data: {
+            style: 'info',
+            title: 'Methodology',
+            text: '{{methodologyNote}}',
+          },
+        },
+      },
+    ],
+  },
+
+  {
+    id: 'comparison_vs_card',
+    slug: 'comparison-vs-card',
+    name: 'Side-by-Side Comparison Graphic',
+    description:
+      'Marketing & explainer comparison card contrasting Option A vs Option B with scored criteria and a closing verdict.',
+    category: 'marketing',
+    version: 1,
+    shared: true,
+    builtIn: true,
+    createdAt: PRESET_TIMESTAMP,
+    updatedAt: PRESET_TIMESTAMP,
+    canvas: {
+      preset: 'auto',
+      width: 1200,
+      height: null,
+      padding: 44,
+      gap: 24,
+      theme: 'dark',
+      layout: 'stack',
+      columns: 1,
+      deviceScaleFactor: 2,
+      background: {
+        type: 'solid',
+        value: '#0b1020',
+      },
+      brand: {
+        name: '{{brandName | Product Architecture}}',
+        accentColor: '#10b981',
+        headerText: 'COMPARISON MATRIX',
+      },
+    },
+    variables: [
+      {
+        key: 'brandName',
+        label: 'Brand Name',
+        type: 'string',
+        required: false,
+        defaultValue: 'Product Architecture',
+      },
+      {
+        key: 'title',
+        label: 'Comparison Title',
+        type: 'string',
+        required: true,
+        example: 'Ad-Hoc HTML Scripts vs Block Studio Engine',
+      },
+      {
+        key: 'subtitle',
+        label: 'Subtitle',
+        type: 'string',
+        required: false,
+        defaultValue: 'Evaluating maintainability, visual fidelity, and multi-format exports.',
+      },
+      {
+        key: 'optionAName',
+        label: 'Option A Name',
+        type: 'string',
+        required: true,
+        example: 'Custom HTML Templates',
+      },
+      {
+        key: 'optionAPoints',
+        label: 'Option A Points',
+        type: 'array',
+        required: true,
+        example: [
+          'Duplicates CSS across every consuming project',
+          'No runtime payload validation before rendering',
+          'Manual Playwright boilerplate per service',
+        ],
+      },
+      {
+        key: 'optionAScore',
+        label: 'Option A Score',
+        type: 'number',
+        required: false,
+        defaultValue: 4,
+      },
+      {
+        key: 'optionBName',
+        label: 'Option B Name',
+        type: 'string',
+        required: true,
+        example: 'Block Studio Platform',
+      },
+      {
+        key: 'optionBPoints',
+        label: 'Option B Points',
+        type: 'array',
+        required: true,
+        example: [
+          '55+ schema-validated blocks shared across all apps',
+          'One API call exports HTML, Email, PNG, SVG, or PDF',
+          'Live visual template editor with variable bindings',
+        ],
+      },
+      {
+        key: 'optionBScore',
+        label: 'Option B Score',
+        type: 'number',
+        required: false,
+        defaultValue: 9.5,
+      },
+      {
+        key: 'verdict',
+        label: 'Verdict',
+        type: 'string',
+        required: false,
+        defaultValue:
+          'Centralizing templates into Block Studio eliminates duplicated rendering pipelines.',
+      },
+    ],
+    blocks: [
+      {
+        id: 'cmp_heading',
+        blockType: 'heading',
+        sortOrder: 0,
+        payload: {
+          data: {
+            level: 1,
+            style: 'plain',
+            text: '{{title}}',
+            subtext: '{{subtitle}}',
+          },
+        },
+      },
+      {
+        id: 'cmp_body',
+        blockType: 'comparison',
+        sortOrder: 1,
+        payload: {
+          data: {
+            layout: 'split',
+            title: 'Head-to-Head Evaluation',
+            subjectA: {
+              name: '{{optionAName}}',
+              points: '{{optionAPoints}}',
+              score: '{{optionAScore}}',
+            },
+            subjectB: {
+              name: '{{optionBName}}',
+              points: '{{optionBPoints}}',
+              score: '{{optionBScore}}',
+            },
+            verdict: '{{verdict}}',
+          },
+        },
+      },
+    ],
+  },
+
+  {
+    id: 'weekly_newsletter_digest',
+    slug: 'weekly-newsletter-digest',
+    name: 'Email Newsletter Digest (600px)',
+    description:
+      'Clean 600px light-mode digest optimized for email HTML export with lead summary, narrative paragraph, expert quote, and primary source link.',
+    category: 'newsletter',
+    version: 1,
+    shared: true,
+    builtIn: true,
+    createdAt: PRESET_TIMESTAMP,
+    updatedAt: PRESET_TIMESTAMP,
+    canvas: {
+      preset: 'email_600',
+      width: 600,
+      height: null,
+      padding: 28,
+      gap: 20,
+      theme: 'light',
+      layout: 'stack',
+      columns: 1,
+      deviceScaleFactor: 2,
+      background: {
+        type: 'solid',
+        value: '#ffffff',
+      },
+      brand: {
+        name: '{{publicationName | GlobalPulse Dispatch}}',
+        accentColor: '#2563eb',
+        headerText: '{{issueLabel | WEEKLY BRIEFING}}',
+        footerText:
+          '{{unsubscribeNote | You are receiving this digest because you subscribed to GlobalPulse.}}',
+      },
+    },
+    variables: [
+      {
+        key: 'publicationName',
+        label: 'Publication Name',
+        type: 'string',
+        required: false,
+        defaultValue: 'GlobalPulse Dispatch',
+      },
+      {
+        key: 'issueLabel',
+        label: 'Issue Tag',
+        type: 'string',
+        required: false,
+        defaultValue: 'WEEKLY BRIEFING',
+      },
+      {
+        key: 'unsubscribeNote',
+        label: 'Footer Note',
+        type: 'string',
+        required: false,
+        defaultValue: 'Sent via Block Studio Email Exporter',
+      },
+      {
+        key: 'issueTitle',
+        label: 'Issue Headline',
+        type: 'string',
+        required: true,
+        example: 'What Changed in Clean Energy Infrastructure This Week',
+      },
+      {
+        key: 'leadParagraph',
+        label: 'Opening Paragraph',
+        type: 'string',
+        required: true,
+        example:
+          'Three regional grid authorities released new interconnection timelines this week, showing storage queues shrinking by nearly a third.',
+      },
+      {
+        key: 'digestBullets',
+        label: 'Key Takeaways',
+        type: 'array',
+        required: true,
+        example: [
+          'Average interconnection wait fell from 44 months to 31 months.',
+          'Battery co-location accounted for 62% of approved projects.',
+          'Two cross-border transmission links entered testing.',
+        ],
+      },
+      {
+        key: 'featuredQuote',
+        label: 'Featured Quote',
+        type: 'string',
+        required: false,
+        defaultValue: 'Faster grid telemetry matters as much as new steel in the ground.',
+      },
+      {
+        key: 'quoteBy',
+        label: 'Quote Attribution',
+        type: 'string',
+        required: false,
+        defaultValue: 'Dr. Amara Okafor, Energy Systems Fellow',
+      },
+      {
+        key: 'sourceTitle',
+        label: 'Read More Title',
+        type: 'string',
+        required: false,
+        defaultValue: 'Full Regional Grid Telemetry Report',
+      },
+      {
+        key: 'sourceUrl',
+        label: 'Read More URL',
+        type: 'url',
+        required: false,
+        defaultValue: 'https://example.org/reports/grid-2026',
+      },
+    ],
+    blocks: [
+      {
+        id: 'mail_heading',
+        blockType: 'heading',
+        sortOrder: 0,
+        payload: {
+          data: {
+            level: 1,
+            style: 'underlined',
+            text: '{{issueTitle}}',
+          },
+        },
+      },
+      {
+        id: 'mail_lede',
+        blockType: 'paragraph',
+        sortOrder: 1,
+        payload: {
+          data: {
+            layout: 'lede',
+            text: '{{leadParagraph}}',
+            format: 'markdown',
+          },
+        },
+      },
+      {
+        id: 'mail_summary',
+        blockType: 'summary',
+        sortOrder: 2,
+        payload: {
+          data: {
+            layout: 'card',
+            headline: 'Top Takeaways',
+            bulletPoints: '{{digestBullets}}',
+            sentiment: 'neutral',
+          },
+        },
+      },
+      {
+        id: 'mail_quote',
+        blockType: 'quote',
+        sortOrder: 3,
+        condition: { variable: 'featuredQuote', truthy: true },
+        payload: {
+          data: {
+            layout: 'pull',
+            quote: '{{featuredQuote}}',
+            attribution: '{{quoteBy}}',
+          },
+        },
+      },
+      {
+        id: 'mail_source',
+        blockType: 'source',
+        sortOrder: 4,
+        condition: { variable: 'sourceUrl', truthy: true },
+        payload: {
+          data: {
+            layout: 'compact',
+            sourceId: 'src_newsletter_link',
+            title: '{{sourceTitle}}',
+            publisher: '{{publicationName}}',
+            url: '{{sourceUrl}}',
+            kind: 'report',
+          },
+        },
+      },
+    ],
+  },
+
+  {
+    id: 'tech_doc_blueprint',
+    slug: 'tech-doc-blueprint',
+    name: 'Technical Architecture & Runbook Brief',
+    description:
+      'Structured engineering documentation sheet with system sequence diagram, workflow steps, and operational spec table.',
+    category: 'documentation',
+    version: 1,
+    shared: true,
+    builtIn: true,
+    createdAt: PRESET_TIMESTAMP,
+    updatedAt: PRESET_TIMESTAMP,
+    canvas: {
+      preset: 'custom',
+      width: 960,
+      height: null,
+      padding: 40,
+      gap: 24,
+      theme: 'dark',
+      layout: 'stack',
+      columns: 1,
+      deviceScaleFactor: 2,
+      background: {
+        type: 'solid',
+        value: '#0a0f1d',
+      },
+      brand: {
+        name: '{{serviceName | Platform Docs}}',
+        accentColor: '#6366f1',
+        headerText: 'TECHNICAL SPECIFICATION',
+      },
+    },
+    variables: [
+      {
+        key: 'serviceName',
+        label: 'Service Name',
+        type: 'string',
+        required: false,
+        defaultValue: 'Platform Docs',
+      },
+      {
+        key: 'docTitle',
+        label: 'Document Title',
+        type: 'string',
+        required: true,
+        example: 'Webhook Delivery & Idempotency Blueprint',
+      },
+      {
+        key: 'docSubtitle',
+        label: 'Document Summary',
+        type: 'string',
+        required: false,
+        defaultValue: 'Architecture contract for deterministic retries and signed payloads.',
+      },
+      {
+        key: 'sequenceDiagram',
+        label: 'Sequence Diagram (Mermaid)',
+        type: 'string',
+        required: true,
+        example:
+          'sequenceDiagram\n  participant App as External App\n  participant API as Block Render API\n  participant Store as Object Storage\n  App->>API: POST /api/block-templates/:id/render\n  API->>API: Hydrate & Validate Blocks\n  API->>Store: Upload PNG / PDF\n  API-->>App: 200 OK { url, sha256 }',
+      },
+      {
+        key: 'flowSteps',
+        label: 'Operational Steps',
+        type: 'array',
+        required: true,
+        example: [
+          {
+            stepNumber: 1,
+            title: 'Validate Input',
+            description: 'Check variables and target schemas via Zod.',
+            status: 'completed',
+          },
+          {
+            stepNumber: 2,
+            title: 'Hydrate & Render',
+            description: 'Compile Tailwind styles and capture Chromium frame.',
+            status: 'completed',
+          },
+          {
+            stepNumber: 3,
+            title: 'Store & Return URL',
+            description: 'Upload artifact and return immutable link.',
+            status: 'active',
+          },
+        ],
+      },
+      {
+        key: 'specRows',
+        label: 'Spec Table Rows',
+        type: 'array',
+        required: true,
+        example: [
+          ['PNG', 'image/png', 'Retina 2x raster explainer', 'Yes'],
+          ['PDF', 'application/pdf', 'A4 / Slide deck export', 'Yes'],
+          ['HTML', 'text/html', 'Zero-dependency self-contained page', 'Yes'],
+        ],
+      },
+    ],
+    blocks: [
+      {
+        id: 'doc_heading',
+        blockType: 'heading',
+        sortOrder: 0,
+        payload: {
+          data: {
+            level: 1,
+            style: 'boxed',
+            text: '{{docTitle}}',
+            subtext: '{{docSubtitle}}',
+          },
+        },
+      },
+      {
+        id: 'doc_diagram',
+        blockType: 'diagram',
+        sortOrder: 1,
+        payload: {
+          data: {
+            title: 'Request Lifecycle',
+            format: 'sequence',
+            definition: '{{sequenceDiagram}}',
+          },
+        },
+      },
+      {
+        id: 'doc_flow',
+        blockType: 'flow',
+        sortOrder: 2,
+        payload: {
+          data: {
+            layout: 'steps',
+            title: 'Execution Stages',
+            steps: '{{flowSteps}}',
+          },
+        },
+      },
+      {
+        id: 'doc_table',
+        blockType: 'table',
+        sortOrder: 3,
+        payload: {
+          data: {
+            layout: 'bordered',
+            title: 'Supported Export Targets',
+            headers: ['Format', 'MIME Type', 'Primary Use', 'Cloud Upload'],
+            rows: '{{specRows}}',
+            sortable: false,
+            filterable: false,
+            searchable: false,
+            downloadable: false,
+          },
+        },
+      },
+    ],
+  },
+
+  {
+    id: 'video_vertical_frame',
+    slug: 'video-vertical-frame',
+    name: 'Vertical Video / Reel Storyboard Frame (1080×1920)',
+    description:
+      'High-impact 9:16 vertical frame (1080×1920) built for Reels, Shorts, and TikTok explainers or ffmpeg frame stitching.',
+    category: 'video_frame',
+    version: 1,
+    shared: true,
+    builtIn: true,
+    createdAt: PRESET_TIMESTAMP,
+    updatedAt: PRESET_TIMESTAMP,
+    canvas: {
+      preset: 'story_1080x1920',
+      width: 1080,
+      height: 1920,
+      padding: 64,
+      gap: 36,
+      theme: 'dark',
+      layout: 'stack',
+      columns: 1,
+      deviceScaleFactor: 1,
+      background: {
+        type: 'gradient',
+        value: 'linear-gradient(180deg, #060913 0%, #111827 50%, #0f172a 100%)',
+      },
+      brand: {
+        name: '{{channelName | Visual Explainers}}',
+        accentColor: '#f59e0b',
+        headerText: '{{episodeBadge | EPISODE 01}}',
+        footerText: '{{footerCta | Follow for daily breakdowns}}',
+      },
+    },
+    variables: [
+      {
+        key: 'channelName',
+        label: 'Channel Name',
+        type: 'string',
+        required: false,
+        defaultValue: 'Visual Explainers',
+      },
+      {
+        key: 'episodeBadge',
+        label: 'Episode Badge',
+        type: 'string',
+        required: false,
+        defaultValue: 'EPISODE 01',
+      },
+      {
+        key: 'footerCta',
+        label: 'Bottom Callout',
+        type: 'string',
+        required: false,
+        defaultValue: 'Follow for daily breakdowns',
+      },
+      {
+        key: 'frameTitle',
+        label: 'Hook Headline',
+        type: 'string',
+        required: true,
+        example: '3 Numbers That Explain Global Chip Supply',
+      },
+      { key: 'heroMetric', label: 'Hero Metric', type: 'string', required: true, example: '2nm' },
+      {
+        key: 'heroMetricLabel',
+        label: 'Metric Label',
+        type: 'string',
+        required: true,
+        example: 'Leading-edge lithography node entering volume',
+      },
+      {
+        key: 'timelineEvents',
+        label: 'Timeline Steps',
+        type: 'array',
+        required: true,
+        example: [
+          {
+            date: 'Step 1',
+            headline: 'Design & Verification',
+            body: 'EDA synthesis across billions of logic gates.',
+          },
+          {
+            date: 'Step 2',
+            headline: 'EUV Lithography',
+            body: 'Extreme ultraviolet patterning onto silicon wafers.',
+          },
+          {
+            date: 'Step 3',
+            headline: 'Advanced Packaging',
+            body: 'High-bandwidth memory stacked on interposers.',
+          },
+        ],
+      },
+    ],
+    blocks: [
+      {
+        id: 'reel_heading',
+        blockType: 'heading',
+        sortOrder: 0,
+        payload: {
+          data: {
+            level: 1,
+            style: 'plain',
+            text: '{{frameTitle}}',
+          },
+        },
+      },
+      {
+        id: 'reel_stat',
+        blockType: 'statistic',
+        sortOrder: 1,
+        payload: {
+          data: {
+            layout: 'card',
+            value: '{{heroMetric}}',
+            label: '{{heroMetricLabel}}',
+            trend: 'up',
+            trendValue: 'Next-gen node',
+          },
+        },
+      },
+      {
+        id: 'reel_timeline',
+        blockType: 'timeline',
+        sortOrder: 2,
+        payload: {
+          data: {
+            layout: 'vertical',
+            title: 'How It Works',
+            items: '{{timelineEvents}}',
+          },
+        },
+      },
+    ],
+  },
+];
+
+export function listCanonicalBlockTemplates(): BlockTemplate[] {
+  return CANONICAL_BLOCK_TEMPLATES;
+}
+
+export function getCanonicalBlockTemplate(idOrSlug: string): BlockTemplate | undefined {
+  return CANONICAL_BLOCK_TEMPLATES.find(
+    (template) => template.id === idOrSlug || template.slug === idOrSlug
+  );
+}

@@ -5,6 +5,24 @@
   "description": "Catalog, variants, schema-driven forms and validation for the Block Studio.",
   "main": "src/index.ts",
   "types": "src/index.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-packages.mjs --only @ai-news/block-studio"
+  },
+  "publishConfig": {
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.mjs",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "import": "./dist/index.mjs",
+        "require": "./dist/index.cjs",
+        "types": "./dist/index.d.ts"
+      }
+    }
+  },
   "dependencies": {
     "@ai-news/schemas": "workspace:*",
     "lucide-react": "^1.48.0",

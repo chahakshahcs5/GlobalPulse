@@ -26,6 +26,7 @@ import type {
   ISourceCorrectionRepository,
   ILiveFeedRepository,
   IBlockVariantRepository,
+  IBlockTemplateRepository,
   ICitizenTipRepository,
   IStoryEmbeddingRepository,
   IStoryReadRepository,
@@ -58,6 +59,7 @@ import {
   MemorySourceCorrectionRepository,
   MemoryLiveFeedRepository,
   MemoryBlockVariantRepository,
+  MemoryBlockTemplateRepository,
   MemoryCitizenTipRepository,
   MemoryStoryEmbeddingRepository,
   MemoryStoryReadRepository,
@@ -90,6 +92,7 @@ import {
   PrismaSourceCorrectionRepository,
   PrismaLiveFeedRepository,
   PrismaBlockVariantRepository,
+  PrismaBlockTemplateRepository,
   PrismaCitizenTipRepository,
   PrismaStoryEmbeddingRepository,
   PrismaStoryReadRepository,
@@ -132,6 +135,7 @@ export class DatabaseService {
   public sourceCorrections: ISourceCorrectionRepository;
   public liveFeeds: ILiveFeedRepository;
   public blockVariants: IBlockVariantRepository;
+  public blockTemplates: IBlockTemplateRepository;
   public citizenTips: ICitizenTipRepository;
   public storyEmbeddings: IStoryEmbeddingRepository;
   public storyReads: IStoryReadRepository;
@@ -163,6 +167,7 @@ export class DatabaseService {
   private memorySourceCorrections = new MemorySourceCorrectionRepository();
   private memoryLiveFeeds = new MemoryLiveFeedRepository();
   private memoryBlockVariants = new MemoryBlockVariantRepository();
+  private memoryBlockTemplates = new MemoryBlockTemplateRepository();
   private memoryCitizenTips = new MemoryCitizenTipRepository();
   private memoryStoryEmbeddings = new MemoryStoryEmbeddingRepository();
   private memoryStoryReads = new MemoryStoryReadRepository();
@@ -227,6 +232,7 @@ export class DatabaseService {
     this.sourceCorrections = this.memorySourceCorrections;
     this.liveFeeds = this.memoryLiveFeeds;
     this.blockVariants = this.memoryBlockVariants;
+    this.blockTemplates = this.memoryBlockTemplates;
     this.citizenTips = this.memoryCitizenTips;
     this.storyEmbeddings = this.memoryStoryEmbeddings;
     this.storyReads = this.memoryStoryReads;
@@ -287,6 +293,7 @@ export class DatabaseService {
         this.sourceCorrections = new PrismaSourceCorrectionRepository(getPrisma);
         this.liveFeeds = new PrismaLiveFeedRepository(getPrisma);
         this.blockVariants = new PrismaBlockVariantRepository(getPrisma);
+        this.blockTemplates = new PrismaBlockTemplateRepository(getPrisma);
         this.citizenTips = new PrismaCitizenTipRepository(getPrisma);
         this.storyEmbeddings = new PrismaStoryEmbeddingRepository(getPrisma);
         this.storyReads = new PrismaStoryReadRepository(getPrisma);
@@ -361,6 +368,7 @@ export class DatabaseService {
     const correctionSnap = this.memorySourceCorrections.snapshot();
     const liveFeedSnap = this.memoryLiveFeeds.snapshot();
     const blockVariantSnap = this.memoryBlockVariants.snapshot();
+    const blockTemplateSnap = this.memoryBlockTemplates.snapshot();
     const citizenTipSnap = this.memoryCitizenTips.snapshot();
     const storyEmbeddingSnap = this.memoryStoryEmbeddings.snapshot();
     const storyReadSnap = this.memoryStoryReads.snapshot();
@@ -396,6 +404,7 @@ export class DatabaseService {
       this.memorySourceCorrections.restore(correctionSnap);
       this.memoryLiveFeeds.restore(liveFeedSnap);
       this.memoryBlockVariants.restore(blockVariantSnap);
+      this.memoryBlockTemplates.restore(blockTemplateSnap);
       this.memoryCitizenTips.restore(citizenTipSnap);
       this.memoryStoryEmbeddings.restore(storyEmbeddingSnap);
       this.memoryStoryReads.restore(storyReadSnap);
@@ -445,6 +454,7 @@ export class DatabaseService {
     this.memorySourceCorrections.clear();
     this.memoryLiveFeeds.clear();
     this.memoryBlockVariants.clear();
+    this.memoryBlockTemplates.clear();
     this.memoryCitizenTips.clear();
     this.memoryStoryEmbeddings.clear();
     this.memoryStoryReads.clear();

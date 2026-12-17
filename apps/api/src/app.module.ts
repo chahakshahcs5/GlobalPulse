@@ -33,6 +33,7 @@ import { LocalizationModule } from './modules/localization/localization.module';
 import { WeatherModule } from './modules/weather/weather.module';
 import { LiveModule } from './modules/live/live.module';
 import { BlockVariantModule } from './modules/block-variants/block-variant.module';
+import { BlockTemplatesModule } from './modules/block-templates/block-templates.module';
 import { IntelligenceModule } from './modules/intelligence/intelligence.module';
 import { MetricsModule } from './modules/metrics/metrics.module';
 import { TipsModule } from './modules/tips/tips.module';
@@ -108,6 +109,7 @@ import type { FastifyRequest } from 'fastify';
     IntelligenceModule,
     LiveModule,
     BlockVariantModule,
+    BlockTemplatesModule,
     MetricsModule,
     TipsModule,
     McpToolsModule,

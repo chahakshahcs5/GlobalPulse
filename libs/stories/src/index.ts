@@ -11,6 +11,7 @@ export * from './template.service';
 export * from './liveblog.service';
 export * from './live-feed.service';
 export * from './block-variant.service';
+export * from './block-template.service';
 export * from './fact-check.service';
 export * from './collaboration.service';
 export * from './newsletter.service';

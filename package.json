@@ -33,6 +33,7 @@
   },
   "scripts": {
     "build": "nx run-many --target=build",
+    "build:packages": "node scripts/build-packages.mjs",
     "test": "vitest run tests/unit tests/integration",
     "test:unit": "vitest run tests/unit --maxWorkers=4",
     "test:integration": "vitest run tests/integration",

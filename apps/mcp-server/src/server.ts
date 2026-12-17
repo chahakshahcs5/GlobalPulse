@@ -19,6 +19,7 @@ import { registerUserTools } from './tools/user.tools';
 import { registerSyndicationTools } from './tools/syndication.tools';
 import { registerClusteringTools } from './tools/clustering.tools';
 import { registerTemplateTools } from './tools/template.tools';
+import { registerBlockTemplateTools } from './tools/block-template.tools';
 import { registerLiveblogTools } from './tools/liveblog.tools';
 import { registerFactCheckTools } from './tools/fact-check.tools';
 import { registerEditorialTools } from './tools/editorial.tools';
@@ -134,6 +135,7 @@ export function createMcpApp(database: DatabaseService = db): McpServerApp {
     registerSyndicationTools(targetServer, database, getPrincipal);
     registerClusteringTools(targetServer, database, getPrincipal);
     registerTemplateTools(targetServer, database, getPrincipal);
+    registerBlockTemplateTools(targetServer, database, getPrincipal);
     registerLiveblogTools(targetServer, database, getPrincipal);
     registerFactCheckTools(targetServer, database, getPrincipal);
     registerEditorialTools(targetServer, database, getPrincipal);

@@ -696,6 +696,31 @@ model BlockVariant {
   @@map("block_variants")
 }
 
+/// A reusable multi-block template with typed variables and export canvas settings.
+///
+/// External applications and AI agents feed structured JSON into these templates
+/// and render them to HTML, Email HTML, PNG/WebP, SVG, or PDF.
+model BlockTemplate {
+  id             String   @id
+  slug           String   @unique
+  name           String
+  description    String   @default("")
+  category       String   @default("custom")
+  version        Int      @default(1)
+  shared         Boolean  @default(true)
+  organizationId String?
+  createdBy      String?
+  canvas         Json     @default("{}")
+  variables      Json     @default("[]")
+  blocks         Json     @default("[]")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([category])
+  @@index([organizationId])
+  @@map("block_templates")
+}
+
 /// A live feed backing `live_data` and `live_ticker` story blocks.
 ///
 /// Feeds are stored outside the story payload so a published story can pick

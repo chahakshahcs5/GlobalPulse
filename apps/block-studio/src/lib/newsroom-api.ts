@@ -45,6 +45,25 @@ export {
   updateBlockVariant,
 } from '@ai-news/api-client';
 export type { BlockVariant, BlockVariantInput } from '@ai-news/api-client';
+/** Reusable multi-block templates & multi-format rendering. */
+export {
+  createBlockTemplate,
+  deleteBlockTemplate,
+  downloadBlockTemplateBinary,
+  getBlockTemplate,
+  hydrateBlockTemplate,
+  listBlockTemplates,
+  renderAndUploadBlockTemplate,
+  renderAndUploadBlocks,
+  renderBlockTemplateBase64,
+  renderBlocksBase64,
+  updateBlockTemplate,
+} from '@ai-news/api-client';
+export type {
+  RenderedBase64Response,
+  RenderedBase64Slide,
+  UploadedRenderResponse,
+} from '@ai-news/api-client';
 
 /** Search the newsroom's stories. */
 export async function searchStories(

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, Moon, PanelLeft, Search, Sun } from 'lucide-react';
+import { ChevronDown, ChevronRight, Layers, Moon, PanelLeft, Search, Sun } from 'lucide-react';
 import type { StudioCategoryGroup } from '@ai-news/block-studio';
 import type { StoryBlock } from '@ai-news/schemas';
 import type { ChromeTheme } from './StudioShell';
@@ -27,6 +27,7 @@ interface BlockSidebarProps {
   onSelectType: (type: string) => void;
   onToggleChromeTheme: () => void;
   onToggleOpen: () => void;
+  onSwitchToTemplateStudio?: () => void;
 }
 
 /**
@@ -133,6 +134,7 @@ export function BlockSidebar({
   onSelectType,
   onToggleChromeTheme,
   onToggleOpen,
+  onSwitchToTemplateStudio,
 }: BlockSidebarProps) {
   const total = categories.reduce((count, group) => count + group.blocks.length, 0);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
@@ -208,6 +210,25 @@ export function BlockSidebar({
             )}
           </button>
         </div>
+
+        {onSwitchToTemplateStudio && (
+          <div className="mt-3 flex items-center gap-1 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-900">
+            <button
+              type="button"
+              className="flex-1 rounded-md bg-blue-600 px-2 py-1 text-[11px] font-bold text-white"
+            >
+              Single Block
+            </button>
+            <button
+              type="button"
+              onClick={onSwitchToTemplateStudio}
+              className="flex flex-1 items-center justify-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+            >
+              <Layers className="h-3 w-3" />
+              Templates
+            </button>
+          </div>
+        )}
 
         <div className="relative mt-3">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
