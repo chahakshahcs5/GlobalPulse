@@ -47,7 +47,11 @@ export class BlockVariantController {
     @Query('blockType') blockType: string | undefined,
     @Principal() principal: AuthenticatedPrincipal
   ): Promise<BlockVariant[]> {
-    return this.variants.list(blockType, { organizationId: principal.organizationId });
+    return this.variants.list(blockType, {
+      organizationId: principal.organizationId,
+      userId: principal.id,
+      isAdmin: principal.role === 'admin' || principal.scopes.includes('news:admin'),
+    });
   }
 
   @Get(':id')
@@ -56,7 +60,11 @@ export class BlockVariantController {
     @Param('id') id: string,
     @Principal() principal: AuthenticatedPrincipal
   ): Promise<BlockVariant> {
-    const variant = await this.variants.get(id, { organizationId: principal.organizationId });
+    const variant = await this.variants.get(id, {
+      organizationId: principal.organizationId,
+      userId: principal.id,
+      isAdmin: principal.role === 'admin' || principal.scopes.includes('news:admin'),
+    });
     if (!variant) {
       throw new ValidationError(`No block variant registered for id "${id}"`);
     }
@@ -86,7 +94,9 @@ export class BlockVariantController {
     }
     return this.variants.create(parsed.data as BlockVariantInput, {
       organizationId: principal.organizationId,
+      userId: principal.id,
       authorId: principal.id,
+      isAdmin: principal.role === 'admin' || principal.scopes.includes('news:admin'),
     });
   }
 
@@ -110,6 +120,8 @@ export class BlockVariantController {
 
     const variant = await this.variants.update(id, parsed.data as BlockVariantUpdate, {
       organizationId: principal.organizationId,
+      userId: principal.id,
+      isAdmin: principal.role === 'admin' || principal.scopes.includes('news:admin'),
     });
     if (!variant) {
       throw new ValidationError(`No block variant registered for id "${id}"`);
@@ -125,6 +137,10 @@ export class BlockVariantController {
     @Param('id') id: string,
     @Principal() principal: AuthenticatedPrincipal
   ): Promise<void> {
-    await this.variants.delete(id, { organizationId: principal.organizationId });
+    await this.variants.delete(id, {
+      organizationId: principal.organizationId,
+      userId: principal.id,
+      isAdmin: principal.role === 'admin' || principal.scopes.includes('news:admin'),
+    });
   }
 }

@@ -1,3 +1,9 @@
+import type { ResourceVisibility } from '@ai-news/schemas';
+import {
+  normalizeRecordVisibility,
+  prismaVisibilityWhere,
+  type ResourceAccessScope,
+} from '../../interfaces/resource-scope';
 import type {
   BlockVariantRecord,
   IBlockVariantRepository,
@@ -9,6 +15,7 @@ interface PrismaBlockVariantRow {
   label: string;
   description?: string | null;
   data: unknown;
+  visibility?: string | null;
   shared: boolean;
   organizationId?: string | null;
   createdBy?: string | null;
@@ -49,13 +56,19 @@ export class PrismaBlockVariantRepository implements IBlockVariantRepository {
         ? (row.data as Record<string, unknown>)
         : {};
 
+    const vis = normalizeRecordVisibility(
+      row.visibility as ResourceVisibility | undefined,
+      row.shared,
+      'organization'
+    );
     return {
       id: row.id,
       blockType: row.blockType,
       label: row.label,
       description: row.description ?? undefined,
       data,
-      shared: row.shared ?? true,
+      visibility: vis,
+      shared: vis !== 'private' ? (row.shared ?? vis === 'public') : false,
       organizationId: row.organizationId ?? undefined,
       createdBy: row.createdBy ?? undefined,
       createdAt:
@@ -65,26 +78,16 @@ export class PrismaBlockVariantRepository implements IBlockVariantRepository {
     };
   }
 
-  /**
-   * The variants an organisation may see.
-   *
-   * A shared variant belongs to everybody; a private one belongs to the
-   * organisation that made it.
-   */
-  private visibleWhere(organizationId?: string): Record<string, unknown> {
-    if (!organizationId) return {};
-    return {
-      OR: [{ shared: true }, { organizationId }],
-    };
-  }
-
-  async list(blockType?: string, organizationId?: string): Promise<BlockVariantRecord[]> {
+  async list(
+    blockType?: string,
+    scope?: string | ResourceAccessScope
+  ): Promise<BlockVariantRecord[]> {
     if (!this.variantClient) return [];
     try {
       const rows = await this.variantClient.findMany({
         where: {
           ...(blockType ? { blockType } : {}),
-          ...this.visibleWhere(organizationId),
+          ...prismaVisibilityWhere(scope),
         },
         orderBy: [{ blockType: 'asc' }, { label: 'asc' }],
       });
@@ -94,11 +97,14 @@ export class PrismaBlockVariantRepository implements IBlockVariantRepository {
     }
   }
 
-  async findById(id: string, organizationId?: string): Promise<BlockVariantRecord | null> {
+  async findById(
+    id: string,
+    scope?: string | ResourceAccessScope
+  ): Promise<BlockVariantRecord | null> {
     if (!this.variantClient) return null;
     try {
       const row = await this.variantClient.findFirst({
-        where: { id, ...this.visibleWhere(organizationId) },
+        where: { AND: [{ id }, prismaVisibilityWhere(scope)] },
       });
       return row ? this.mapVariant(row) : null;
     } catch {
@@ -116,6 +122,7 @@ export class PrismaBlockVariantRepository implements IBlockVariantRepository {
           label: variant.label,
           description: variant.description ?? null,
           data: variant.data,
+          visibility: variant.visibility ?? 'organization',
           shared: variant.shared,
           organizationId: variant.organizationId ?? null,
           createdBy: variant.createdBy ?? null,
@@ -138,6 +145,7 @@ export class PrismaBlockVariantRepository implements IBlockVariantRepository {
           label: variant.label,
           description: variant.description ?? null,
           data: variant.data,
+          visibility: variant.visibility ?? 'organization',
           shared: variant.shared,
           updatedAt: new Date(variant.updatedAt),
         },
@@ -148,11 +156,11 @@ export class PrismaBlockVariantRepository implements IBlockVariantRepository {
     }
   }
 
-  async delete(id: string, organizationId?: string): Promise<boolean> {
+  async delete(id: string, scope?: string | ResourceAccessScope): Promise<boolean> {
     if (!this.variantClient) return false;
     try {
       const existing = await this.variantClient.findFirst({
-        where: { id, ...this.visibleWhere(organizationId) },
+        where: { AND: [{ id }, prismaVisibilityWhere(scope)] },
       });
       if (!existing) return false;
       await this.variantClient.delete({ where: { id } });

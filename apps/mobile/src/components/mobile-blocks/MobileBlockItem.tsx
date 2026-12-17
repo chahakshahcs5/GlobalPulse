@@ -12,6 +12,8 @@ import {
   TimelineBlockItem,
   MapBlockItem,
   Map3DBlockItem,
+  GeoStoryBlockItem,
+  CustomBlockItem,
   StatisticBlockItem,
   TableBlockItem,
   UncertaintyBlockItem,
@@ -109,6 +111,8 @@ export function MobileBlockItem({ block, storyId }: MobileBlockItemProps) {
       return <MapBlockItem block={block} />;
     case 'map_3d':
       return <Map3DBlockItem block={block} />;
+    case 'geo_story':
+      return <GeoStoryBlockItem block={block} />;
     case 'statistic':
       return <StatisticBlockItem block={block} />;
     case 'table':
@@ -217,6 +221,8 @@ export function MobileBlockItem({ block, storyId }: MobileBlockItemProps) {
       return <MotionChartBlockItem block={block} />;
     case 'sandbox':
       return <SandboxBlockItem block={block} />;
+    case 'custom_block':
+      return <CustomBlockItem block={block} />;
     case 'scene_3d':
       return <Scene3DBlockItem block={block} />;
     default:

@@ -170,6 +170,7 @@ export const AnimatedMapBlockView: React.FC<{
           config={config}
           points={points}
           fitTo={fitTo}
+          fallbackSvg={svg}
           height={450}
           onFallback={setFallback}
         />

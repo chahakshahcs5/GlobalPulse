@@ -15,8 +15,8 @@ import {
 import type { FastifyReply } from 'fastify';
 import { AuthService, type AuthenticatedPrincipal } from '@ai-news/auth';
 import { db } from '@ai-news/database';
-import { BlockTemplateService } from '@ai-news/stories';
-import { exportTemplate, exportTemplateSlots, uploadExportedAsset } from '@ai-news/block-renderer';
+import { BlockTemplateService, CustomBlockService } from '@ai-news/stories';
+import { exportTemplate, exportTemplateSlots } from '@ai-news/block-renderer';
 import { hydrateTemplate } from '@ai-news/block-studio';
 import {
   BlockTemplateInputSchema,
@@ -29,33 +29,31 @@ import {
 } from '@ai-news/schemas';
 import { NotFoundError, ValidationError } from '@ai-news/shared';
 import { NestAuthGuard, RequireScope, Roles, Principal } from '../../common/auth.guard';
-
-function safeDownloadFilename(raw: string | undefined, fallback: string, ext: string): string {
-  const base = (raw || fallback)
-    .toLowerCase()
-    .replace(/[^a-z0-9_.-]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 120);
-  const stem = base.replace(/\.[a-z0-9]+$/i, '') || 'render';
-  return `${stem}.${ext}`;
-}
+import { principalAccessContext, sendRenderedAssetReply } from './render-response.helper';
 
 @Controller('api')
 @UseGuards(NestAuthGuard)
 export class BlockTemplatesController {
   private readonly templates: BlockTemplateService;
+  private readonly customBlocks: CustomBlockService;
 
   constructor() {
     this.templates = new BlockTemplateService(db);
+    this.customBlocks = new CustomBlockService(db);
   }
 
   @Get('block-templates')
   @RequireScope('news:read')
   async list(
     @Query('category') category: string | undefined,
+    @Query('mineOnly') mineOnly: string | undefined,
     @Principal() principal: AuthenticatedPrincipal
   ): Promise<BlockTemplate[]> {
-    return this.templates.list(category, { organizationId: principal.organizationId });
+    const list = await this.templates.list(category, principalAccessContext(principal));
+    if (mineOnly === 'true') {
+      return list.filter((t) => !t.builtIn && t.createdBy === principal.id);
+    }
+    return list;
   }
 
   @Get('block-templates/:id')
@@ -64,7 +62,7 @@ export class BlockTemplatesController {
     @Param('id') id: string,
     @Principal() principal: AuthenticatedPrincipal
   ): Promise<BlockTemplate> {
-    const template = await this.templates.get(id, { organizationId: principal.organizationId });
+    const template = await this.templates.get(id, principalAccessContext(principal));
     if (!template) {
       throw new NotFoundError('BlockTemplate', id);
     }
@@ -88,10 +86,10 @@ export class BlockTemplatesController {
         parsed.error.issues
       );
     }
-    return this.templates.create(parsed.data as BlockTemplateInput, {
-      organizationId: principal.organizationId,
-      authorId: principal.id,
-    });
+    return this.templates.create(
+      parsed.data as BlockTemplateInput,
+      principalAccessContext(principal)
+    );
   }
 
   @Put('block-templates/:id')
@@ -112,9 +110,11 @@ export class BlockTemplatesController {
         parsed.error.issues
       );
     }
-    const updated = await this.templates.update(id, parsed.data as BlockTemplateUpdate, {
-      organizationId: principal.organizationId,
-    });
+    const updated = await this.templates.update(
+      id,
+      parsed.data as BlockTemplateUpdate,
+      principalAccessContext(principal)
+    );
     if (!updated) {
       throw new NotFoundError('BlockTemplate', id);
     }
@@ -129,7 +129,7 @@ export class BlockTemplatesController {
     @Param('id') id: string,
     @Principal() principal: AuthenticatedPrincipal
   ): Promise<void> {
-    const removed = await this.templates.delete(id, { organizationId: principal.organizationId });
+    const removed = await this.templates.delete(id, principalAccessContext(principal));
     if (!removed) {
       throw new NotFoundError('BlockTemplate', id);
     }
@@ -147,16 +147,19 @@ export class BlockTemplatesController {
     if (!parsed.success) {
       throw new ValidationError('Invalid hydrate payload.', parsed.error.issues);
     }
-    const template = await this.templates.get(id, { organizationId: principal.organizationId });
+    const ctx = principalAccessContext(principal);
+    const template = await this.templates.get(id, ctx);
     if (!template) {
       throw new NotFoundError('BlockTemplate', id);
     }
+    const customBlocks = await this.customBlocks.list(undefined, ctx);
     return hydrateTemplate(template, parsed.data.data ?? {}, {
       theme: parsed.data.theme,
       width: parsed.data.width,
       height: parsed.data.height,
       deviceScaleFactor: parsed.data.deviceScaleFactor,
       brand: parsed.data.brand,
+      customBlocks,
     });
   }
 
@@ -183,11 +186,13 @@ export class BlockTemplatesController {
       AuthService.requireScope(principal, 'news:media');
     }
 
-    const template = await this.templates.get(id, { organizationId: principal.organizationId });
+    const ctx = principalAccessContext(principal);
+    const template = await this.templates.get(id, ctx);
     if (!template) {
       throw new NotFoundError('BlockTemplate', id);
     }
 
+    const customBlocks = await this.customBlocks.list(undefined, ctx);
     const exported = await exportTemplate(template, req.data, {
       format: req.format,
       theme: req.theme,
@@ -195,11 +200,13 @@ export class BlockTemplatesController {
       height: req.height,
       deviceScaleFactor: req.deviceScaleFactor,
       flattenClientBlocks: req.flattenClientBlocks,
+      interactive: req.interactive,
       splitSlides: req.splitSlides,
       brand: req.brand,
+      customBlocks,
     });
 
-    await this.sendRenderedResponse(reply, exported, {
+    await sendRenderedAssetReply(reply, exported, {
       delivery: req.delivery,
       filenamePrefix: req.filename || template.slug,
       organizationId: principal.organizationId,
@@ -231,80 +238,21 @@ export class BlockTemplatesController {
       AuthService.requireScope(principal, 'news:media');
     }
 
+    const customBlocks = await this.customBlocks.list(undefined, principalAccessContext(principal));
     const exported = await exportTemplateSlots(req.blocks, req.data, req.canvas ?? {}, {
       format: req.format,
       flattenClientBlocks: req.flattenClientBlocks,
+      interactive: req.interactive,
       splitSlides: req.splitSlides,
       title: req.filename || 'Block Render',
+      customBlocks,
     });
 
-    await this.sendRenderedResponse(reply, exported, {
+    await sendRenderedAssetReply(reply, exported, {
       delivery: req.delivery,
       filenamePrefix: req.filename || 'blocks-render',
       organizationId: principal.organizationId,
       altText: req.filename || 'Rendered block asset',
     });
-  }
-
-  private async sendRenderedResponse(
-    reply: FastifyReply,
-    exported: Awaited<ReturnType<typeof exportTemplate>>,
-    meta: {
-      delivery: 'binary' | 'base64' | 'upload';
-      filenamePrefix: string;
-      organizationId: string;
-      altText?: string;
-      caption?: string;
-      templateId?: string;
-    }
-  ): Promise<void> {
-    if (meta.delivery === 'upload') {
-      const uploaded = await uploadExportedAsset(exported, {
-        organizationId: meta.organizationId,
-        filenamePrefix: meta.filenamePrefix,
-        altText: meta.altText,
-        caption: meta.caption,
-      });
-      reply.status(HttpStatus.CREATED).send({
-        ...uploaded,
-        templateId: meta.templateId,
-        slideCount: exported.slideCount,
-        durationMs: exported.durationMs,
-      });
-      return;
-    }
-
-    if (meta.delivery === 'base64') {
-      reply.status(HttpStatus.OK).send({
-        templateId: meta.templateId,
-        format: exported.format,
-        mimeType: exported.mimeType,
-        extension: exported.extension,
-        width: exported.width,
-        height: exported.height,
-        slideCount: exported.slideCount,
-        durationMs: exported.durationMs,
-        bufferBase64: exported.buffer.toString('base64'),
-        slides: exported.slides?.map((slide) => ({
-          index: slide.index,
-          mimeType: slide.mimeType,
-          width: slide.width,
-          height: slide.height,
-          bufferBase64: slide.buffer.toString('base64'),
-        })),
-      });
-      return;
-    }
-
-    const filename = safeDownloadFilename(meta.filenamePrefix, 'render', exported.extension);
-    reply
-      .status(HttpStatus.OK)
-      .header('Content-Type', exported.mimeType)
-      .header('Content-Disposition', `inline; filename="${filename}"`)
-      .header('X-Render-Width', String(exported.width))
-      .header('X-Render-Height', String(exported.height ?? 'auto'))
-      .header('X-Render-Slides', String(exported.slideCount))
-      .header('X-Render-Duration-Ms', String(exported.durationMs))
-      .send(exported.buffer);
   }
 }

@@ -6,6 +6,8 @@ import type {
   TimelineBlock,
   MapBlock,
   Map3DBlock,
+  GeoStoryBlock,
+  CustomBlock,
   StatisticBlock,
   TableBlock,
   UncertaintyBlock,
@@ -175,6 +177,86 @@ export function Map3DBlockItem({ block }: { block: Map3DBlock }) {
             <View key={idx} style={styles.markerRow}>
               <Text style={styles.markerPin}>◉</Text>
               <Text style={styles.markerTitle}>{m.title || ''}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+      {data.caption ? <Text style={styles.intelText}>{data.caption}</Text> : null}
+    </View>
+  );
+}
+
+/**
+ * Programmable multi-scene geospatial story rendered natively as a scene breakdown
+ * on mobile where WebGL/MapLibre map tiles are substituted with key waypoints.
+ */
+export function GeoStoryBlockItem({ block }: { block: GeoStoryBlock }) {
+  const data = block.data || {};
+  const scenes = data.scenes || [];
+  const firstCamera = scenes[0]?.camera;
+
+  return (
+    <View style={styles.mediaCard}>
+      <View style={styles.cardHeader}>
+        <Text style={styles.cardTypeBadge}>GEO STORY</Text>
+        <Text style={styles.cardMetaText}>
+          {scenes.length} {scenes.length === 1 ? 'Scene' : 'Scenes'}
+        </Text>
+      </View>
+      <Text style={styles.cardTitle}>{data.title || 'Geospatial Story'}</Text>
+      {data.subtitle ? <Text style={styles.cardSubtitle}>{data.subtitle}</Text> : null}
+      {firstCamera && (
+        <Text style={styles.cardSubtitle}>
+          Focus:{' '}
+          {`${Math.abs(firstCamera.latitude).toFixed(2)}°${firstCamera.latitude >= 0 ? 'N' : 'S'}, ${Math.abs(firstCamera.longitude).toFixed(2)}°${firstCamera.longitude >= 0 ? 'E' : 'W'}`}
+        </Text>
+      )}
+      {scenes.length > 0 && (
+        <View style={styles.markerContainer}>
+          {scenes.map((scene, idx) => (
+            <View key={scene.id || idx} style={styles.markerRow}>
+              <Text style={styles.markerPin}>{`${idx + 1}.`}</Text>
+              <Text style={styles.markerTitle}>
+                {scene.title}
+                {scene.narration ? ` — ${scene.narration}` : ''}
+              </Text>
+            </View>
+          ))}
+        </View>
+      )}
+      {data.sourceAttribution ? (
+        <Text style={styles.intelText}>Source: {data.sourceAttribution}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * User-defined custom block rendered natively as a clean structured summary
+ * card on mobile.
+ */
+export function CustomBlockItem({ block }: { block: CustomBlock }) {
+  const data = block.data || {};
+  const fields = Object.entries(data.payload || {}).slice(0, 8);
+
+  return (
+    <View style={styles.mediaCard}>
+      <View style={styles.cardHeader}>
+        <Text style={styles.cardTypeBadge}>
+          {(data.customBlockType || 'CUSTOM BLOCK').toUpperCase()}
+        </Text>
+        <Text style={styles.cardMetaText}>{data.renderMode || 'html_template'}</Text>
+      </View>
+      <Text style={styles.cardTitle}>{data.title || data.name || data.customBlockType}</Text>
+      {data.subtitle ? <Text style={styles.cardSubtitle}>{data.subtitle}</Text> : null}
+      {fields.length > 0 && (
+        <View style={styles.markerContainer}>
+          {fields.map(([k, v]) => (
+            <View key={k} style={styles.markerRow}>
+              <Text style={styles.markerPin}>▪</Text>
+              <Text style={styles.markerTitle}>
+                {k}: {typeof v === 'object' ? JSON.stringify(v) : String(v)}
+              </Text>
             </View>
           ))}
         </View>

@@ -308,6 +308,25 @@ export function extractTextContent(blocks: StoryBlock[]): string {
           if (marker.description) fragments.push(marker.description);
         }
         break;
+      case 'geo_story':
+        if (block.data.title) fragments.push(block.data.title);
+        if (block.data.subtitle) fragments.push(block.data.subtitle);
+        for (const scene of block.data.scenes ?? []) {
+          fragments.push(scene.title);
+          if (scene.narration) fragments.push(scene.narration);
+        }
+        for (const marker of block.data.markers ?? []) {
+          fragments.push(marker.title);
+          if (marker.description) fragments.push(marker.description);
+        }
+        break;
+      case 'custom_block':
+        if (block.data.name) fragments.push(block.data.name);
+        if (block.data.title) fragments.push(block.data.title);
+        if (block.data.subtitle) fragments.push(block.data.subtitle);
+        if (block.data.caption) fragments.push(block.data.caption);
+        if (block.data.accessibilityText) fragments.push(block.data.accessibilityText);
+        break;
       default:
         break;
     }

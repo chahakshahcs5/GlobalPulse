@@ -3,11 +3,13 @@
 import React from 'react';
 import type { Map3DBlock } from '@ai-news/schemas';
 import {
+  GeoSvgRenderer,
   buildExtrusionSpecs,
   buildLayerSpecs,
   buildMapConfig,
   buildMarkerSpecs,
   TERRAIN_SOURCE,
+  type GeoLayer,
 } from '@ai-news/media';
 import { MapCanvas } from './MapCanvas';
 
@@ -70,7 +72,7 @@ function extrusionCoordinates(
 export const Map3DBlockView: React.FC<{
   data: Map3DBlock['data'];
   theme?: 'dark' | 'light';
-}> = ({ data }) => {
+}> = ({ data, theme = 'dark' }) => {
   const {
     title,
     subtitle,
@@ -128,6 +130,59 @@ export const Map3DBlockView: React.FC<{
     [resolvedScene, extrusions]
   );
 
+  const fallbackSvg = React.useMemo(
+    () =>
+      GeoSvgRenderer.render(
+        {
+          title,
+          subtitle,
+          style,
+          projection: resolvedScene === 'globe' ? 'globe' : 'mercator',
+          camera: {
+            longitude: center?.[0] ?? 15,
+            latitude: center?.[1] ?? 20,
+            zoom: zoom ?? 3,
+            pitch,
+            bearing,
+          },
+          layers: [
+            ...(layers ?? []).map((l): GeoLayer => ({ ...l })),
+            ...(extrusions ?? []).map((e): GeoLayer => ({
+              id: e.id,
+              type: 'fill-extrusion',
+              geojson: e.geojson,
+              property: e.heightKey,
+              color: e.color,
+              colorScale: e.colorScale,
+            })),
+          ],
+          markers: markers?.map((m) => ({
+            coordinates: m.coordinates,
+            title: m.title,
+            description: m.description,
+            severity: m.severity,
+          })),
+          annotations: data.annotations,
+        },
+        { width: 860, height: 500, theme }
+      ),
+    [
+      title,
+      subtitle,
+      style,
+      resolvedScene,
+      center,
+      zoom,
+      pitch,
+      bearing,
+      layers,
+      extrusions,
+      markers,
+      data.annotations,
+      theme,
+    ]
+  );
+
   return (
     <figure className="my-8 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
       {(title || subtitle) && (
@@ -140,14 +195,16 @@ export const Map3DBlockView: React.FC<{
       )}
 
       {fallback ? (
-        <div className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">
-          This three-dimensional map could not be drawn here. {fallback}
+        <div className="p-3">
+          <div dangerouslySetInnerHTML={{ __html: fallbackSvg }} />
         </div>
       ) : (
         <MapCanvas
           config={config}
           layers={drawnLayers}
           markers={drawnMarkers}
+          buildings3d={data.buildings3d}
+          fallbackSvg={fallbackSvg}
           fitTo={fitTo}
           maxFitZoom={resolvedScene === 'extruded' ? 15 : 12}
           terrainExaggeration={terrainExaggeration ?? 1.2}

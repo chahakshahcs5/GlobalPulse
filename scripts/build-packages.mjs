@@ -58,6 +58,15 @@ const ignoreCssPlugin = {
   },
 };
 
+const browserMediaAliasPlugin = {
+  name: 'browser-media-alias',
+  setup(build) {
+    build.onResolve({ filter: /^@ai-news\/media$/ }, () => ({
+      path: join(ROOT, 'libs', 'media', 'src', 'maps', 'browser.ts'),
+    }));
+  },
+};
+
 function externalDepsFor(pkgDir) {
   const pkgJson = JSON.parse(readFileSync(join(ROOT, pkgDir, 'package.json'), 'utf8'));
   return [
@@ -190,6 +199,23 @@ async function buildPackage(pkg) {
         format: 'iife',
         platform: 'browser',
         target: ['es2020'],
+        minify: true,
+        sourcemap: true,
+      }),
+      esbuild.build({
+        entryPoints: [join(pkgRoot, 'src', 'geo-hydration-entry.ts')],
+        outfile: join(distDir, 'geo-hydration.browser.js'),
+        bundle: true,
+        format: 'iife',
+        platform: 'browser',
+        target: ['es2020'],
+        tsconfig: join(ROOT, 'tsconfig.base.json'),
+        nodePaths: [
+          join(ROOT, 'node_modules'),
+          join(ROOT, 'libs', 'blocks-ui', 'node_modules'),
+          join(ROOT, 'libs', 'media', 'node_modules'),
+        ],
+        plugins: [ignoreCssPlugin, browserMediaAliasPlugin],
         minify: true,
         sourcemap: true,
       }),

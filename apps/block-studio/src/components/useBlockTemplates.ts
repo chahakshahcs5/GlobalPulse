@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { CANONICAL_BLOCK_TEMPLATES } from '@ai-news/block-studio';
-import type { BlockTemplate, BlockTemplateInput, BlockTemplateUpdate } from '@ai-news/schemas';
+import {
+  resolveResourceVisibility,
+  type BlockTemplate,
+  type BlockTemplateInput,
+  type BlockTemplateUpdate,
+} from '@ai-news/schemas';
 import {
   createBlockTemplate,
   deleteBlockTemplate,
@@ -75,6 +80,7 @@ export function useBlockTemplates() {
       } catch {
         const now = new Date().toISOString();
         const id = input.id || `local_tpl_${Date.now().toString(36)}`;
+        const visibility = resolveResourceVisibility(input.visibility, input.shared, 'private');
         const localTemplate: BlockTemplate = {
           id,
           slug:
@@ -88,7 +94,8 @@ export function useBlockTemplates() {
           description: input.description ?? '',
           category: input.category ?? 'custom',
           version: input.version ?? 1,
-          shared: false,
+          visibility,
+          shared: visibility === 'public' ? true : Boolean(input.shared),
           builtIn: false,
           canvas: input.canvas,
           variables: input.variables,

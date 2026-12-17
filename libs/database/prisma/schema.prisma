@@ -683,8 +683,9 @@ model BlockVariant {
   description    String?
   /// The block's content: the `data` payload.
   data           Json     @default("{}")
-  /// Whether the variant is offered to everyone, or only to the
-  /// organisation that made it.
+  /// `private` (owner only), `organization` (same org), or `public` (global).
+  visibility     String   @default("organization")
+  /// Legacy flag kept in sync with visibility (`public` vs scoped).
   shared         Boolean  @default(true)
   organizationId String?
   createdBy      String?
@@ -693,7 +694,33 @@ model BlockVariant {
 
   @@index([blockType])
   @@index([organizationId])
+  @@index([createdBy])
   @@map("block_variants")
+}
+
+/// A user-defined reusable block type with custom schema and HTML/Sandbox/Composite renderer.
+model CustomBlock {
+  id             String   @id
+  blockType      String
+  name           String
+  description    String   @default("")
+  category       String   @default("specialized")
+  visibility     String   @default("private")
+  organizationId String?
+  createdBy      String
+  version        Int      @default(1)
+  fields         Json     @default("[]")
+  defaultData    Json     @default("{}")
+  renderSpec     Json     @default("{}")
+  recommendedFor String[] @default([])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([createdBy, blockType])
+  @@index([blockType])
+  @@index([organizationId])
+  @@index([createdBy])
+  @@map("custom_blocks")
 }
 
 /// A reusable multi-block template with typed variables and export canvas settings.
@@ -707,6 +734,7 @@ model BlockTemplate {
   description    String   @default("")
   category       String   @default("custom")
   version        Int      @default(1)
+  visibility     String   @default("private")
   shared         Boolean  @default(true)
   organizationId String?
   createdBy      String?
@@ -718,6 +746,7 @@ model BlockTemplate {
 
   @@index([category])
   @@index([organizationId])
+  @@index([createdBy])
   @@map("block_templates")
 }
 

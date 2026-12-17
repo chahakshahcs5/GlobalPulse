@@ -1,3 +1,5 @@
+import { getNaturalEarthCountriesGeoJson, getNaturalEarthLandGeoJson } from './natural-earth';
+
 /**
  * The basemaps the newsroom can draw on.
  *
@@ -85,8 +87,8 @@ export const BASEMAPS: Record<string, BasemapDefinition> = {
     tileSize: 256,
     attribution: 'Imagery © Esri, Maxar, Earthstar Geographics',
     maxZoom: 19,
-    globe: false,
-    threeDimensional: false,
+    globe: true,
+    threeDimensional: true,
   },
 };
 
@@ -155,3 +157,55 @@ export const HILLSHADE_SOURCE = {
   tileSize: 256,
   maxzoom: 15,
 };
+
+/**
+ * Self-contained Natural Earth vector style used when external tile servers are
+ * unreachable or offline, guaranteeing real coastlines and sovereign borders
+ * in any headless or firewalled environment.
+ */
+export function buildNaturalEarthFallbackStyle(
+  theme: 'dark' | 'light' = 'dark'
+): Record<string, unknown> {
+  const isDark = theme !== 'light';
+  return {
+    version: 8,
+    name: `GlobalPulse Natural Earth (${theme})`,
+    sources: {
+      ne_land: {
+        type: 'geojson',
+        data: getNaturalEarthLandGeoJson(),
+      },
+      ne_countries: {
+        type: 'geojson',
+        data: getNaturalEarthCountriesGeoJson(),
+      },
+    },
+    layers: [
+      {
+        id: 'background',
+        type: 'background',
+        paint: {
+          'background-color': isDark ? '#061124' : '#dbeafe',
+        },
+      },
+      {
+        id: 'ne-land-fill',
+        type: 'fill',
+        source: 'ne_land',
+        paint: {
+          'fill-color': isDark ? '#1c2a3e' : '#f1f5f9',
+          'fill-outline-color': isDark ? '#38bdf8' : '#64748b',
+        },
+      },
+      {
+        id: 'ne-country-borders',
+        type: 'line',
+        source: 'ne_countries',
+        paint: {
+          'line-color': isDark ? 'rgba(148,163,184,0.35)' : 'rgba(51,65,85,0.28)',
+          'line-width': 0.9,
+        },
+      },
+    ],
+  };
+}

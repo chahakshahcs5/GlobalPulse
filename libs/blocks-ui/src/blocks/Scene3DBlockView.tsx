@@ -2,6 +2,8 @@
 
 import React from 'react';
 import type { Scene3DBlock } from '@ai-news/schemas';
+import { GeoSvgRenderer } from '@ai-news/media';
+import { escapeXml } from '@ai-news/shared';
 
 /**
  * A three-dimensional scene.
@@ -26,6 +28,49 @@ export const Scene3DBlockView: React.FC<{
   const height = data.height ?? 480;
   const background = data.background ?? (theme === 'light' ? '#f8fafc' : '#0f172a');
 
+  const fallbackSvg = React.useMemo(() => {
+    if (scene === 'globe' || scene === 'points') {
+      const firstPt = data.points?.[0];
+      return GeoSvgRenderer.render(
+        {
+          title: data.title,
+          subtitle: data.subtitle,
+          projection: 'globe',
+          camera: {
+            longitude: firstPt?.lon ?? 18,
+            latitude: firstPt?.lat ?? 20,
+            zoom: 2.2,
+          },
+          markers: (data.points ?? []).map((p, idx) => ({
+            coordinates: [p.lon, p.lat],
+            title: p.label ?? `Point ${idx + 1}`,
+            color: p.color,
+          })),
+        },
+        { width: 860, height, theme }
+      );
+    }
+    if (scene === 'bars' && data.bars?.length) {
+      const maxVal = Math.max(1, ...data.bars.map((b) => Math.abs(b.value)));
+      const w = 860;
+      const barAreaW = w - 80;
+      const step = barAreaW / data.bars.length;
+      const isLight = theme === 'light';
+      const barsMarkup = data.bars
+        .map((bar, idx) => {
+          const barH = Math.max(14, (Math.abs(bar.value) / maxVal) * (height - 110));
+          const x = 44 + idx * step + step * 0.18;
+          const bw = Math.max(16, step * 0.64);
+          const y = height - 48 - barH;
+          const fill = bar.color ?? '#3b82f6';
+          return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${barH.toFixed(1)}" rx="6" fill="${escapeXml(fill)}" /><text x="${(x + bw / 2).toFixed(1)}" y="${height - 26}" text-anchor="middle" font-size="11" font-weight="600" fill="${isLight ? '#0f172a' : '#e2e8f0'}" font-family="system-ui, sans-serif">${escapeXml(bar.label.slice(0, 14))}</text>`;
+        })
+        .join('');
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${height}" width="100%" height="100%" style="background:${escapeXml(background)};">${barsMarkup}</svg>`;
+    }
+    return '';
+  }, [scene, data.title, data.subtitle, data.points, data.bars, height, theme, background]);
+
   React.useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -44,7 +89,12 @@ export const Scene3DBlockView: React.FC<{
         const { OrbitControls } = await import('three/examples/jsm/controls/OrbitControls.js');
         if (cancelled) return;
 
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        const renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: true,
+          alpha: true,
+          preserveDrawingBuffer: true,
+        });
         renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
         renderer.setSize(canvas.clientWidth || 800, height, false);
         renderer.setClearColor(background, 1);
@@ -242,6 +292,7 @@ export const Scene3DBlockView: React.FC<{
   return (
     <section
       aria-label={data.title ?? 'Three-dimensional scene'}
+      data-scene-type={scene}
       className="my-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 shadow-sm overflow-hidden"
     >
       {(data.title || data.subtitle) && (
@@ -270,7 +321,13 @@ export const Scene3DBlockView: React.FC<{
           )
         ) : (
           <>
-            <canvas ref={canvasRef} className="w-full h-full block" />
+            {!ready && !data.posterUrl && fallbackSvg && (
+              <div
+                className="pointer-events-none absolute inset-0 overflow-hidden"
+                dangerouslySetInnerHTML={{ __html: fallbackSvg }}
+              />
+            )}
+            <canvas ref={canvasRef} className="relative z-10 w-full h-full block" />
             {!ready && data.posterUrl && (
               <div className="absolute inset-0 bg-white/70 dark:bg-slate-950/70 backdrop-blur-[1px]">
                 <img

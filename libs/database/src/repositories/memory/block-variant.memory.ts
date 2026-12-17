@@ -1,3 +1,4 @@
+import { canReadScopedRecord, type ResourceAccessScope } from '../../interfaces/resource-scope';
 import type {
   BlockVariantRecord,
   IBlockVariantRepository,
@@ -14,17 +15,23 @@ import type {
 export class MemoryBlockVariantRepository implements IBlockVariantRepository {
   private variants = new Map<string, BlockVariantRecord>();
 
-  async list(blockType?: string, organizationId?: string): Promise<BlockVariantRecord[]> {
+  async list(
+    blockType?: string,
+    scope?: string | ResourceAccessScope
+  ): Promise<BlockVariantRecord[]> {
     return Array.from(this.variants.values())
       .filter((variant) => !blockType || variant.blockType === blockType)
-      .filter((variant) => this.isVisibleTo(variant, organizationId))
+      .filter((variant) => canReadScopedRecord(variant, scope))
       .map((variant) => ({ ...variant, data: { ...variant.data } }));
   }
 
-  async findById(id: string, organizationId?: string): Promise<BlockVariantRecord | null> {
+  async findById(
+    id: string,
+    scope?: string | ResourceAccessScope
+  ): Promise<BlockVariantRecord | null> {
     const variant = this.variants.get(id);
     if (!variant) return null;
-    if (!this.isVisibleTo(variant, organizationId)) return null;
+    if (!canReadScopedRecord(variant, scope)) return null;
     return { ...variant, data: { ...variant.data } };
   }
 
@@ -41,23 +48,11 @@ export class MemoryBlockVariantRepository implements IBlockVariantRepository {
     return { ...stored, data: { ...stored.data } };
   }
 
-  async delete(id: string, organizationId?: string): Promise<boolean> {
+  async delete(id: string, scope?: string | ResourceAccessScope): Promise<boolean> {
     const variant = this.variants.get(id);
     if (!variant) return false;
-    if (!this.isVisibleTo(variant, organizationId)) return false;
+    if (!canReadScopedRecord(variant, scope)) return false;
     return this.variants.delete(id);
-  }
-
-  /**
-   * Whether a variant is offered to an organisation.
-   *
-   * A shared variant is offered to everybody; a private one only to the
-   * organisation that made it.
-   */
-  private isVisibleTo(variant: BlockVariantRecord, organizationId?: string): boolean {
-    if (variant.shared) return true;
-    if (!organizationId) return true;
-    return variant.organizationId === organizationId;
   }
 
   snapshot(): Map<string, BlockVariantRecord> {

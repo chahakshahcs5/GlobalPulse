@@ -44,7 +44,7 @@
     "lint": "eslint .",
     "format:check": "prettier --check .",
     "format:write": "prettier --write .",
-    "typecheck": "cross-env NODE_OPTIONS=--max-old-space-size=1536 tsc --noEmit",
+    "typecheck": "cross-env NODE_OPTIONS=--max-old-space-size=4096 tsc --noEmit",
     "check:imports": "node scripts/check-import-case.mjs",
     "check:portability": "node scripts/check-portability.mjs",
     "dev": "node scripts/dev.mjs",

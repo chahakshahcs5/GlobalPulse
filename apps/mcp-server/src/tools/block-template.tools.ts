@@ -2,15 +2,127 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import type { DatabaseService } from '@ai-news/database';
 import { AuthService, type AuthenticatedPrincipal } from '@ai-news/auth';
-import { BlockTemplateService } from '@ai-news/stories';
-import { buildSampleDataForTemplate } from '@ai-news/block-studio';
-import { exportTemplate, uploadExportedAsset } from '@ai-news/block-renderer';
+import { BlockTemplateService, CustomBlockService } from '@ai-news/stories';
+import { buildCustomBlockSampleData, buildSampleDataForTemplate } from '@ai-news/block-studio';
 import {
+  exportCustomBlock,
+  exportGeoStoryScenes,
+  exportTemplate,
+  exportTemplateSlots,
+  extensionForFormat,
+  uploadExportedAsset,
+  type ExportedAsset,
+} from '@ai-news/block-renderer';
+import { analyzeGeoJson, convexHullFeature, createBufferPolygon, s3Storage } from '@ai-news/media';
+import {
+  BlockTemplateCanvasSchema,
   BlockTemplateCategorySchema,
   BlockTemplateInputSchema,
+  BlockTemplateSlotSchema,
+  CustomBlockCategorySchema,
+  CustomBlockDefinitionInputSchema,
+  CustomBlockDefinitionUpdateSchema,
+  GeoStoryBlockSchema,
   TemplateExportFormatSchema,
+  customBlockFieldsToJsonSchema,
+  listBlockDefinitions,
+  zodToJsonSchema,
 } from '@ai-news/schemas';
 import { mcpErrorResponse, mcpJsonResponse } from './tool-helpers';
+
+function accessCtx(principal: AuthenticatedPrincipal) {
+  return {
+    organizationId: principal.organizationId,
+    userId: principal.id,
+    isAdmin: principal.role === 'admin' || principal.scopes.includes('news:admin'),
+  };
+}
+
+async function deliverMcpExportedAsset(
+  exported: ExportedAsset,
+  meta: {
+    delivery: 'inline' | 'upload';
+    organizationId: string;
+    idField: 'templateId' | 'customBlockId' | 'renderId';
+    assetId: string;
+    slug: string;
+    name: string;
+    description?: string;
+  }
+) {
+  if (meta.delivery === 'upload') {
+    const uploaded = await uploadExportedAsset(exported, {
+      organizationId: meta.organizationId,
+      filenamePrefix: meta.slug,
+      altText: meta.name,
+      caption: meta.description,
+    });
+    return mcpJsonResponse({
+      success: true,
+      [meta.idField]: meta.assetId,
+      ...uploaded,
+      durationMs: exported.durationMs,
+    });
+  }
+
+  if (exported.format === 'png' || exported.format === 'jpeg' || exported.format === 'webp') {
+    return {
+      content: [
+        {
+          type: 'image' as const,
+          data: exported.buffer.toString('base64'),
+          mimeType: exported.mimeType.split(';')[0].trim(),
+        },
+        {
+          type: 'text' as const,
+          text: JSON.stringify(
+            {
+              [meta.idField]: meta.assetId,
+              format: exported.format,
+              width: exported.width,
+              height: exported.height,
+              slideCount: exported.slideCount,
+              bytes: exported.buffer.length,
+              durationMs: exported.durationMs,
+            },
+            null,
+            2
+          ),
+        },
+      ],
+    };
+  }
+
+  if (
+    exported.format === 'html' ||
+    exported.format === 'email_html' ||
+    exported.format === 'svg' ||
+    exported.format === 'json'
+  ) {
+    return mcpJsonResponse({
+      [meta.idField]: meta.assetId,
+      format: exported.format,
+      mimeType: exported.mimeType,
+      width: exported.width,
+      height: exported.height,
+      slideCount: exported.slideCount,
+      durationMs: exported.durationMs,
+      content: exported.buffer.toString('utf8'),
+    });
+  }
+
+  return mcpJsonResponse({
+    [meta.idField]: meta.assetId,
+    format: exported.format,
+    mimeType: exported.mimeType,
+    width: exported.width,
+    height: exported.height,
+    slideCount: exported.slideCount,
+    bytes: exported.buffer.length,
+    durationMs: exported.durationMs,
+    bufferBase64: exported.buffer.toString('base64'),
+  });
+}
 
 export function registerBlockTemplateTools(
   server: McpServer,
@@ -18,33 +130,41 @@ export function registerBlockTemplateTools(
   getPrincipal: () => AuthenticatedPrincipal
 ) {
   const service = new BlockTemplateService(db);
+  const customBlockService = new CustomBlockService(db);
 
   server.tool(
     'list_block_templates',
-    '[READ-ONLY] List reusable multi-block visual templates (explainer graphics, social OG cards, multi-slide carousels, A4 PDF reports, newsletters, technical specs) with variable requirements.',
+    '[READ-ONLY] List reusable multi-block visual templates (explainer graphics, social OG cards, multi-slide carousels, A4 PDF reports, newsletters, technical specs) scoped to the authenticated principal.',
     {
       category: BlockTemplateCategorySchema.optional().describe(
         'Optional template category filter'
       ),
+      mineOnly: z
+        .boolean()
+        .optional()
+        .describe('When true, return only user-authored non-built-in templates created by you'),
     },
-    async ({ category }) => {
+    async ({ category, mineOnly }) => {
       try {
         const principal = getPrincipal();
         AuthService.requireScope(principal, 'news:read');
 
-        const templates = await service.list(category, {
-          organizationId: principal.organizationId,
-        });
+        const templates = await service.list(category, accessCtx(principal));
+        const filtered = mineOnly
+          ? templates.filter((t) => !t.builtIn && t.createdBy === principal.id)
+          : templates;
 
         return mcpJsonResponse({
-          total: templates.length,
-          templates: templates.map((t) => ({
+          total: filtered.length,
+          templates: filtered.map((t) => ({
             id: t.id,
             slug: t.slug,
             name: t.name,
             category: t.category,
             description: t.description,
             builtIn: Boolean(t.builtIn),
+            visibility: t.visibility ?? (t.shared ? 'public' : 'private'),
+            createdBy: t.createdBy,
             canvas: {
               preset: t.canvas.preset,
               width: t.canvas.width,
@@ -80,9 +200,7 @@ export function registerBlockTemplateTools(
         const principal = getPrincipal();
         AuthService.requireScope(principal, 'news:read');
 
-        const template = await service.get(templateId, {
-          organizationId: principal.organizationId,
-        });
+        const template = await service.get(templateId, accessCtx(principal));
         if (!template) {
           return mcpErrorResponse(`Block template "${templateId}" not found.`);
         }
@@ -101,7 +219,7 @@ export function registerBlockTemplateTools(
 
   server.tool(
     'create_block_template',
-    '[WRITE] Create and validate a reusable multi-block template with typed variables and export canvas.',
+    '[WRITE] Create and validate a user-specific reusable multi-block template (defaults to visibility: "private") that can reference built-in blocks and your own custom blocks.',
     {
       template: BlockTemplateInputSchema.describe('Full BlockTemplateInput specification'),
     },
@@ -110,10 +228,7 @@ export function registerBlockTemplateTools(
         const principal = getPrincipal();
         AuthService.requireScope(principal, 'news:write');
 
-        const created = await service.create(template, {
-          organizationId: principal.organizationId,
-          authorId: principal.id,
-        });
+        const created = await service.create(template, accessCtx(principal));
 
         return mcpJsonResponse({
           success: true,
@@ -129,7 +244,7 @@ export function registerBlockTemplateTools(
 
   server.tool(
     'render_block_template',
-    'Hydrate a BlockTemplate with structured data, validate every block against @ai-news/schemas, and export as HTML, Email HTML, PNG, WebP, JPEG, SVG, PDF, or JSON (optionally uploading to object storage).',
+    'Hydrate a BlockTemplate with structured data, resolve your custom blocks, validate every block against @ai-news/schemas, and export as HTML, Email HTML, PNG, WebP, JPEG, SVG, PDF, or JSON.',
     {
       templateId: z.string().min(1).describe('Template ID or slug'),
       data: z
@@ -146,6 +261,7 @@ export function registerBlockTemplateTools(
       height: z.number().int().min(200).max(8192).nullable().optional(),
       deviceScaleFactor: z.number().min(1).max(3).optional(),
       flattenClientBlocks: z.boolean().optional(),
+      interactive: z.boolean().optional(),
       splitSlides: z.boolean().optional(),
     },
     async (params) => {
@@ -156,13 +272,13 @@ export function registerBlockTemplateTools(
           params.delivery === 'upload' ? 'news:media' : 'news:read'
         );
 
-        const template = await service.get(params.templateId, {
-          organizationId: principal.organizationId,
-        });
+        const ctx = accessCtx(principal);
+        const template = await service.get(params.templateId, ctx);
         if (!template) {
           return mcpErrorResponse(`Block template "${params.templateId}" not found.`);
         }
 
+        const customBlocks = await customBlockService.list(undefined, ctx);
         const exported = await exportTemplate(template, params.data, {
           format: params.format,
           theme: params.theme,
@@ -170,85 +286,462 @@ export function registerBlockTemplateTools(
           height: params.height,
           deviceScaleFactor: params.deviceScaleFactor,
           flattenClientBlocks: params.flattenClientBlocks,
+          interactive: params.interactive,
           splitSlides: params.splitSlides,
+          customBlocks,
         });
 
-        if (params.delivery === 'upload') {
-          const uploaded = await uploadExportedAsset(exported, {
-            organizationId: principal.organizationId,
-            filenamePrefix: template.slug,
-            altText: template.name,
-            caption: template.description,
-          });
-          return mcpJsonResponse({
-            success: true,
-            templateId: template.id,
-            ...uploaded,
-            durationMs: exported.durationMs,
-          });
-        }
-
-        if (exported.format === 'png' || exported.format === 'jpeg' || exported.format === 'webp') {
-          return {
-            content: [
-              {
-                type: 'image' as const,
-                data: exported.buffer.toString('base64'),
-                mimeType: exported.mimeType.split(';')[0].trim(),
-              },
-              {
-                type: 'text' as const,
-                text: JSON.stringify(
-                  {
-                    templateId: template.id,
-                    format: exported.format,
-                    width: exported.width,
-                    height: exported.height,
-                    slideCount: exported.slideCount,
-                    bytes: exported.buffer.length,
-                    durationMs: exported.durationMs,
-                  },
-                  null,
-                  2
-                ),
-              },
-            ],
-          };
-        }
-
-        if (
-          exported.format === 'html' ||
-          exported.format === 'email_html' ||
-          exported.format === 'svg' ||
-          exported.format === 'json'
-        ) {
-          return mcpJsonResponse({
-            templateId: template.id,
-            format: exported.format,
-            mimeType: exported.mimeType,
-            width: exported.width,
-            height: exported.height,
-            slideCount: exported.slideCount,
-            durationMs: exported.durationMs,
-            content: exported.buffer.toString('utf8'),
-          });
-        }
-
-        // PDF inline base64
-        return mcpJsonResponse({
-          templateId: template.id,
-          format: exported.format,
-          mimeType: exported.mimeType,
-          width: exported.width,
-          height: exported.height,
-          slideCount: exported.slideCount,
-          bytes: exported.buffer.length,
-          durationMs: exported.durationMs,
-          bufferBase64: exported.buffer.toString('base64'),
+        return await deliverMcpExportedAsset(exported, {
+          delivery: params.delivery,
+          organizationId: principal.organizationId,
+          idField: 'templateId',
+          assetId: template.id,
+          slug: template.slug,
+          name: template.name,
+          description: template.description,
         });
       } catch (err: unknown) {
         return mcpErrorResponse(
           `Failed to render block template: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'analyze_geospatial_data',
+    '[READ-ONLY] Compute geodesic area (sq km), route length (km), bounding box, centroid, convex hull, and circular buffer GeoJSON around coordinates before authoring a map or geo_story block.',
+    {
+      geojson: z
+        .record(z.string(), z.unknown())
+        .describe('Input GeoJSON FeatureCollection, Feature, or Geometry'),
+      bufferPoint: z
+        .tuple([z.number(), z.number()])
+        .optional()
+        .describe('Optional [longitude, latitude] center for generating a buffer polygon'),
+      bufferKm: z
+        .number()
+        .min(0.1)
+        .max(10000)
+        .optional()
+        .describe('Buffer radius in kilometers when bufferPoint is supplied'),
+      includeConvexHull: z.boolean().optional().default(false),
+    },
+    async ({ geojson, bufferPoint, bufferKm, includeConvexHull }) => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(principal, 'news:read');
+
+        const summary = analyzeGeoJson(geojson);
+        const bufferPolygon =
+          bufferPoint && bufferKm ? createBufferPolygon(bufferPoint, bufferKm) : undefined;
+        const convexHull = includeConvexHull ? convexHullFeature(geojson) : undefined;
+
+        return mcpJsonResponse({
+          ...summary,
+          ...(bufferPolygon ? { bufferPolygon } : {}),
+          ...(convexHull ? { convexHull } : {}),
+        });
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Failed to analyze geospatial data: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'render_geo_story_scenes',
+    'Render every storyboard scene of a geo_story block (2D/3D globe camera keyframes, routes, choropleths, weather overlays, annotations) into SVG, PNG, WebP, JPEG frames or a multi-page PDF, with optional storage upload.',
+    {
+      geoStory: GeoStoryBlockSchema.shape.data.describe('Complete geo_story block data payload'),
+      format: z.enum(['svg', 'png', 'webp', 'jpeg', 'pdf']).optional().default('svg'),
+      delivery: z.enum(['inline', 'upload']).optional().default('inline'),
+      theme: z.enum(['dark', 'light']).optional().default('dark'),
+      width: z.number().int().min(320).max(2400).optional(),
+      height: z.number().int().min(240).max(1800).optional(),
+      deviceScaleFactor: z.number().min(1).max(3).optional(),
+    },
+    async (params) => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(
+          principal,
+          params.delivery === 'upload' ? 'news:media' : 'news:read'
+        );
+
+        const frames = await exportGeoStoryScenes(params.geoStory, {
+          format: params.format,
+          theme: params.theme,
+          width: params.width,
+          height: params.height,
+          scale: params.deviceScaleFactor,
+        });
+
+        if (params.delivery === 'upload') {
+          const ext = extensionForFormat(params.format);
+          const slug =
+            params.geoStory.title
+              .toLowerCase()
+              .replace(/[^a-z0-9_-]+/g, '-')
+              .replace(/^-+|-+$/g, '') || 'geo-story';
+          const batchId = `geo_${Date.now()}`;
+          const uploaded = [];
+          for (const frame of frames) {
+            const key = `renders/${principal.organizationId}/${slug}-${batchId}-scene-${frame.index + 1}.${ext}`;
+            const mime = frame.mimeType.split(';')[0].trim();
+            const stored = await s3Storage.upload(key, frame.buffer, mime);
+            uploaded.push({
+              sceneId: frame.sceneId,
+              title: frame.title,
+              index: frame.index,
+              key: stored.key,
+              url: stored.url,
+              mimeType: mime,
+              width: frame.width,
+              height: frame.height,
+              bytes: frame.buffer.length,
+            });
+          }
+          return mcpJsonResponse({
+            success: true,
+            title: params.geoStory.title,
+            format: params.format,
+            count: uploaded.length,
+            scenes: uploaded,
+          });
+        }
+
+        if (params.format === 'svg') {
+          return mcpJsonResponse({
+            title: params.geoStory.title,
+            format: 'svg',
+            count: frames.length,
+            scenes: frames.map((f) => ({
+              sceneId: f.sceneId,
+              title: f.title,
+              index: f.index,
+              width: f.width,
+              height: f.height,
+              svg: f.buffer.toString('utf8'),
+            })),
+          });
+        }
+
+        return mcpJsonResponse({
+          title: params.geoStory.title,
+          format: params.format,
+          count: frames.length,
+          scenes: frames.map((f) => ({
+            sceneId: f.sceneId,
+            title: f.title,
+            index: f.index,
+            mimeType: f.mimeType,
+            width: f.width,
+            height: f.height,
+            bytes: f.buffer.length,
+            bufferBase64: f.buffer.toString('base64'),
+          })),
+        });
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Failed to render geo story scenes: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'list_available_blocks',
+    '[READ-ONLY] List all built-in system block definitions alongside user-specific custom blocks accessible to the caller (including JSON schemas and sample data for custom blocks).',
+    {
+      category: CustomBlockCategorySchema.optional().describe('Optional block category filter'),
+      includeSchemas: z
+        .boolean()
+        .optional()
+        .default(false)
+        .describe('Include full JSON Schema per block (set true before composing templates)'),
+    },
+    async ({ category, includeSchemas }) => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(principal, 'news:read');
+
+        const ctx = accessCtx(principal);
+        const builtInDefs = listBlockDefinitions().filter(
+          (d) => !category || d.category === category
+        );
+        const customDefs = await customBlockService.list(category, ctx);
+
+        return mcpJsonResponse({
+          total: builtInDefs.length + customDefs.length,
+          builtInCount: builtInDefs.length,
+          customCount: customDefs.length,
+          builtIn: builtInDefs.map((def) => ({
+            blockType: def.type,
+            category: def.category,
+            description: def.description,
+            schemaVersion: def.schemaVersion,
+            recommendedFor: def.recommendedFor,
+            builtIn: true,
+            ...(includeSchemas ? { jsonSchema: zodToJsonSchema(def.schema) } : {}),
+          })),
+          custom: customDefs.map((def) => ({
+            ...def,
+            jsonSchema: customBlockFieldsToJsonSchema(def.fields),
+            sampleData: buildCustomBlockSampleData(def),
+          })),
+        });
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Failed to list available blocks: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'get_custom_block',
+    '[READ-ONLY] Get a user-owned or accessible custom block definition by ID or blockType slug, including its JSON Schema and sample data.',
+    {
+      idOrType: z.string().min(1).describe('Custom block ID or blockType slug'),
+    },
+    async ({ idOrType }) => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(principal, 'news:read');
+
+        const def = await customBlockService.get(idOrType, accessCtx(principal));
+        if (!def) {
+          return mcpErrorResponse(`Custom block "${idOrType}" not found.`);
+        }
+
+        return mcpJsonResponse({
+          customBlock: def,
+          jsonSchema: customBlockFieldsToJsonSchema(def.fields),
+          sampleData: buildCustomBlockSampleData(def),
+        });
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Failed to get custom block: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'create_custom_block',
+    '[WRITE] Register a reusable user-specific custom block definition (html_template, sandbox with interactive HTML/CSS/JS, or composite built-in sub-blocks). Defaults to visibility: "private" scoped strictly to the caller.',
+    {
+      customBlock: CustomBlockDefinitionInputSchema.describe(
+        'Full custom block definition payload'
+      ),
+    },
+    async ({ customBlock }) => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(principal, 'news:write');
+
+        const created = await customBlockService.create(customBlock, accessCtx(principal));
+        return mcpJsonResponse({
+          success: true,
+          customBlock: created,
+          jsonSchema: customBlockFieldsToJsonSchema(created.fields),
+          sampleData: buildCustomBlockSampleData(created),
+        });
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Failed to create custom block: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'update_custom_block',
+    '[WRITE] Update an existing custom block definition owned by the caller.',
+    {
+      idOrType: z.string().min(1).describe('Custom block ID or blockType slug'),
+      update: CustomBlockDefinitionUpdateSchema.describe('Partial custom block updates'),
+    },
+    async ({ idOrType, update }) => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(principal, 'news:write');
+
+        const updated = await customBlockService.update(idOrType, update, accessCtx(principal));
+        if (!updated) {
+          return mcpErrorResponse(`Custom block "${idOrType}" not found.`);
+        }
+
+        return mcpJsonResponse({
+          success: true,
+          customBlock: updated,
+        });
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Failed to update custom block: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'delete_custom_block',
+    '[WRITE] Delete a custom block definition owned by the caller.',
+    {
+      idOrType: z.string().min(1).describe('Custom block ID or blockType slug'),
+    },
+    async ({ idOrType }) => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(principal, 'news:write');
+
+        const deleted = await customBlockService.delete(idOrType, accessCtx(principal));
+        if (!deleted) {
+          return mcpErrorResponse(`Custom block "${idOrType}" not found.`);
+        }
+
+        return mcpJsonResponse({
+          success: true,
+          deletedIdOrType: idOrType,
+        });
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Failed to delete custom block: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'render_custom_block',
+    'Render a custom block with structured data into HTML, Email HTML, PNG, WebP, JPEG, SVG, PDF, or upload to storage.',
+    {
+      idOrType: z.string().min(1).describe('Custom block ID or blockType slug'),
+      data: z
+        .record(z.string(), z.unknown())
+        .default({})
+        .describe('Input fields matching the custom block schema'),
+      format: TemplateExportFormatSchema.default('png').describe('Target export format'),
+      delivery: z
+        .enum(['inline', 'upload'])
+        .default('inline')
+        .describe('Return inline content/image or upload to storage'),
+      theme: z.enum(['light', 'dark']).optional(),
+      width: z.number().int().min(240).max(4096).optional(),
+      height: z.number().int().min(200).max(8192).nullable().optional(),
+      deviceScaleFactor: z.number().min(1).max(3).optional(),
+      flattenClientBlocks: z.boolean().optional(),
+      interactive: z.boolean().optional(),
+    },
+    async (params) => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(
+          principal,
+          params.delivery === 'upload' ? 'news:media' : 'news:read'
+        );
+
+        const def = await customBlockService.get(params.idOrType, accessCtx(principal));
+        if (!def) {
+          return mcpErrorResponse(`Custom block "${params.idOrType}" not found.`);
+        }
+
+        const mergedData = {
+          ...buildCustomBlockSampleData(def),
+          ...params.data,
+        };
+
+        const exported = await exportCustomBlock(
+          def,
+          mergedData,
+          {
+            ...(params.width ? { width: params.width } : {}),
+            ...(params.height !== undefined ? { height: params.height } : {}),
+            ...(params.theme ? { theme: params.theme } : {}),
+            ...(params.deviceScaleFactor ? { deviceScaleFactor: params.deviceScaleFactor } : {}),
+          },
+          {
+            format: params.format,
+            theme: params.theme,
+            width: params.width,
+            height: params.height,
+            deviceScaleFactor: params.deviceScaleFactor,
+            flattenClientBlocks: params.flattenClientBlocks,
+            interactive: params.interactive,
+          }
+        );
+
+        return await deliverMcpExportedAsset(exported, {
+          delivery: params.delivery,
+          organizationId: principal.organizationId,
+          idField: 'customBlockId',
+          assetId: def.id,
+          slug: def.blockType,
+          name: def.name,
+          description: def.description,
+        });
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Failed to render custom block: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'render_blocks_to_asset',
+    'Compose ad-hoc blocks (mixing any built-in blocks and your own custom blocks) on a custom canvas and export directly to PNG, WebP, JPEG, SVG, HTML, Email HTML, or PDF without saving a template.',
+    {
+      blocks: z.array(BlockTemplateSlotSchema).min(1).describe('Ordered block slots to compose'),
+      data: z
+        .record(z.string(), z.unknown())
+        .default({})
+        .describe('Optional binding data referenced by {{variable}} expressions in slots'),
+      canvas: BlockTemplateCanvasSchema.partial().optional(),
+      format: TemplateExportFormatSchema.default('png').describe('Target export format'),
+      delivery: z.enum(['inline', 'upload']).default('inline'),
+      flattenClientBlocks: z.boolean().optional(),
+      interactive: z.boolean().optional(),
+      splitSlides: z.boolean().optional(),
+      filename: z.string().min(1).max(180).optional(),
+    },
+    async (params) => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(
+          principal,
+          params.delivery === 'upload' ? 'news:media' : 'news:read'
+        );
+
+        const ctx = accessCtx(principal);
+        const customBlocks = await customBlockService.list(undefined, ctx);
+
+        const exported = await exportTemplateSlots(
+          params.blocks,
+          params.data,
+          params.canvas ?? {},
+          {
+            format: params.format,
+            flattenClientBlocks: params.flattenClientBlocks,
+            interactive: params.interactive,
+            splitSlides: params.splitSlides,
+            customBlocks,
+          }
+        );
+
+        return await deliverMcpExportedAsset(exported, {
+          delivery: params.delivery,
+          organizationId: principal.organizationId,
+          idField: 'renderId',
+          assetId: params.filename || 'ad-hoc-blocks',
+          slug: params.filename || 'ad-hoc-blocks',
+          name: params.filename || 'Ad-hoc Block Composition',
+        });
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Failed to render blocks: ${err instanceof Error ? err.message : String(err)}`
         );
       }
     }

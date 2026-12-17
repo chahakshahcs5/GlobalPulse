@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { BlockAccessibilitySchema, BlockPresentationSchema, DataProvenanceSchema } from './blocks';
+import {
+  BlockAccessibilitySchema,
+  BlockPresentationSchema,
+  DataProvenanceSchema,
+  GeoStoryBlockSchema,
+} from './blocks';
+import { ResourceVisibilitySchema, type ResourceVisibility } from './custom-block';
 
 /**
  * Reusable multi-block templates that external apps, AI agents, and editors
@@ -230,7 +236,8 @@ export const BlockTemplateInputSchema = z.object({
   description: z.string().max(2000).default(''),
   category: BlockTemplateCategorySchema.default('custom'),
   version: z.number().int().min(1).default(1),
-  shared: z.boolean().default(true),
+  visibility: ResourceVisibilitySchema.optional(),
+  shared: z.boolean().optional(),
   canvas: BlockTemplateCanvasSchema.default({
     preset: 'auto',
     width: 1200,
@@ -258,6 +265,7 @@ export const BlockTemplateUpdateSchema = z.object({
     .optional(),
   description: z.string().max(2000).optional(),
   category: BlockTemplateCategorySchema.optional(),
+  visibility: ResourceVisibilitySchema.optional(),
   shared: z.boolean().optional(),
   canvas: BlockTemplateCanvasSchema.partial().optional(),
   variables: z.array(TemplateVariableSchema).optional(),
@@ -272,6 +280,7 @@ export interface BlockTemplate {
   description: string;
   category: BlockTemplateCategory;
   version: number;
+  visibility?: ResourceVisibility;
   shared: boolean;
   builtIn?: boolean;
   organizationId?: string;
@@ -307,6 +316,7 @@ export const TemplateRenderRequestSchema = z.object({
   height: z.number().int().min(200).max(8192).nullable().optional(),
   deviceScaleFactor: z.number().min(1).max(3).optional(),
   flattenClientBlocks: z.boolean().optional(),
+  interactive: z.boolean().optional(),
   splitSlides: z.boolean().optional(),
   filename: z.string().min(1).max(180).optional(),
   brand: BlockTemplateBrandSchema.partial().optional(),
@@ -320,7 +330,29 @@ export const BlocksRenderRequestSchema = z.object({
   format: TemplateExportFormatSchema.default('png'),
   delivery: TemplateDeliveryModeSchema.default('binary'),
   flattenClientBlocks: z.boolean().optional(),
+  interactive: z.boolean().optional(),
   splitSlides: z.boolean().optional(),
   filename: z.string().min(1).max(180).optional(),
 });
 export type BlocksRenderRequest = z.infer<typeof BlocksRenderRequestSchema>;
+
+export const GeoAnalyzeRequestSchema = z.object({
+  geojson: z.record(z.string(), z.unknown()),
+  bufferPoint: z.tuple([z.number(), z.number()]).optional(),
+  bufferKm: z.number().min(0.1).max(10000).optional(),
+  includeConvexHull: z.boolean().optional(),
+});
+export type GeoAnalyzeRequest = z.infer<typeof GeoAnalyzeRequestSchema>;
+
+export const GeoRenderScenesRequestSchema = z.object({
+  geoStory: GeoStoryBlockSchema.shape.data,
+  format: z.enum(['svg', 'png', 'webp', 'jpeg', 'pdf']).default('svg'),
+  delivery: z.enum(['base64', 'upload']).default('base64'),
+  theme: z.enum(['dark', 'light']).optional(),
+  width: z.number().int().min(320).max(2400).optional(),
+  height: z.number().int().min(240).max(1800).optional(),
+  deviceScaleFactor: z.number().min(1).max(3).optional(),
+  quality: z.number().int().min(10).max(100).optional(),
+  filename: z.string().min(1).max(180).optional(),
+});
+export type GeoRenderScenesRequest = z.infer<typeof GeoRenderScenesRequestSchema>;

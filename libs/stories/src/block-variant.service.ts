@@ -1,50 +1,50 @@
-import type { DatabaseService } from '@ai-news/database';
+import {
+  canMutateScopedRecord,
+  normalizeRecordVisibility,
+  type DatabaseService,
+  type ResourceAccessScope,
+} from '@ai-news/database';
 import {
   validateVariantPayload,
   type BlockVariant,
   type BlockVariantInput,
   type BlockVariantUpdate,
 } from '@ai-news/schemas';
-import { ValidationError, generateId } from '@ai-news/shared';
+import { ForbiddenError, ValidationError, generateId } from '@ai-news/shared';
 
 export interface BlockVariantContext {
   organizationId?: string;
+  userId?: string;
   authorId?: string;
+  isAdmin?: boolean;
 }
 
-/**
- * The variants a newsroom keeps.
- *
- * A variant is a named, ready-made payload for a block type — the way a
- * chart has a "line" variant and a "stacked bar" variant. The samples that
- * ship with the Block Studio are the same idea, but they live in the
- * repository, so adding a shared treatment was a code change and a deploy.
- *
- * Variants live on the server so they can be shared: a newsroom that has
- * agreed on how its charts read keeps that agreement in one place, and the
- * studio and the composer both read the same list.
- *
- * A variant's payload is checked against the block type's own schema
- * before it is stored. A variant that did not validate would preview a
- * block the platform would reject, and would teach an editor the wrong
- * thing.
- */
+function toScope(ctx?: BlockVariantContext): ResourceAccessScope | undefined {
+  if (!ctx) return undefined;
+  return {
+    organizationId: ctx.organizationId,
+    userId: ctx.userId ?? ctx.authorId,
+    isAdmin: ctx.isAdmin,
+  };
+}
+
 export class BlockVariantService {
   constructor(private readonly db: DatabaseService) {}
 
   async list(blockType?: string, ctx?: BlockVariantContext): Promise<BlockVariant[]> {
-    const records = await this.db.blockVariants.list(blockType, ctx?.organizationId);
+    const records = await this.db.blockVariants.list(blockType, toScope(ctx));
     return records.map((record) => this.toVariant(record));
   }
 
   async get(id: string, ctx?: BlockVariantContext): Promise<BlockVariant | null> {
-    const record = await this.db.blockVariants.findById(id, ctx?.organizationId);
+    const record = await this.db.blockVariants.findById(id, toScope(ctx));
     return record ? this.toVariant(record) : null;
   }
 
   async create(input: BlockVariantInput, ctx?: BlockVariantContext): Promise<BlockVariant> {
     this.assertPayloadIsValid(input.blockType, input.data);
 
+    const visibility = normalizeRecordVisibility(input.visibility, input.shared, 'organization');
     const now = new Date().toISOString();
     const record = await this.db.blockVariants.create({
       id: generateId('var'),
@@ -52,9 +52,10 @@ export class BlockVariantService {
       label: input.label,
       description: input.description,
       data: input.data ?? {},
-      shared: input.shared ?? true,
+      visibility,
+      shared: visibility !== 'private' ? (input.shared ?? visibility === 'public') : false,
       organizationId: ctx?.organizationId,
-      createdBy: ctx?.authorId,
+      createdBy: ctx?.userId ?? ctx?.authorId,
       createdAt: now,
       updatedAt: now,
     });
@@ -67,18 +68,29 @@ export class BlockVariantService {
     update: BlockVariantUpdate,
     ctx?: BlockVariantContext
   ): Promise<BlockVariant | null> {
-    const existing = await this.db.blockVariants.findById(id, ctx?.organizationId);
+    const scope = toScope(ctx);
+    const existing = await this.db.blockVariants.findById(id, scope);
     if (!existing) return null;
+    if (!canMutateScopedRecord(existing, scope)) {
+      throw new ForbiddenError('You do not have permission to update this variant.');
+    }
 
     const data = update.data ?? existing.data;
     this.assertPayloadIsValid(existing.blockType, data);
+
+    const visibility = normalizeRecordVisibility(
+      update.visibility ?? existing.visibility,
+      update.shared ?? existing.shared,
+      'organization'
+    );
 
     const record = await this.db.blockVariants.update({
       ...existing,
       label: update.label ?? existing.label,
       description: update.description ?? existing.description,
       data,
-      shared: update.shared ?? existing.shared,
+      visibility,
+      shared: visibility !== 'private' ? (update.shared ?? existing.shared) : false,
       updatedAt: new Date().toISOString(),
     });
 
@@ -86,7 +98,13 @@ export class BlockVariantService {
   }
 
   async delete(id: string, ctx?: BlockVariantContext): Promise<boolean> {
-    return this.db.blockVariants.delete(id, ctx?.organizationId);
+    const scope = toScope(ctx);
+    const existing = await this.db.blockVariants.findById(id, scope);
+    if (!existing) return false;
+    if (!canMutateScopedRecord(existing, scope)) {
+      throw new ForbiddenError('You do not have permission to delete this variant.');
+    }
+    return this.db.blockVariants.delete(id, scope);
   }
 
   /**
@@ -113,6 +131,7 @@ export class BlockVariantService {
     label: string;
     description?: string;
     data: Record<string, unknown>;
+    visibility?: 'private' | 'organization' | 'public';
     shared: boolean;
     organizationId?: string;
     createdBy?: string;
@@ -125,6 +144,7 @@ export class BlockVariantService {
       label: record.label,
       description: record.description,
       data: { ...record.data },
+      visibility: record.visibility,
       shared: record.shared,
       organizationId: record.organizationId,
       createdBy: record.createdBy,

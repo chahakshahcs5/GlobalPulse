@@ -415,6 +415,27 @@ export const TimelineBlockSchema = BaseBlockSchema.extend({
   }),
 });
 
+export const MapProjectionSchema = z.enum([
+  'mercator',
+  'natural_earth',
+  'equal_earth',
+  'equirectangular',
+  'globe',
+]);
+export type MapProjection = z.infer<typeof MapProjectionSchema>;
+
+export const GeoAnnotationSchema = z.object({
+  id: z.string().min(1),
+  coordinates: z.tuple([z.number(), z.number()]),
+  arrowTo: z.tuple([z.number(), z.number()]).optional(),
+  label: z.string().min(1),
+  description: z.string().optional(),
+  value: z.string().optional(),
+  color: z.string().optional(),
+  badge: z.string().optional(),
+});
+export type GeoAnnotationInput = z.infer<typeof GeoAnnotationSchema>;
+
 export const MapBlockSchema = BaseBlockSchema.extend({
   blockType: z.literal('map'),
   data: z.object({
@@ -434,8 +455,9 @@ export const MapBlockSchema = BaseBlockSchema.extend({
      *
      * `globe` draws the round earth, which is the right shape for a story
      * about distance, migration or anything that crosses a meridian.
+     * `natural_earth`, `equal_earth`, `equirectangular`, and `mercator` render 2D flat maps.
      */
-    projection: z.enum(['mercator', 'globe']).optional(),
+    projection: MapProjectionSchema.optional(),
     /** How far the map is tilted, in degrees. A tilted map is a map in three dimensions. */
     pitch: z.number().min(0).max(85).optional(),
     /** Which way the map is turned, in degrees. */
@@ -486,6 +508,17 @@ export const MapBlockSchema = BaseBlockSchema.extend({
       )
       .optional(),
     comparisonRegionIds: z.array(z.string()).optional(),
+    buildings3d: z.boolean().optional(),
+    terrainExaggeration: z.number().min(0).max(10).optional(),
+    annotations: z.array(GeoAnnotationSchema).optional(),
+    legend: z
+      .object({
+        title: z.string().optional(),
+        unit: z.string().optional(),
+        showScaleBar: z.boolean().optional(),
+        showNorthArrow: z.boolean().optional(),
+      })
+      .optional(),
     sourceAttribution: z.string().optional(),
     methodology: z.string().max(4000).optional(),
     lastUpdated: z.string().optional(),
@@ -1587,14 +1620,144 @@ export const Map3DBlockSchema = BaseBlockSchema.extend({
       .optional(),
     /** Whether the reader can move the scene. */
     interactive: z.boolean().optional(),
+    /** Show extruded 3D vector buildings from basemap tiles when zoomed in. */
+    buildings3d: z.boolean().optional(),
     /** Show the zoom, compass and attribution controls. */
     showControls: z.boolean().optional(),
+    annotations: z.array(GeoAnnotationSchema).optional(),
     sourceAttribution: z.string().optional(),
     methodology: z.string().max(4000).optional(),
     lastUpdated: z.string().optional(),
   }),
 });
 export type Map3DBlock = z.infer<typeof Map3DBlockSchema>;
+
+export const GeoLayerSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().optional(),
+  type: z.enum(['fill', 'line', 'circle', 'heatmap', 'fill-extrusion', 'arc', 'weather', 'labels']),
+  visible: z.boolean().optional(),
+  geojson: z.record(z.string(), z.unknown()).optional(),
+  property: z.string().optional(),
+  legendLabel: z.string().optional(),
+  unit: z.string().optional(),
+  colorScale: z.array(z.string()).optional(),
+  color: z.string().optional(),
+  opacity: z.number().min(0).max(1).optional(),
+  extrusionHeight: z.number().min(0).max(500000).optional(),
+  arcs: z
+    .array(
+      z.object({
+        from: z.tuple([z.number(), z.number()]),
+        to: z.tuple([z.number(), z.number()]),
+        label: z.string().optional(),
+        value: z.number().optional(),
+        color: z.string().optional(),
+      })
+    )
+    .optional(),
+});
+
+export const GeoSceneSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  narration: z.string().max(4000).optional(),
+  durationMs: z.number().int().min(300).max(30000).default(3500),
+  transition: z.enum(['fly', 'ease', 'jump']).optional(),
+  camera: z.object({
+    longitude: z.number().min(-180).max(180),
+    latitude: z.number().min(-90).max(90),
+    zoom: z.number().min(0).max(22),
+    pitch: z.number().min(0).max(85).optional(),
+    bearing: z.number().min(-180).max(180).optional(),
+  }),
+  projection: MapProjectionSchema.optional(),
+  timestamp: z.string().optional(),
+  comparisonSceneId: z.string().optional(),
+  activeLayerIds: z.array(z.string()).optional(),
+  highlightRegion: z
+    .object({
+      name: z.string().min(1),
+      geojson: z.record(z.string(), z.unknown()),
+      fillColor: z.string().optional(),
+      strokeColor: z.string().optional(),
+    })
+    .optional(),
+  annotations: z.array(GeoAnnotationSchema).optional(),
+  statsOverlay: z
+    .array(
+      z.object({
+        label: z.string().min(1),
+        value: z.string().min(1),
+        delta: z.string().optional(),
+      })
+    )
+    .optional(),
+  timeIndex: z.number().int().min(0).optional(),
+});
+
+/**
+ * Programmable geospatial visualization & cinematic storytelling block.
+ *
+ * Drives 2D↔3D globe camera transitions, terrain & building extrusions,
+ * choropleths, heatmaps, great-circle arcs, highlighted districts, stat HUDs,
+ * and interactive geometry/annotation editing.
+ */
+export const GeoStoryBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('geo_story'),
+  data: z.object({
+    layout: z.enum(['cinematic', 'interactive', 'editorial', 'split', 'compare']).optional(),
+    renderer: z.enum(['auto', 'maplibre', 'map_2d', 'three_globe', 'terrain_diorama']).optional(),
+    title: z.string().min(1),
+    subtitle: z.string().optional(),
+    style: z.enum(['streets', 'light', 'bright', 'dark', 'fiord', 'satellite']).default('dark'),
+    projection: MapProjectionSchema.optional(),
+    legend: z
+      .object({
+        title: z.string().optional(),
+        unit: z.string().optional(),
+        showScaleBar: z.boolean().optional(),
+        showNorthArrow: z.boolean().optional(),
+      })
+      .optional(),
+    autoplay: z.boolean().default(false),
+    loop: z.boolean().default(true),
+    showControls: z.boolean().optional(),
+    showTimeline: z.boolean().optional(),
+    editableFeatures: z.boolean().optional(),
+    terrainExaggeration: z.number().min(0).max(10).optional(),
+    buildings3d: z.boolean().optional(),
+    layers: z.array(GeoLayerSchema).optional(),
+    scenes: z.array(GeoSceneSchema).min(1).max(40),
+    markers: z
+      .array(
+        z.object({
+          coordinates: z.tuple([z.number(), z.number()]),
+          title: z.string().min(1),
+          description: z.string().optional(),
+          color: z.string().optional(),
+          severity: z.string().optional(),
+        })
+      )
+      .optional(),
+    routes: z
+      .array(
+        z.object({
+          id: z.string().min(1),
+          name: z.string().min(1),
+          coordinates: z.array(z.tuple([z.number(), z.number()])).min(2),
+          color: z.string().optional(),
+          description: z.string().optional(),
+        })
+      )
+      .optional(),
+    annotations: z.array(GeoAnnotationSchema).optional(),
+    sourceAttribution: z.string().optional(),
+    methodology: z.string().max(4000).optional(),
+    lastUpdated: z.string().optional(),
+  }),
+});
+export type GeoStoryBlock = z.infer<typeof GeoStoryBlockSchema>;
 
 export const RankingBlockSchema = BaseBlockSchema.extend({
   blockType: z.literal('ranking'),
@@ -2640,6 +2803,35 @@ export const Scene3DBlockSchema = BaseBlockSchema.extend({
 });
 export type Scene3DBlock = z.infer<typeof Scene3DBlockSchema>;
 
+/**
+ * A hydrated instance of a user-defined reusable block created by an
+ * external app, AI agent, or Block Studio author.
+ */
+export const CustomBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('custom_block'),
+  data: z.object({
+    /** User-defined block type slug (e.g. `invoice_breakdown`). */
+    customBlockType: z.string().min(1),
+    customBlockId: z.string().optional(),
+    name: z.string().optional(),
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    /** Structured field values conforming to the creator's custom block schema. */
+    payload: z.record(z.string(), z.unknown()).default({}),
+    renderMode: z.enum(['html_template', 'sandbox', 'composite']).default('html_template'),
+    renderedHtml: z.string().max(300000).optional(),
+    scopedCss: z.string().max(100000).optional(),
+    script: z.string().max(200000).optional(),
+    allowScripts: z.boolean().optional(),
+    height: z.number().int().min(60).max(2400).optional(),
+    compositeBlocks: z.array(z.record(z.string(), z.unknown())).optional(),
+    caption: z.string().optional(),
+    accessibilityText: z.string().max(5000).optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type CustomBlock = z.infer<typeof CustomBlockSchema>;
+
 export const StoryBlockSchema = z.discriminatedUnion('blockType', [
   HeadingBlockSchema,
   ParagraphBlockSchema,
@@ -2707,6 +2899,8 @@ export const StoryBlockSchema = z.discriminatedUnion('blockType', [
   SandboxBlockSchema,
   Scene3DBlockSchema,
   Map3DBlockSchema,
+  GeoStoryBlockSchema,
+  CustomBlockSchema,
 ]);
 
 export type StoryBlock = z.infer<typeof StoryBlockSchema>;
@@ -2734,6 +2928,7 @@ export type ChartBlockDataInput = BlockDataInput<typeof ChartBlockSchema>;
 export type TableBlockDataInput = BlockDataInput<typeof TableBlockSchema>;
 export type TimelineBlockDataInput = BlockDataInput<typeof TimelineBlockSchema>;
 export type MapBlockDataInput = BlockDataInput<typeof MapBlockSchema>;
+export type GeoStoryBlockDataInput = BlockDataInput<typeof GeoStoryBlockSchema>;
 export type VideoBlockDataInput = BlockDataInput<typeof VideoBlockSchema>;
 export type AudioBlockDataInput = BlockDataInput<typeof AudioBlockSchema>;
 export type CalloutBlockDataInput = BlockDataInput<typeof CalloutBlockSchema>;
@@ -2816,3 +3011,4 @@ export type MotionChartBlockDataInput = BlockDataInput<typeof MotionChartBlockSc
 export type SandboxBlockDataInput = BlockDataInput<typeof SandboxBlockSchema>;
 export type Scene3DBlockDataInput = BlockDataInput<typeof Scene3DBlockSchema>;
 export type Map3DBlockDataInput = BlockDataInput<typeof Map3DBlockSchema>;
+export type CustomBlockDataInput = BlockDataInput<typeof CustomBlockSchema>;

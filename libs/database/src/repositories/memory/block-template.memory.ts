@@ -1,3 +1,4 @@
+import { canReadScopedRecord, type ResourceAccessScope } from '../../interfaces/resource-scope';
 import type {
   BlockTemplateRecord,
   IBlockTemplateRepository,
@@ -10,21 +11,27 @@ function cloneRecord(record: BlockTemplateRecord): BlockTemplateRecord {
 export class MemoryBlockTemplateRepository implements IBlockTemplateRepository {
   private templates = new Map<string, BlockTemplateRecord>();
 
-  async list(category?: string, organizationId?: string): Promise<BlockTemplateRecord[]> {
+  async list(
+    category?: string,
+    scope?: string | ResourceAccessScope
+  ): Promise<BlockTemplateRecord[]> {
     return Array.from(this.templates.values())
       .filter((template) => !category || template.category === category)
-      .filter((template) => this.isVisibleTo(template, organizationId))
+      .filter((template) => canReadScopedRecord(template, scope))
       .map(cloneRecord);
   }
 
-  async findById(idOrSlug: string, organizationId?: string): Promise<BlockTemplateRecord | null> {
+  async findById(
+    idOrSlug: string,
+    scope?: string | ResourceAccessScope
+  ): Promise<BlockTemplateRecord | null> {
     const byId = this.templates.get(idOrSlug);
-    if (byId && this.isVisibleTo(byId, organizationId)) {
+    if (byId && canReadScopedRecord(byId, scope)) {
       return cloneRecord(byId);
     }
 
     for (const candidate of this.templates.values()) {
-      if (candidate.slug === idOrSlug && this.isVisibleTo(candidate, organizationId)) {
+      if (candidate.slug === idOrSlug && canReadScopedRecord(candidate, scope)) {
         return cloneRecord(candidate);
       }
     }
@@ -45,17 +52,11 @@ export class MemoryBlockTemplateRepository implements IBlockTemplateRepository {
     return cloneRecord(merged);
   }
 
-  async delete(id: string, organizationId?: string): Promise<boolean> {
+  async delete(id: string, scope?: string | ResourceAccessScope): Promise<boolean> {
     const existing = this.templates.get(id);
     if (!existing) return false;
-    if (!this.isVisibleTo(existing, organizationId)) return false;
+    if (!canReadScopedRecord(existing, scope)) return false;
     return this.templates.delete(id);
-  }
-
-  private isVisibleTo(template: BlockTemplateRecord, organizationId?: string): boolean {
-    if (template.shared) return true;
-    if (!organizationId) return true;
-    return template.organizationId === organizationId;
   }
 
   snapshot(): Map<string, BlockTemplateRecord> {

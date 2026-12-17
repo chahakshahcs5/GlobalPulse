@@ -11,7 +11,7 @@ import {
 } from '@ai-news/schemas';
 import type { HydratedTemplateResult, HydratedTemplateSlide } from '@ai-news/block-studio';
 import { BlockItem, BlockRuntimeProvider } from '@ai-news/blocks-ui';
-import { DiagramRenderer } from '@ai-news/media';
+import { DiagramRenderer, GeoSvgRenderer, type GeoAnnotation, type GeoLayer } from '@ai-news/media';
 import { escapeHtml } from '@ai-news/shared';
 import { compileTailwindForHtml } from './css';
 
@@ -19,6 +19,8 @@ export interface HtmlRenderOptions {
   title?: string;
   /** Embed local mermaid.min.js + boot script when diagram blocks are present. */
   includeClientHydration?: boolean;
+  /** Embed offline interactive scene-switching JS when geo_story blocks are present. */
+  includeInteractiveGeo?: boolean;
   /** Optional explicit page size for PDF print CSS. */
   printPageCss?: boolean;
 }
@@ -27,12 +29,30 @@ export interface RenderedHtmlDocument {
   html: string;
   css: string;
   hasMermaidDiagrams: boolean;
+  hasGeoBlocks?: boolean;
   width: number;
   height: number | null;
   slideCount: number;
 }
 
 let cachedMermaidScript: string | null | undefined;
+let cachedGeoHydrationScript: string | null | undefined;
+
+function loadLocalGeoHydrationBundle(): string | null {
+  if (cachedGeoHydrationScript !== undefined) return cachedGeoHydrationScript;
+  const candidates = [
+    path.join(process.cwd(), 'libs', 'block-renderer', 'dist', 'geo-hydration.browser.js'),
+    path.join(process.cwd(), 'dist', 'geo-hydration.browser.js'),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      cachedGeoHydrationScript = fs.readFileSync(candidate, 'utf8');
+      return cachedGeoHydrationScript;
+    }
+  }
+  cachedGeoHydrationScript = null;
+  return null;
+}
 
 function loadLocalMermaidBundle(): string | null {
   if (cachedMermaidScript !== undefined) return cachedMermaidScript;
@@ -186,46 +206,100 @@ function buildSlideMarkup(
   </section>`;
 }
 
-function buildMermaidHydrationScript(theme: 'light' | 'dark'): string {
-  const bundle = loadLocalMermaidBundle();
+function buildGeoWebGlHydrationScript(
+  hydrated: HydratedTemplateResult,
+  theme: 'light' | 'dark'
+): string {
+  const bundle = loadLocalGeoHydrationBundle();
   if (!bundle) return '';
+
+  const geoSlots: Array<{
+    slotId: string;
+    blockType: string;
+    theme: 'dark' | 'light';
+    data: Record<string, unknown>;
+  }> = [];
+
+  for (const slide of hydrated.slides) {
+    for (const slot of slide.slots) {
+      if (
+        slot.blockType === 'geo_story' ||
+        slot.blockType === 'map' ||
+        slot.blockType === 'map_3d' ||
+        slot.blockType === 'animated_map'
+      ) {
+        geoSlots.push({
+          slotId: slot.id,
+          blockType: slot.blockType,
+          theme,
+          data: (slot.block as { data: Record<string, unknown> }).data ?? {},
+        });
+      }
+    }
+  }
+
+  if (geoSlots.length === 0) return '';
+
+  return `<script type="application/json" id="geo-blocks-payload">${JSON.stringify(geoSlots).replace(/</g, '\\u003c')}</script>
+<script>${bundle}</script>`;
+}
+
+function buildMermaidHydrationScript(theme: 'light' | 'dark', hasGeoBundle = false): string {
+  const bundle = loadLocalMermaidBundle();
+  if (!bundle) {
+    return hasGeoBundle
+      ? `<script>
+(function(){
+  async function runGeo(){
+    if (typeof window.__BLOCK_RENDER_HYDRATE_GEO__ === 'function') {
+      await window.__BLOCK_RENDER_HYDRATE_GEO__();
+    }
+    window.__BLOCK_RENDER_READY__ = true;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', runGeo);
+  else runGeo();
+})();
+</script>`
+      : '';
+  }
 
   return `<script>${bundle}</script>
 <script>
 (function() {
-  async function hydrateMermaid() {
-    var nodes = document.querySelectorAll('[data-diagram-container="true"][data-mermaid-definition]');
-    if (!nodes.length || !window.mermaid) {
-      window.__BLOCK_RENDER_READY__ = true;
-      return;
-    }
+  async function hydrateClientVisuals() {
     try {
-      window.mermaid.initialize({
-        startOnLoad: false,
-        theme: ${JSON.stringify(theme === 'dark' ? 'dark' : 'default')},
-        securityLevel: 'strict',
-        fontFamily: 'Inter, system-ui, -apple-system, sans-serif'
-      });
-      for (var i = 0; i < nodes.length; i++) {
-        var inner = nodes[i];
-        var def = inner.getAttribute('data-mermaid-definition');
-        if (!def) continue;
-        try {
-          var res = await window.mermaid.render('mmd_render_' + i + '_' + Date.now(), def);
-          inner.innerHTML = '<div class="w-full flex justify-center [&_svg]:max-w-full [&_svg]:h-auto">' + res.svg + '</div>';
-          inner.setAttribute('data-mermaid-rendered', 'true');
-        } catch (err) {
-          inner.setAttribute('data-mermaid-error', String(err && err.message ? err.message : err));
+      var nodes = document.querySelectorAll('[data-diagram-container="true"][data-mermaid-definition]');
+      if (nodes.length && window.mermaid) {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: ${JSON.stringify(theme === 'dark' ? 'dark' : 'default')},
+          securityLevel: 'strict',
+          fontFamily: 'Inter, system-ui, -apple-system, sans-serif'
+        });
+        for (var i = 0; i < nodes.length; i++) {
+          var inner = nodes[i];
+          var def = inner.getAttribute('data-mermaid-definition');
+          if (!def) continue;
+          try {
+            var res = await window.mermaid.render('mmd_render_' + i + '_' + Date.now(), def);
+            inner.innerHTML = '<div class="w-full flex justify-center [&_svg]:max-w-full [&_svg]:h-auto">' + res.svg + '</div>';
+            inner.setAttribute('data-mermaid-rendered', 'true');
+          } catch (err) {
+            inner.setAttribute('data-mermaid-error', String(err && err.message ? err.message : err));
+          }
         }
+      }
+      if (typeof window.__BLOCK_RENDER_HYDRATE_GEO__ === 'function') {
+        await window.__BLOCK_RENDER_HYDRATE_GEO__();
       }
     } finally {
       window.__BLOCK_RENDER_READY__ = true;
     }
   }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', hydrateMermaid);
+    document.addEventListener('DOMContentLoaded', hydrateClientVisuals);
   } else {
-    hydrateMermaid();
+    hydrateClientVisuals();
   }
 })();
 </script>`;
@@ -252,6 +326,129 @@ function replaceMermaidSpinnersWithDeclarativeSvg(html: string, theme: 'light' |
   );
 }
 
+function buildGeoStoryInteractiveScript(
+  hydrated: HydratedTemplateResult,
+  theme: 'light' | 'dark'
+): string {
+  const geoEntries: Array<{
+    slotId: string;
+    autoplay: boolean;
+    loop: boolean;
+    scenes: Array<{
+      title: string;
+      narration: string;
+      durationMs: number;
+      svg: string;
+    }>;
+  }> = [];
+
+  for (const slide of hydrated.slides) {
+    for (const slot of slide.slots) {
+      if (slot.block.blockType !== 'geo_story') continue;
+      const gData = slot.block.data;
+      const renderedScenes = gData.scenes.map((scene, idx) => {
+        const layers: GeoLayer[] = (gData.layers ?? [])
+          .filter((l) => !scene.activeLayerIds?.length || scene.activeLayerIds.includes(l.id))
+          .map((l) => ({ ...l, visible: l.visible !== false }));
+        const annotations: GeoAnnotation[] = [
+          ...(scene.annotations ?? []),
+          ...(gData.annotations ?? []),
+        ];
+        return {
+          title: scene.title,
+          narration: scene.narration ?? '',
+          durationMs: scene.durationMs ?? 3500,
+          svg: GeoSvgRenderer.render(
+            {
+              title: gData.title,
+              subtitle: gData.subtitle,
+              style: gData.style,
+              projection: scene.projection ?? gData.projection ?? 'mercator',
+              camera: scene.camera,
+              layers,
+              markers: gData.markers,
+              routes: gData.routes,
+              highlightRegion: scene.highlightRegion,
+              annotations,
+              statsOverlay: scene.statsOverlay,
+              sceneTitle: scene.title,
+              sceneNarration: scene.narration,
+              timestamp: scene.timestamp,
+              sceneIndex: idx,
+              sceneCount: gData.scenes.length,
+              legend: gData.legend,
+            },
+            { width: 900, height: 460, theme }
+          ),
+        };
+      });
+      geoEntries.push({
+        slotId: slot.id,
+        autoplay: Boolean(gData.autoplay),
+        loop: gData.loop !== false,
+        scenes: renderedScenes,
+      });
+    }
+  }
+
+  if (geoEntries.length === 0) return '';
+
+  return `<script type="application/json" id="geo-story-scenes-payload">${JSON.stringify(geoEntries).replace(/</g, '\\u003c')}</script>
+<script>
+(function() {
+  var el = document.getElementById('geo-story-scenes-payload');
+  if (!el) return;
+  var entries = JSON.parse(el.textContent || '[]');
+  entries.forEach(function(entry) {
+    var slot = document.querySelector('[data-slot-id="' + entry.slotId + '"]');
+    if (!slot) return;
+    var root = slot.querySelector('[data-geo-story]');
+    if (!root || !entry.scenes || !entry.scenes.length) return;
+    var svgWrap = root.querySelector('.h-full.w-full');
+    var btns = Array.prototype.slice.call(root.querySelectorAll('button'));
+    var idx = 0;
+    var timer = null;
+    function applyScene(nextIdx) {
+      idx = (nextIdx + entry.scenes.length) % entry.scenes.length;
+      var sc = entry.scenes[idx];
+      if (svgWrap) svgWrap.innerHTML = sc.svg;
+    }
+    btns.forEach(function(btn) {
+      var label = (btn.textContent || '').trim();
+      if (label === 'Prev') btn.addEventListener('click', function() { applyScene(idx - 1); });
+      else if (label === 'Next') btn.addEventListener('click', function() { applyScene(idx + 1); });
+      else if (label === 'Play Story' || label === 'Pause') {
+        btn.addEventListener('click', function() {
+          if (timer) {
+            clearInterval(timer);
+            timer = null;
+            btn.textContent = 'Play Story';
+          } else {
+            btn.textContent = 'Pause';
+            timer = setInterval(function() {
+              if (!entry.loop && idx + 1 >= entry.scenes.length) {
+                clearInterval(timer);
+                timer = null;
+                btn.textContent = 'Play Story';
+                return;
+              }
+              applyScene(idx + 1);
+            }, (entry.scenes[idx] && entry.scenes[idx].durationMs) || 3500);
+          }
+        });
+      } else {
+        var m = label.match(/^(\\d+)\\./);
+        if (m) {
+          var target = parseInt(m[1], 10) - 1;
+          btn.addEventListener('click', function() { applyScene(target); });
+        }
+      }
+    });
+  });
+})();
+</script>`;
+}
+
 export async function renderHydratedTemplateToHtml(
   hydrated: HydratedTemplateResult,
   options: HtmlRenderOptions = {}
@@ -262,6 +459,10 @@ export async function renderHydratedTemplateToHtml(
     .join('\n');
 
   const hasMermaidDiagrams = bodySlidesHtml.includes('data-mermaid-definition=');
+  const hasGeoBlocks =
+    bodySlidesHtml.includes('data-geo-story=') ||
+    /data-block-type="(map|map_3d|animated_map|geo_story|scene_3d)"/.test(bodySlidesHtml);
+  const hasSandboxFrames = bodySlidesHtml.includes('<iframe');
   if (!options.includeClientHydration && hasMermaidDiagrams) {
     bodySlidesHtml = replaceMermaidSpinnersWithDeclarativeSvg(bodySlidesHtml, canvas.theme);
   }
@@ -282,12 +483,42 @@ export async function renderHydratedTemplateToHtml(
     '[&_svg]:h-auto',
   ]);
 
-  const hydrationScript =
-    options.includeClientHydration && hasMermaidDiagrams
-      ? buildMermaidHydrationScript(canvas.theme)
-      : `<script>window.__BLOCK_RENDER_READY__ = true;</script>`;
+  const geoWebGlScript =
+    options.includeClientHydration && hasGeoBlocks
+      ? buildGeoWebGlHydrationScript(hydrated, canvas.theme)
+      : '';
 
-  const maybeScript = options.includeClientHydration ? hydrationScript : '';
+  const sandboxWaitSnippet = hasSandboxFrames
+    ? `<script>
+(function(){
+  var frames = Array.prototype.slice.call(document.querySelectorAll('iframe'));
+  var settled = false;
+  function mark(){ if(!settled){ settled = true; window.__BLOCK_RENDER_READY__ = true; } }
+  Promise.all(frames.map(function(f){
+    return new Promise(function(res){
+      var t = setTimeout(res, 1200);
+      f.addEventListener('load', function(){ clearTimeout(t); setTimeout(res, 80); }, { once: true });
+    });
+  })).then(mark);
+  setTimeout(mark, 1500);
+})();
+</script>`
+    : '';
+
+  const hydrationScript =
+    options.includeClientHydration && (hasMermaidDiagrams || Boolean(geoWebGlScript))
+      ? buildMermaidHydrationScript(canvas.theme, Boolean(geoWebGlScript))
+      : hasSandboxFrames && options.includeClientHydration
+        ? sandboxWaitSnippet
+        : `<script>window.__BLOCK_RENDER_READY__ = true;</script>`;
+
+  const interactiveGeoScript = options.includeInteractiveGeo
+    ? buildGeoStoryInteractiveScript(hydrated, canvas.theme)
+    : '';
+
+  const maybeScript =
+    (options.includeClientHydration ? `${geoWebGlScript}${hydrationScript}` : '') +
+    interactiveGeoScript;
 
   const pageBackground = canvas.theme === 'dark' ? '#080c16' : '#f1f5f9';
   const html = `<!doctype html>
@@ -314,6 +545,7 @@ body { background: ${pageBackground}; }
     html,
     css,
     hasMermaidDiagrams,
+    hasGeoBlocks,
     width: canvas.width,
     height: canvas.height,
     slideCount: hydrated.slides.length,

@@ -3,11 +3,20 @@ import {
   type HydratedTemplateResult,
   type HydrateTemplateOptions,
 } from '@ai-news/block-studio';
-import { s3Storage, sharedMediaRegistry, type SharedMediaAsset } from '@ai-news/media';
+import {
+  GeoSvgRenderer,
+  s3Storage,
+  sharedMediaRegistry,
+  type GeoAnnotation,
+  type GeoLayer,
+  type SharedMediaAsset,
+} from '@ai-news/media';
 import type {
   BlockTemplate,
   BlockTemplateCanvas,
   BlockTemplateSlot,
+  CustomBlockDefinition,
+  GeoStoryBlock,
   StoryBlock,
   TemplateExportFormat,
 } from '@ai-news/schemas';
@@ -24,6 +33,8 @@ export interface ExportRenderOptions extends HydrateTemplateOptions {
   format: TemplateExportFormat;
   title?: string;
   flattenClientBlocks?: boolean;
+  /** Embed self-contained interactive GeoStory controls in exported HTML. */
+  interactive?: boolean;
   splitSlides?: boolean;
   quality?: number;
   timeoutMs?: number;
@@ -138,6 +149,7 @@ export async function exportHydratedTemplate(
     const htmlDoc = await renderHydratedTemplateToHtml(hydrated, {
       title: options.title,
       includeClientHydration: false,
+      includeInteractiveGeo: Boolean(options.interactive),
     });
     return {
       format,
@@ -215,6 +227,7 @@ export async function exportTemplate(
     height: options.height,
     deviceScaleFactor: options.deviceScaleFactor,
     brand: options.brand,
+    customBlocks: options.customBlocks,
   });
 
   if (!hydrated.ok && !options.skipValidation) {
@@ -274,6 +287,25 @@ export async function exportStoryBlocks(
     ...(options.deviceScaleFactor ? { deviceScaleFactor: options.deviceScaleFactor } : {}),
   });
   return exportHydratedTemplate(hydrated, options);
+}
+
+export async function exportCustomBlock(
+  definition: CustomBlockDefinition,
+  data: Record<string, unknown> = {},
+  canvasOverrides: Partial<BlockTemplateCanvas> = {},
+  options: ExportRenderOptions
+): Promise<ExportedAsset> {
+  const slot: BlockTemplateSlot = {
+    id: `cblk_${definition.blockType}`,
+    blockType: definition.blockType,
+    sortOrder: 0,
+    payload: { data },
+  };
+  return exportTemplateSlots([slot], data, canvasOverrides, {
+    ...options,
+    title: options.title ?? definition.name,
+    customBlocks: [definition],
+  });
 }
 
 export async function uploadExportedAsset(
@@ -352,4 +384,172 @@ export async function uploadExportedAsset(
     bytes: asset.buffer.length,
     slides: uploadedSlides,
   };
+}
+
+export interface GeoSceneFrameArtifact {
+  sceneId: string;
+  title: string;
+  index: number;
+  format: 'svg' | 'png' | 'webp' | 'jpeg' | 'pdf';
+  mimeType: string;
+  buffer: Buffer;
+  width: number;
+  height: number;
+}
+
+export interface ExportGeoStoryScenesOptions {
+  format?: 'svg' | 'png' | 'webp' | 'jpeg' | 'pdf';
+  theme?: 'dark' | 'light';
+  width?: number;
+  height?: number;
+  scale?: number;
+  quality?: number;
+  timeoutMs?: number;
+}
+
+/**
+ * Render every storyboard scene of a `geo_story` block into an ordered array
+ * of SVG/PNG/WebP/JPEG keyframes or a multi-page PDF report, reusing the single
+ * Chromium pass from `exportHydratedTemplate`.
+ */
+export async function exportGeoStoryScenes(
+  geoStory: GeoStoryBlock['data'],
+  options: ExportGeoStoryScenesOptions = {}
+): Promise<GeoSceneFrameArtifact[]> {
+  const format = options.format ?? 'svg';
+  const theme = options.theme ?? 'dark';
+  const width = options.width ?? 1200;
+  const height = options.height ?? 700;
+  const scale = options.scale ?? 1;
+  const scenes = geoStory.scenes ?? [];
+
+  if (scenes.length === 0) {
+    throw new ValidationError('geo_story block must contain at least one scene to export');
+  }
+
+  if (format === 'svg') {
+    return scenes.map((scene, index) => {
+      const layers: GeoLayer[] = (geoStory.layers ?? [])
+        .filter((l) => !scene.activeLayerIds?.length || scene.activeLayerIds.includes(l.id))
+        .map((l) => ({ ...l, visible: l.visible !== false }));
+      const annotations: GeoAnnotation[] = [
+        ...(scene.annotations ?? []),
+        ...(geoStory.annotations ?? []),
+      ];
+      const svg = GeoSvgRenderer.render(
+        {
+          title: geoStory.title,
+          subtitle: geoStory.subtitle,
+          style: geoStory.style,
+          projection: scene.projection ?? geoStory.projection ?? 'mercator',
+          camera: scene.camera,
+          layers,
+          markers: geoStory.markers,
+          routes: geoStory.routes,
+          highlightRegion: scene.highlightRegion,
+          annotations,
+          statsOverlay: scene.statsOverlay,
+          sceneTitle: scene.title,
+          sceneNarration: scene.narration,
+          sceneIndex: index,
+          sceneCount: scenes.length,
+        },
+        { width, height, theme }
+      );
+      return {
+        sceneId: scene.id,
+        title: scene.title,
+        index,
+        format: 'svg',
+        mimeType: 'image/svg+xml; charset=utf-8',
+        buffer: Buffer.from(svg, 'utf8'),
+        width,
+        height,
+      };
+    });
+  }
+
+  // Build one slide per scene for a single Chromium PDF or split-slide raster capture
+  const canvas: BlockTemplateCanvas = {
+    preset: 'custom',
+    width,
+    height,
+    padding: 16,
+    gap: 12,
+    theme,
+    layout: 'stack',
+    columns: 1,
+    deviceScaleFactor: scale,
+  };
+
+  const slides = scenes.map((scene, index) => {
+    const block: StoryBlock = {
+      id: `blk_geoscene_${index}`,
+      blockType: 'geo_story',
+      sortOrder: 0,
+      data: {
+        ...geoStory,
+        autoplay: false,
+        showControls: false,
+        scenes: [scene],
+      },
+    };
+    const slot = {
+      id: `slot_geoscene_${index}`,
+      blockType: 'geo_story' as const,
+      sortOrder: 0,
+      payload: { data: block.data as unknown as Record<string, unknown> },
+      block,
+    };
+    return { index, slots: [slot], blocks: [block] };
+  });
+
+  const hydrated: HydratedTemplateResult = {
+    ok: true,
+    issues: [],
+    resolvedData: {},
+    canvas,
+    brand: undefined,
+    slots: slides.flatMap((s) => s.slots),
+    blocks: slides.flatMap((s) => s.blocks),
+    slides,
+  };
+
+  const asset = await exportHydratedTemplate(hydrated, {
+    format,
+    theme,
+    width,
+    height,
+    deviceScaleFactor: scale,
+    splitSlides: format !== 'pdf',
+    quality: options.quality,
+    timeoutMs: options.timeoutMs,
+    title: geoStory.title,
+  });
+
+  if (format === 'pdf') {
+    return [
+      {
+        sceneId: 'all',
+        title: geoStory.title,
+        index: 0,
+        format: 'pdf',
+        mimeType: asset.mimeType,
+        buffer: asset.buffer,
+        width: asset.width,
+        height: asset.height ?? height,
+      },
+    ];
+  }
+
+  return (asset.slides ?? []).map((slideArt, i) => ({
+    sceneId: scenes[i]?.id ?? `scene_${i + 1}`,
+    title: scenes[i]?.title ?? `Scene ${i + 1}`,
+    index: i,
+    format,
+    mimeType: slideArt.mimeType,
+    buffer: slideArt.buffer,
+    width: slideArt.width,
+    height: slideArt.height,
+  }));
 }

@@ -162,6 +162,68 @@ export const openApiSpec = {
         responses: { '200': { description: 'Rendered asset' } },
       },
     },
+    '/api/geo/analyze': {
+      post: {
+        summary:
+          'Analyze GeoJSON datasets for area (sq km), geodesic route length (km), centroid, bbox, convex hull, and circular buffer polygons',
+        security: [{ OAuth2: ['news:read'] }],
+        responses: { '200': { description: 'Geospatial metrics and derived geometry' } },
+      },
+    },
+    '/api/blocks/catalog': {
+      get: {
+        summary:
+          'List built-in blocks alongside the authenticated user’s custom reusable blocks and JSON schemas',
+        security: [{ OAuth2: ['news:read'] }],
+        responses: { '200': { description: 'Built-in and user-specific custom block catalog' } },
+      },
+    },
+    '/api/custom-blocks': {
+      get: {
+        summary: 'List user-specific custom block definitions visible to the caller',
+        security: [{ OAuth2: ['news:read'] }],
+        responses: { '200': { description: 'Array of custom block definitions' } },
+      },
+      post: {
+        summary:
+          'Create a user-specific reusable custom block (html_template, sandbox, or composite) usable standalone and inside BlockTemplates',
+        security: [{ OAuth2: ['news:write'] }],
+        responses: { '201': { description: 'Created custom block definition' } },
+      },
+    },
+    '/api/custom-blocks/{idOrType}': {
+      get: {
+        summary: 'Get a custom block definition, JSON Schema, and sample data',
+        security: [{ OAuth2: ['news:read'] }],
+        responses: { '200': { description: 'Custom block definition' } },
+      },
+      put: {
+        summary: 'Update an owned custom block definition',
+        security: [{ OAuth2: ['news:write'] }],
+        responses: { '200': { description: 'Updated custom block definition' } },
+      },
+      delete: {
+        summary: 'Delete an owned custom block definition',
+        security: [{ OAuth2: ['news:write'] }],
+        responses: { '204': { description: 'Deleted' } },
+      },
+    },
+    '/api/custom-blocks/{idOrType}/render': {
+      post: {
+        summary:
+          'Hydrate data into a custom block and render to HTML, Email HTML, PNG, WebP, JPEG, SVG, or PDF',
+        security: [{ OAuth2: ['news:read'] }],
+        responses: { '200': { description: 'Rendered asset' } },
+      },
+    },
+    '/api/geo/render-scenes': {
+      post: {
+        summary:
+          'Render every scene of a geo_story storyboard into ordered SVG, PNG, WebP, JPEG keyframes or multi-page PDF',
+        security: [{ OAuth2: ['news:read'] }],
+        responses: { '200': { description: 'Ordered scene frame artifacts or uploaded URLs' } },
+      },
+    },
   },
 };
 

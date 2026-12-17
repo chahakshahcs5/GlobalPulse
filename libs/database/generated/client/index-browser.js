@@ -517,9 +517,28 @@ exports.Prisma.BlockVariantScalarFieldEnum = {
   label: 'label',
   description: 'description',
   data: 'data',
+  visibility: 'visibility',
   shared: 'shared',
   organizationId: 'organizationId',
   createdBy: 'createdBy',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CustomBlockScalarFieldEnum = {
+  id: 'id',
+  blockType: 'blockType',
+  name: 'name',
+  description: 'description',
+  category: 'category',
+  visibility: 'visibility',
+  organizationId: 'organizationId',
+  createdBy: 'createdBy',
+  version: 'version',
+  fields: 'fields',
+  defaultData: 'defaultData',
+  renderSpec: 'renderSpec',
+  recommendedFor: 'recommendedFor',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -531,6 +550,7 @@ exports.Prisma.BlockTemplateScalarFieldEnum = {
   description: 'description',
   category: 'category',
   version: 'version',
+  visibility: 'visibility',
   shared: 'shared',
   organizationId: 'organizationId',
   createdBy: 'createdBy',
@@ -1132,8 +1152,21 @@ exports.Prisma.BlockVariantOrderByRelevanceFieldEnum = {
   blockType: 'blockType',
   label: 'label',
   description: 'description',
+  visibility: 'visibility',
   organizationId: 'organizationId',
   createdBy: 'createdBy'
+};
+
+exports.Prisma.CustomBlockOrderByRelevanceFieldEnum = {
+  id: 'id',
+  blockType: 'blockType',
+  name: 'name',
+  description: 'description',
+  category: 'category',
+  visibility: 'visibility',
+  organizationId: 'organizationId',
+  createdBy: 'createdBy',
+  recommendedFor: 'recommendedFor'
 };
 
 exports.Prisma.BlockTemplateOrderByRelevanceFieldEnum = {
@@ -1142,6 +1175,7 @@ exports.Prisma.BlockTemplateOrderByRelevanceFieldEnum = {
   name: 'name',
   description: 'description',
   category: 'category',
+  visibility: 'visibility',
   organizationId: 'organizationId',
   createdBy: 'createdBy'
 };
@@ -1457,6 +1491,7 @@ exports.Prisma.ModelName = {
   FactCheck: 'FactCheck',
   StoryShare: 'StoryShare',
   BlockVariant: 'BlockVariant',
+  CustomBlock: 'CustomBlock',
   BlockTemplate: 'BlockTemplate',
   LiveFeed: 'LiveFeed',
   PollVote: 'PollVote',

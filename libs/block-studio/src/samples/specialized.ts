@@ -141,4 +141,28 @@ export const SPECIALIZED_SAMPLES: Record<string, StudioVariant[]> = {
       },
     },
   ],
+  custom_block: [
+    {
+      id: 'html-card',
+      label: 'Custom HTML Card',
+      description: 'User-defined reusable HTML/CSS template block bound with custom JSON fields.',
+      data: {
+        customBlockType: 'release_metric_card',
+        name: 'Release Metric Card',
+        title: 'API Gateway v4.2 Launch',
+        subtitle: 'User-defined block rendered without client scripts',
+        renderMode: 'html_template',
+        payload: {
+          service: 'Edge Image Export',
+          latencyMs: 289,
+          uptime: '99.98%',
+        },
+        renderedHtml:
+          '<div class="gp-cblk-card"><div class="gp-cblk-eyebrow">CUSTOM BLOCK · HTML TEMPLATE</div><h4>API Gateway v4.2 Launch</h4><div class="gp-cblk-row"><span>Service: Edge Image Export</span><span>Latency: 289 ms</span><span>Uptime: 99.98%</span></div></div>',
+        scopedCss:
+          '.gp-cblk-card{padding:18px;border-radius:14px;border:1px solid rgba(56,189,248,0.35);background:linear-gradient(135deg,#0f172a,#1e293b);color:#f8fafc}.gp-cblk-eyebrow{font-size:10px;font-weight:700;letter-spacing:.08em;color:#38bdf8}.gp-cblk-card h4{margin:6px 0 10px;font-size:18px;font-weight:700}.gp-cblk-row{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#cbd5e1}',
+        caption: 'Custom reusable block instance authored by an external app or user.',
+      },
+    },
+  ],
 };

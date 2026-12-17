@@ -1,4 +1,5 @@
 import type { MapBlock } from '@ai-news/schemas';
+import type { GeoProjectionMode } from './geo-visualization';
 import { resolveBasemap, type BasemapDefinition } from './map-style';
 
 /**
@@ -296,12 +297,17 @@ export interface MapViewOptions {
   interactive?: boolean;
   /** Whether the zoom, compass and attribution controls are shown. */
   showControls?: boolean;
-  /** Whether the map is drawn as a globe rather than a flat plane. */
-  projection?: 'mercator' | 'globe';
+  /**
+   * How the earth is drawn: `globe` for a round earth or `mercator`,
+   * `natural_earth`, `equal_earth`, or `equirectangular` for 2D flat maps.
+   */
+  projection?: GeoProjectionMode;
   /** How far the map is tilted, in degrees. */
   pitch?: number;
   /** Which way the map is turned, in degrees. */
   bearing?: number;
+  /** Lock top-down 2D controls with zero tilt or rotation. */
+  flat2d?: boolean;
   /** The furthest the reader can zoom in. */
   maxZoom?: number;
   /** The furthest the reader can zoom out. */
@@ -324,7 +330,8 @@ export interface MapConfig {
   maxZoom?: number;
   pitch: number;
   bearing: number;
-  projection: 'mercator' | 'globe';
+  projection: GeoProjectionMode;
+  flat2d: boolean;
   interactive: boolean;
   showControls: boolean;
   cluster: boolean;
@@ -351,6 +358,9 @@ export function buildMapConfig(mapData: MapBlock['data'], options: MapViewOption
       ? [mapData.center[0], mapData.center[1]]
       : (markers[0]?.coordinates ?? [0, 20]);
 
+  const proj: GeoProjectionMode = options.projection ?? 'mercator';
+  const isFlat2d = options.flat2d ?? (proj !== 'globe' && (options.pitch ?? 0) === 0);
+
   return {
     basemap,
     styleUrl: basemap.styleUrl,
@@ -358,9 +368,10 @@ export function buildMapConfig(mapData: MapBlock['data'], options: MapViewOption
     zoom: mapData.zoom ?? 3,
     minZoom: options.minZoom,
     maxZoom: options.maxZoom ?? basemap.maxZoom,
-    pitch: Math.max(0, Math.min(85, options.pitch ?? 0)),
-    bearing: Math.max(-180, Math.min(180, options.bearing ?? 0)),
-    projection: options.projection ?? 'mercator',
+    pitch: isFlat2d ? 0 : Math.max(0, Math.min(85, options.pitch ?? 0)),
+    bearing: isFlat2d ? 0 : Math.max(-180, Math.min(180, options.bearing ?? 0)),
+    projection: proj,
+    flat2d: isFlat2d,
     interactive: options.interactive ?? true,
     showControls: options.showControls ?? true,
     cluster: options.cluster ?? false,

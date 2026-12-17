@@ -1,10 +1,17 @@
 'use client';
 
 import React from 'react';
-import type { StoryBlock } from '@ai-news/schemas';
+import {
+  validateCustomBlockData,
+  type CustomBlockDefinition,
+  type CustomBlockDefinitionInput,
+  type StoryBlock,
+} from '@ai-news/schemas';
 import {
   blockOf,
+  buildCustomBlockSampleData,
   getStudioBlock,
+  hydrateCustomBlockInstance,
   listStudioBlocks,
   listStudioCategories,
   payloadOf,
@@ -12,9 +19,11 @@ import {
   sendBlockToComposer,
   validateBlockPayload,
   withExtraVariants,
+  type StudioBlock,
   type StudioPayload,
 } from '@ai-news/block-studio';
 import { BlockSidebar } from './BlockSidebar';
+import { CustomBlockDesignerDialog } from './CustomBlockDesignerDialog';
 import { PreviewCanvas } from './PreviewCanvas';
 import { DataInspector } from './DataInspector';
 import { getStory, reorderBlocks } from '../lib/newsroom-api';
@@ -23,6 +32,7 @@ import { SaveToStoryDialog } from './SaveToStoryDialog';
 import { TemplateStudioShell } from './TemplateStudioShell';
 import type { StoryContext } from './story-context';
 import { useBlockVariants } from './useBlockVariants';
+import { useCustomBlocks } from './useCustomBlocks';
 
 export type StudioTheme = 'light' | 'dark';
 export type StudioViewport = 'mobile' | 'tablet' | 'desktop';
@@ -130,6 +140,10 @@ export function StudioShell() {
    */
   const [composerSession, setComposerSession] = React.useState<string | null>(null);
   const [importing, setImporting] = React.useState(false);
+  const [designerOpen, setDesignerOpen] = React.useState(false);
+  const [editingCustomBlock, setEditingCustomBlock] = React.useState<CustomBlockDefinition | null>(
+    null
+  );
   const [notice, setNotice] = React.useState<string | null>(null);
 
   /**
@@ -249,7 +263,10 @@ export function StudioShell() {
   /** The class the chrome panels carry so their `dark:` utilities apply. */
   const chromeDarkClass = chromeTheme === 'dark' ? 'dark' : '';
 
-  // The newsroom's saved variants, merged into the catalog.
+  // The user's custom blocks (strictly scoped by principal) + newsroom variants.
+  const { customBlocks, saveNewCustomBlock, saveExistingCustomBlock, removeCustomBlock } =
+    useCustomBlocks();
+
   const {
     variants: savedVariants,
     saveVariant,
@@ -276,12 +293,47 @@ export function StudioShell() {
     return () => clearTimeout(timer);
   }, [variantError]);
 
-  const block = studioBlocks.find((candidate) => candidate.type === selectedType);
+  const activeCustomBlock = React.useMemo(
+    () => customBlocks.find((cb) => cb.blockType === selectedType),
+    [customBlocks, selectedType]
+  );
+
+  const customStudioBlock = React.useMemo<StudioBlock | undefined>(() => {
+    if (!activeCustomBlock) return undefined;
+    return {
+      type: activeCustomBlock.blockType,
+      category: activeCustomBlock.category,
+      description: activeCustomBlock.description,
+      schemaVersion: activeCustomBlock.version,
+      recommendedFor: activeCustomBlock.recommendedFor,
+      variants: [
+        {
+          id: 'default',
+          label: `${activeCustomBlock.name} (${activeCustomBlock.visibility})`,
+          description: activeCustomBlock.description,
+          data: buildCustomBlockSampleData(activeCustomBlock),
+        },
+      ],
+      defaultVariantId: 'default',
+    };
+  }, [activeCustomBlock]);
+
+  const block =
+    studioBlocks.find((candidate) => candidate.type === selectedType) ?? customStudioBlock;
   const variant =
     block?.variants.find((candidate) => candidate.id === variantId) ?? block?.variants[0];
 
   const selectType = React.useCallback(
     (type: string) => {
+      const customMatch = customBlocks.find((cb) => cb.blockType === type);
+      if (customMatch) {
+        setSelectedType(customMatch.blockType);
+        setVariantId('default');
+        const fresh: StudioPayload = { data: cloneData(buildCustomBlockSampleData(customMatch)) };
+        setPayload(fresh);
+        setBaseline(fresh);
+        return;
+      }
       const next = studioBlocks.find((candidate) => candidate.type === type);
       if (!next) return;
       setSelectedType(type);
@@ -290,7 +342,7 @@ export function StudioShell() {
       setPayload(fresh);
       setBaseline(fresh);
     },
-    [studioBlocks]
+    [studioBlocks, customBlocks]
   );
 
   const selectVariant = React.useCallback(
@@ -448,15 +500,68 @@ export function StudioShell() {
     [storyContext]
   );
 
-  const validation = React.useMemo(
-    () => validateBlockPayload(selectedType, payload),
-    [selectedType, payload]
-  );
+  const validation = React.useMemo(() => {
+    if (activeCustomBlock) {
+      return validateCustomBlockData(activeCustomBlock, payload.data ?? {});
+    }
+    return validateBlockPayload(selectedType, payload);
+  }, [activeCustomBlock, selectedType, payload]);
 
-  const previewBlock = React.useMemo(
-    () => blockOf(selectedType, 'studio_preview', 0, payload),
-    [selectedType, payload]
-  );
+  const previewBlock = React.useMemo(() => {
+    if (activeCustomBlock) {
+      return hydrateCustomBlockInstance(activeCustomBlock, 'studio_preview', 0, payload).block;
+    }
+    return blockOf(selectedType, 'studio_preview', 0, payload);
+  }, [activeCustomBlock, selectedType, payload]);
+
+  const handleSaveCustomBlock = async (input: CustomBlockDefinitionInput, existingId?: string) => {
+    if (existingId) {
+      const { customBlock, shared } = await saveExistingCustomBlock(existingId, {
+        name: input.name,
+        description: input.description,
+        category: input.category,
+        visibility: input.visibility,
+        fields: input.fields,
+        defaultData: input.defaultData,
+        renderSpec: input.renderSpec,
+      });
+      if (customBlock) {
+        setSelectedType(customBlock.blockType);
+        const fresh = { data: cloneData(buildCustomBlockSampleData(customBlock)) };
+        setPayload(fresh);
+        setBaseline(fresh);
+        setNotice(
+          shared
+            ? `Updated custom block "${customBlock.name}" (${customBlock.visibility}).`
+            : `Updated custom block "${customBlock.name}" locally.`
+        );
+      }
+    } else {
+      const { customBlock, shared } = await saveNewCustomBlock(input);
+      setSelectedType(customBlock.blockType);
+      setVariantId('default');
+      const fresh = { data: cloneData(buildCustomBlockSampleData(customBlock)) };
+      setPayload(fresh);
+      setBaseline(fresh);
+      setNotice(
+        shared
+          ? `Saved custom block "${customBlock.name}" (${customBlock.visibility}).`
+          : `Saved custom block "${customBlock.name}" locally.`
+      );
+    }
+    setTimeout(() => setNotice(null), 5000);
+  };
+
+  const handleDeleteCustomBlock = async (idOrType: string) => {
+    await removeCustomBlock(idOrType);
+    if (
+      activeCustomBlock &&
+      (activeCustomBlock.id === idOrType || activeCustomBlock.blockType === idOrType)
+    ) {
+      const fallback = studioBlocks[0];
+      if (fallback) selectType(fallback.type);
+    }
+  };
 
   const categories = React.useMemo(() => {
     if (query.trim().length === 0) return listStudioCategories(savedVariants);
@@ -503,6 +608,7 @@ export function StudioShell() {
     >
       <BlockSidebar
         categories={categories}
+        customBlocks={customBlocks}
         selectedType={selectedType}
         query={query}
         chromeTheme={chromeTheme}
@@ -519,6 +625,15 @@ export function StudioShell() {
         }
         onToggleOpen={() => setSidebarOpen((current) => !current)}
         onSwitchToTemplateStudio={() => setStudioMode('template')}
+        onNewCustomBlock={() => {
+          setEditingCustomBlock(null);
+          setDesignerOpen(true);
+        }}
+        onEditCustomBlock={(def) => {
+          setEditingCustomBlock(def);
+          setDesignerOpen(true);
+        }}
+        onDeleteCustomBlock={(idOrType) => void handleDeleteCustomBlock(idOrType)}
       />
 
       <PreviewCanvas
@@ -546,6 +661,7 @@ export function StudioShell() {
 
       <DataInspector
         blockType={selectedType}
+        customBlock={activeCustomBlock}
         payload={payload}
         baseline={baseline}
         tab={tab}
@@ -557,6 +673,18 @@ export function StudioShell() {
         onReset={reset}
         onToggleOpen={() => setInspectorOpen((current) => !current)}
       />
+
+      {designerOpen && (
+        <CustomBlockDesignerDialog
+          initial={editingCustomBlock}
+          darkClass={chromeDarkClass}
+          onClose={() => {
+            setDesignerOpen(false);
+            setEditingCustomBlock(null);
+          }}
+          onSave={handleSaveCustomBlock}
+        />
+      )}
 
       {loaderOpen && (
         <StoryBlockLoader

@@ -169,6 +169,11 @@ export type StoryShare = $Result.DefaultSelection<Prisma.$StorySharePayload>
  */
 export type BlockVariant = $Result.DefaultSelection<Prisma.$BlockVariantPayload>
 /**
+ * Model CustomBlock
+ * A user-defined reusable block type with custom schema and HTML/Sandbox/Composite renderer.
+ */
+export type CustomBlock = $Result.DefaultSelection<Prisma.$CustomBlockPayload>
+/**
  * Model BlockTemplate
  * A reusable multi-block template with typed variables and export canvas settings.
  * 
@@ -812,6 +817,16 @@ export class PrismaClient<
     * ```
     */
   get blockVariant(): Prisma.BlockVariantDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.customBlock`: Exposes CRUD operations for the **CustomBlock** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CustomBlocks
+    * const customBlocks = await prisma.customBlock.findMany()
+    * ```
+    */
+  get customBlock(): Prisma.CustomBlockDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.blockTemplate`: Exposes CRUD operations for the **BlockTemplate** model.
@@ -1463,6 +1478,7 @@ export namespace Prisma {
     FactCheck: 'FactCheck',
     StoryShare: 'StoryShare',
     BlockVariant: 'BlockVariant',
+    CustomBlock: 'CustomBlock',
     BlockTemplate: 'BlockTemplate',
     LiveFeed: 'LiveFeed',
     PollVote: 'PollVote',
@@ -1499,7 +1515,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "organization" | "user" | "event" | "story" | "storyVersion" | "storyBlock" | "topic" | "entity" | "publisher" | "source" | "citation" | "idempotencyRecord" | "auditLog" | "comment" | "storyReaction" | "bookmark" | "editorialNotification" | "storyCluster" | "liveblogEntry" | "newsletterSubscription" | "newsletterDigest" | "storyCollection" | "webhookSubscription" | "webhookDispatchLog" | "storyProvenance" | "readingProgress" | "followRelationship" | "factCheck" | "storyShare" | "blockVariant" | "blockTemplate" | "liveFeed" | "pollVote" | "category" | "navTab" | "storyClaim" | "evidence" | "storyTimelineEvent" | "editorialPerspective" | "knowledgeEdge" | "alertRule" | "alertTrigger" | "ingestionFeed" | "ingestionItem" | "sourceCorrection" | "citizenTip" | "storyEmbedding" | "storyRead"
+      modelProps: "organization" | "user" | "event" | "story" | "storyVersion" | "storyBlock" | "topic" | "entity" | "publisher" | "source" | "citation" | "idempotencyRecord" | "auditLog" | "comment" | "storyReaction" | "bookmark" | "editorialNotification" | "storyCluster" | "liveblogEntry" | "newsletterSubscription" | "newsletterDigest" | "storyCollection" | "webhookSubscription" | "webhookDispatchLog" | "storyProvenance" | "readingProgress" | "followRelationship" | "factCheck" | "storyShare" | "blockVariant" | "customBlock" | "blockTemplate" | "liveFeed" | "pollVote" | "category" | "navTab" | "storyClaim" | "evidence" | "storyTimelineEvent" | "editorialPerspective" | "knowledgeEdge" | "alertRule" | "alertTrigger" | "ingestionFeed" | "ingestionItem" | "sourceCorrection" | "citizenTip" | "storyEmbedding" | "storyRead"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -3723,6 +3739,80 @@ export namespace Prisma {
           }
         }
       }
+      CustomBlock: {
+        payload: Prisma.$CustomBlockPayload<ExtArgs>
+        fields: Prisma.CustomBlockFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CustomBlockFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomBlockPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CustomBlockFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomBlockPayload>
+          }
+          findFirst: {
+            args: Prisma.CustomBlockFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomBlockPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CustomBlockFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomBlockPayload>
+          }
+          findMany: {
+            args: Prisma.CustomBlockFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomBlockPayload>[]
+          }
+          create: {
+            args: Prisma.CustomBlockCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomBlockPayload>
+          }
+          createMany: {
+            args: Prisma.CustomBlockCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.CustomBlockCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomBlockPayload>[]
+          }
+          delete: {
+            args: Prisma.CustomBlockDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomBlockPayload>
+          }
+          update: {
+            args: Prisma.CustomBlockUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomBlockPayload>
+          }
+          deleteMany: {
+            args: Prisma.CustomBlockDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CustomBlockUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.CustomBlockUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomBlockPayload>[]
+          }
+          upsert: {
+            args: Prisma.CustomBlockUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomBlockPayload>
+          }
+          aggregate: {
+            args: Prisma.CustomBlockAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCustomBlock>
+          }
+          groupBy: {
+            args: Prisma.CustomBlockGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CustomBlockGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CustomBlockCountArgs<ExtArgs>
+            result: $Utils.Optional<CustomBlockCountAggregateOutputType> | number
+          }
+        }
+      }
       BlockTemplate: {
         payload: Prisma.$BlockTemplatePayload<ExtArgs>
         fields: Prisma.BlockTemplateFieldRefs
@@ -5181,6 +5271,7 @@ export namespace Prisma {
     factCheck?: FactCheckOmit
     storyShare?: StoryShareOmit
     blockVariant?: BlockVariantOmit
+    customBlock?: CustomBlockOmit
     blockTemplate?: BlockTemplateOmit
     liveFeed?: LiveFeedOmit
     pollVote?: PollVoteOmit
@@ -39290,6 +39381,7 @@ export namespace Prisma {
     blockType: string | null
     label: string | null
     description: string | null
+    visibility: string | null
     shared: boolean | null
     organizationId: string | null
     createdBy: string | null
@@ -39302,6 +39394,7 @@ export namespace Prisma {
     blockType: string | null
     label: string | null
     description: string | null
+    visibility: string | null
     shared: boolean | null
     organizationId: string | null
     createdBy: string | null
@@ -39315,6 +39408,7 @@ export namespace Prisma {
     label: number
     description: number
     data: number
+    visibility: number
     shared: number
     organizationId: number
     createdBy: number
@@ -39329,6 +39423,7 @@ export namespace Prisma {
     blockType?: true
     label?: true
     description?: true
+    visibility?: true
     shared?: true
     organizationId?: true
     createdBy?: true
@@ -39341,6 +39436,7 @@ export namespace Prisma {
     blockType?: true
     label?: true
     description?: true
+    visibility?: true
     shared?: true
     organizationId?: true
     createdBy?: true
@@ -39354,6 +39450,7 @@ export namespace Prisma {
     label?: true
     description?: true
     data?: true
+    visibility?: true
     shared?: true
     organizationId?: true
     createdBy?: true
@@ -39440,6 +39537,7 @@ export namespace Prisma {
     label: string
     description: string | null
     data: JsonValue
+    visibility: string
     shared: boolean
     organizationId: string | null
     createdBy: string | null
@@ -39470,6 +39568,7 @@ export namespace Prisma {
     label?: boolean
     description?: boolean
     data?: boolean
+    visibility?: boolean
     shared?: boolean
     organizationId?: boolean
     createdBy?: boolean
@@ -39483,6 +39582,7 @@ export namespace Prisma {
     label?: boolean
     description?: boolean
     data?: boolean
+    visibility?: boolean
     shared?: boolean
     organizationId?: boolean
     createdBy?: boolean
@@ -39496,6 +39596,7 @@ export namespace Prisma {
     label?: boolean
     description?: boolean
     data?: boolean
+    visibility?: boolean
     shared?: boolean
     organizationId?: boolean
     createdBy?: boolean
@@ -39509,6 +39610,7 @@ export namespace Prisma {
     label?: boolean
     description?: boolean
     data?: boolean
+    visibility?: boolean
     shared?: boolean
     organizationId?: boolean
     createdBy?: boolean
@@ -39516,7 +39618,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type BlockVariantOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "blockType" | "label" | "description" | "data" | "shared" | "organizationId" | "createdBy" | "createdAt" | "updatedAt", ExtArgs["result"]["blockVariant"]>
+  export type BlockVariantOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "blockType" | "label" | "description" | "data" | "visibility" | "shared" | "organizationId" | "createdBy" | "createdAt" | "updatedAt", ExtArgs["result"]["blockVariant"]>
 
   export type $BlockVariantPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "BlockVariant"
@@ -39531,8 +39633,11 @@ export namespace Prisma {
        */
       data: Prisma.JsonValue
       /**
-       * Whether the variant is offered to everyone, or only to the
-       * organisation that made it.
+       * `private` (owner only), `organization` (same org), or `public` (global).
+       */
+      visibility: string
+      /**
+       * Legacy flag kept in sync with visibility (`public` vs scoped).
        */
       shared: boolean
       organizationId: string | null
@@ -39967,6 +40072,7 @@ export namespace Prisma {
     readonly label: FieldRef<"BlockVariant", 'String'>
     readonly description: FieldRef<"BlockVariant", 'String'>
     readonly data: FieldRef<"BlockVariant", 'Json'>
+    readonly visibility: FieldRef<"BlockVariant", 'String'>
     readonly shared: FieldRef<"BlockVariant", 'Boolean'>
     readonly organizationId: FieldRef<"BlockVariant", 'String'>
     readonly createdBy: FieldRef<"BlockVariant", 'String'>
@@ -40339,6 +40445,1149 @@ export namespace Prisma {
 
 
   /**
+   * Model CustomBlock
+   */
+
+  export type AggregateCustomBlock = {
+    _count: CustomBlockCountAggregateOutputType | null
+    _avg: CustomBlockAvgAggregateOutputType | null
+    _sum: CustomBlockSumAggregateOutputType | null
+    _min: CustomBlockMinAggregateOutputType | null
+    _max: CustomBlockMaxAggregateOutputType | null
+  }
+
+  export type CustomBlockAvgAggregateOutputType = {
+    version: number | null
+  }
+
+  export type CustomBlockSumAggregateOutputType = {
+    version: number | null
+  }
+
+  export type CustomBlockMinAggregateOutputType = {
+    id: string | null
+    blockType: string | null
+    name: string | null
+    description: string | null
+    category: string | null
+    visibility: string | null
+    organizationId: string | null
+    createdBy: string | null
+    version: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type CustomBlockMaxAggregateOutputType = {
+    id: string | null
+    blockType: string | null
+    name: string | null
+    description: string | null
+    category: string | null
+    visibility: string | null
+    organizationId: string | null
+    createdBy: string | null
+    version: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type CustomBlockCountAggregateOutputType = {
+    id: number
+    blockType: number
+    name: number
+    description: number
+    category: number
+    visibility: number
+    organizationId: number
+    createdBy: number
+    version: number
+    fields: number
+    defaultData: number
+    renderSpec: number
+    recommendedFor: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type CustomBlockAvgAggregateInputType = {
+    version?: true
+  }
+
+  export type CustomBlockSumAggregateInputType = {
+    version?: true
+  }
+
+  export type CustomBlockMinAggregateInputType = {
+    id?: true
+    blockType?: true
+    name?: true
+    description?: true
+    category?: true
+    visibility?: true
+    organizationId?: true
+    createdBy?: true
+    version?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type CustomBlockMaxAggregateInputType = {
+    id?: true
+    blockType?: true
+    name?: true
+    description?: true
+    category?: true
+    visibility?: true
+    organizationId?: true
+    createdBy?: true
+    version?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type CustomBlockCountAggregateInputType = {
+    id?: true
+    blockType?: true
+    name?: true
+    description?: true
+    category?: true
+    visibility?: true
+    organizationId?: true
+    createdBy?: true
+    version?: true
+    fields?: true
+    defaultData?: true
+    renderSpec?: true
+    recommendedFor?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type CustomBlockAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CustomBlock to aggregate.
+     */
+    where?: CustomBlockWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CustomBlocks to fetch.
+     */
+    orderBy?: CustomBlockOrderByWithRelationInput | CustomBlockOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CustomBlockWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CustomBlocks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CustomBlocks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CustomBlocks
+    **/
+    _count?: true | CustomBlockCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: CustomBlockAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: CustomBlockSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CustomBlockMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CustomBlockMaxAggregateInputType
+  }
+
+  export type GetCustomBlockAggregateType<T extends CustomBlockAggregateArgs> = {
+        [P in keyof T & keyof AggregateCustomBlock]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCustomBlock[P]>
+      : GetScalarType<T[P], AggregateCustomBlock[P]>
+  }
+
+
+
+
+  export type CustomBlockGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CustomBlockWhereInput
+    orderBy?: CustomBlockOrderByWithAggregationInput | CustomBlockOrderByWithAggregationInput[]
+    by: CustomBlockScalarFieldEnum[] | CustomBlockScalarFieldEnum
+    having?: CustomBlockScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CustomBlockCountAggregateInputType | true
+    _avg?: CustomBlockAvgAggregateInputType
+    _sum?: CustomBlockSumAggregateInputType
+    _min?: CustomBlockMinAggregateInputType
+    _max?: CustomBlockMaxAggregateInputType
+  }
+
+  export type CustomBlockGroupByOutputType = {
+    id: string
+    blockType: string
+    name: string
+    description: string
+    category: string
+    visibility: string
+    organizationId: string | null
+    createdBy: string
+    version: number
+    fields: JsonValue
+    defaultData: JsonValue
+    renderSpec: JsonValue
+    recommendedFor: string[]
+    createdAt: Date
+    updatedAt: Date
+    _count: CustomBlockCountAggregateOutputType | null
+    _avg: CustomBlockAvgAggregateOutputType | null
+    _sum: CustomBlockSumAggregateOutputType | null
+    _min: CustomBlockMinAggregateOutputType | null
+    _max: CustomBlockMaxAggregateOutputType | null
+  }
+
+  type GetCustomBlockGroupByPayload<T extends CustomBlockGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CustomBlockGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CustomBlockGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CustomBlockGroupByOutputType[P]>
+            : GetScalarType<T[P], CustomBlockGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CustomBlockSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    blockType?: boolean
+    name?: boolean
+    description?: boolean
+    category?: boolean
+    visibility?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    version?: boolean
+    fields?: boolean
+    defaultData?: boolean
+    renderSpec?: boolean
+    recommendedFor?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["customBlock"]>
+
+  export type CustomBlockSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    blockType?: boolean
+    name?: boolean
+    description?: boolean
+    category?: boolean
+    visibility?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    version?: boolean
+    fields?: boolean
+    defaultData?: boolean
+    renderSpec?: boolean
+    recommendedFor?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["customBlock"]>
+
+  export type CustomBlockSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    blockType?: boolean
+    name?: boolean
+    description?: boolean
+    category?: boolean
+    visibility?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    version?: boolean
+    fields?: boolean
+    defaultData?: boolean
+    renderSpec?: boolean
+    recommendedFor?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["customBlock"]>
+
+  export type CustomBlockSelectScalar = {
+    id?: boolean
+    blockType?: boolean
+    name?: boolean
+    description?: boolean
+    category?: boolean
+    visibility?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    version?: boolean
+    fields?: boolean
+    defaultData?: boolean
+    renderSpec?: boolean
+    recommendedFor?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type CustomBlockOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "blockType" | "name" | "description" | "category" | "visibility" | "organizationId" | "createdBy" | "version" | "fields" | "defaultData" | "renderSpec" | "recommendedFor" | "createdAt" | "updatedAt", ExtArgs["result"]["customBlock"]>
+
+  export type $CustomBlockPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CustomBlock"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      blockType: string
+      name: string
+      description: string
+      category: string
+      visibility: string
+      organizationId: string | null
+      createdBy: string
+      version: number
+      fields: Prisma.JsonValue
+      defaultData: Prisma.JsonValue
+      renderSpec: Prisma.JsonValue
+      recommendedFor: string[]
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["customBlock"]>
+    composites: {}
+  }
+
+  type CustomBlockGetPayload<S extends boolean | null | undefined | CustomBlockDefaultArgs> = $Result.GetResult<Prisma.$CustomBlockPayload, S>
+
+  type CustomBlockCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<CustomBlockFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: CustomBlockCountAggregateInputType | true
+    }
+
+  export interface CustomBlockDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CustomBlock'], meta: { name: 'CustomBlock' } }
+    /**
+     * Find zero or one CustomBlock that matches the filter.
+     * @param {CustomBlockFindUniqueArgs} args - Arguments to find a CustomBlock
+     * @example
+     * // Get one CustomBlock
+     * const customBlock = await prisma.customBlock.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CustomBlockFindUniqueArgs>(args: SelectSubset<T, CustomBlockFindUniqueArgs<ExtArgs>>): Prisma__CustomBlockClient<$Result.GetResult<Prisma.$CustomBlockPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one CustomBlock that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {CustomBlockFindUniqueOrThrowArgs} args - Arguments to find a CustomBlock
+     * @example
+     * // Get one CustomBlock
+     * const customBlock = await prisma.customBlock.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CustomBlockFindUniqueOrThrowArgs>(args: SelectSubset<T, CustomBlockFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CustomBlockClient<$Result.GetResult<Prisma.$CustomBlockPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CustomBlock that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomBlockFindFirstArgs} args - Arguments to find a CustomBlock
+     * @example
+     * // Get one CustomBlock
+     * const customBlock = await prisma.customBlock.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CustomBlockFindFirstArgs>(args?: SelectSubset<T, CustomBlockFindFirstArgs<ExtArgs>>): Prisma__CustomBlockClient<$Result.GetResult<Prisma.$CustomBlockPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CustomBlock that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomBlockFindFirstOrThrowArgs} args - Arguments to find a CustomBlock
+     * @example
+     * // Get one CustomBlock
+     * const customBlock = await prisma.customBlock.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CustomBlockFindFirstOrThrowArgs>(args?: SelectSubset<T, CustomBlockFindFirstOrThrowArgs<ExtArgs>>): Prisma__CustomBlockClient<$Result.GetResult<Prisma.$CustomBlockPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more CustomBlocks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomBlockFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CustomBlocks
+     * const customBlocks = await prisma.customBlock.findMany()
+     * 
+     * // Get first 10 CustomBlocks
+     * const customBlocks = await prisma.customBlock.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const customBlockWithIdOnly = await prisma.customBlock.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CustomBlockFindManyArgs>(args?: SelectSubset<T, CustomBlockFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomBlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a CustomBlock.
+     * @param {CustomBlockCreateArgs} args - Arguments to create a CustomBlock.
+     * @example
+     * // Create one CustomBlock
+     * const CustomBlock = await prisma.customBlock.create({
+     *   data: {
+     *     // ... data to create a CustomBlock
+     *   }
+     * })
+     * 
+     */
+    create<T extends CustomBlockCreateArgs>(args: SelectSubset<T, CustomBlockCreateArgs<ExtArgs>>): Prisma__CustomBlockClient<$Result.GetResult<Prisma.$CustomBlockPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many CustomBlocks.
+     * @param {CustomBlockCreateManyArgs} args - Arguments to create many CustomBlocks.
+     * @example
+     * // Create many CustomBlocks
+     * const customBlock = await prisma.customBlock.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CustomBlockCreateManyArgs>(args?: SelectSubset<T, CustomBlockCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many CustomBlocks and returns the data saved in the database.
+     * @param {CustomBlockCreateManyAndReturnArgs} args - Arguments to create many CustomBlocks.
+     * @example
+     * // Create many CustomBlocks
+     * const customBlock = await prisma.customBlock.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many CustomBlocks and only return the `id`
+     * const customBlockWithIdOnly = await prisma.customBlock.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends CustomBlockCreateManyAndReturnArgs>(args?: SelectSubset<T, CustomBlockCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomBlockPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a CustomBlock.
+     * @param {CustomBlockDeleteArgs} args - Arguments to delete one CustomBlock.
+     * @example
+     * // Delete one CustomBlock
+     * const CustomBlock = await prisma.customBlock.delete({
+     *   where: {
+     *     // ... filter to delete one CustomBlock
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CustomBlockDeleteArgs>(args: SelectSubset<T, CustomBlockDeleteArgs<ExtArgs>>): Prisma__CustomBlockClient<$Result.GetResult<Prisma.$CustomBlockPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one CustomBlock.
+     * @param {CustomBlockUpdateArgs} args - Arguments to update one CustomBlock.
+     * @example
+     * // Update one CustomBlock
+     * const customBlock = await prisma.customBlock.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CustomBlockUpdateArgs>(args: SelectSubset<T, CustomBlockUpdateArgs<ExtArgs>>): Prisma__CustomBlockClient<$Result.GetResult<Prisma.$CustomBlockPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more CustomBlocks.
+     * @param {CustomBlockDeleteManyArgs} args - Arguments to filter CustomBlocks to delete.
+     * @example
+     * // Delete a few CustomBlocks
+     * const { count } = await prisma.customBlock.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CustomBlockDeleteManyArgs>(args?: SelectSubset<T, CustomBlockDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CustomBlocks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomBlockUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CustomBlocks
+     * const customBlock = await prisma.customBlock.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CustomBlockUpdateManyArgs>(args: SelectSubset<T, CustomBlockUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CustomBlocks and returns the data updated in the database.
+     * @param {CustomBlockUpdateManyAndReturnArgs} args - Arguments to update many CustomBlocks.
+     * @example
+     * // Update many CustomBlocks
+     * const customBlock = await prisma.customBlock.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more CustomBlocks and only return the `id`
+     * const customBlockWithIdOnly = await prisma.customBlock.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends CustomBlockUpdateManyAndReturnArgs>(args: SelectSubset<T, CustomBlockUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomBlockPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one CustomBlock.
+     * @param {CustomBlockUpsertArgs} args - Arguments to update or create a CustomBlock.
+     * @example
+     * // Update or create a CustomBlock
+     * const customBlock = await prisma.customBlock.upsert({
+     *   create: {
+     *     // ... data to create a CustomBlock
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CustomBlock we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CustomBlockUpsertArgs>(args: SelectSubset<T, CustomBlockUpsertArgs<ExtArgs>>): Prisma__CustomBlockClient<$Result.GetResult<Prisma.$CustomBlockPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of CustomBlocks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomBlockCountArgs} args - Arguments to filter CustomBlocks to count.
+     * @example
+     * // Count the number of CustomBlocks
+     * const count = await prisma.customBlock.count({
+     *   where: {
+     *     // ... the filter for the CustomBlocks we want to count
+     *   }
+     * })
+    **/
+    count<T extends CustomBlockCountArgs>(
+      args?: Subset<T, CustomBlockCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CustomBlockCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CustomBlock.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomBlockAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CustomBlockAggregateArgs>(args: Subset<T, CustomBlockAggregateArgs>): Prisma.PrismaPromise<GetCustomBlockAggregateType<T>>
+
+    /**
+     * Group by CustomBlock.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomBlockGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CustomBlockGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CustomBlockGroupByArgs['orderBy'] }
+        : { orderBy?: CustomBlockGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CustomBlockGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCustomBlockGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CustomBlock model
+   */
+  readonly fields: CustomBlockFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CustomBlock.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CustomBlockClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CustomBlock model
+   */
+  interface CustomBlockFieldRefs {
+    readonly id: FieldRef<"CustomBlock", 'String'>
+    readonly blockType: FieldRef<"CustomBlock", 'String'>
+    readonly name: FieldRef<"CustomBlock", 'String'>
+    readonly description: FieldRef<"CustomBlock", 'String'>
+    readonly category: FieldRef<"CustomBlock", 'String'>
+    readonly visibility: FieldRef<"CustomBlock", 'String'>
+    readonly organizationId: FieldRef<"CustomBlock", 'String'>
+    readonly createdBy: FieldRef<"CustomBlock", 'String'>
+    readonly version: FieldRef<"CustomBlock", 'Int'>
+    readonly fields: FieldRef<"CustomBlock", 'Json'>
+    readonly defaultData: FieldRef<"CustomBlock", 'Json'>
+    readonly renderSpec: FieldRef<"CustomBlock", 'Json'>
+    readonly recommendedFor: FieldRef<"CustomBlock", 'String[]'>
+    readonly createdAt: FieldRef<"CustomBlock", 'DateTime'>
+    readonly updatedAt: FieldRef<"CustomBlock", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CustomBlock findUnique
+   */
+  export type CustomBlockFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomBlock
+     */
+    select?: CustomBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomBlock
+     */
+    omit?: CustomBlockOmit<ExtArgs> | null
+    /**
+     * Filter, which CustomBlock to fetch.
+     */
+    where: CustomBlockWhereUniqueInput
+  }
+
+  /**
+   * CustomBlock findUniqueOrThrow
+   */
+  export type CustomBlockFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomBlock
+     */
+    select?: CustomBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomBlock
+     */
+    omit?: CustomBlockOmit<ExtArgs> | null
+    /**
+     * Filter, which CustomBlock to fetch.
+     */
+    where: CustomBlockWhereUniqueInput
+  }
+
+  /**
+   * CustomBlock findFirst
+   */
+  export type CustomBlockFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomBlock
+     */
+    select?: CustomBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomBlock
+     */
+    omit?: CustomBlockOmit<ExtArgs> | null
+    /**
+     * Filter, which CustomBlock to fetch.
+     */
+    where?: CustomBlockWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CustomBlocks to fetch.
+     */
+    orderBy?: CustomBlockOrderByWithRelationInput | CustomBlockOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CustomBlocks.
+     */
+    cursor?: CustomBlockWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CustomBlocks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CustomBlocks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CustomBlocks.
+     */
+    distinct?: CustomBlockScalarFieldEnum | CustomBlockScalarFieldEnum[]
+  }
+
+  /**
+   * CustomBlock findFirstOrThrow
+   */
+  export type CustomBlockFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomBlock
+     */
+    select?: CustomBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomBlock
+     */
+    omit?: CustomBlockOmit<ExtArgs> | null
+    /**
+     * Filter, which CustomBlock to fetch.
+     */
+    where?: CustomBlockWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CustomBlocks to fetch.
+     */
+    orderBy?: CustomBlockOrderByWithRelationInput | CustomBlockOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CustomBlocks.
+     */
+    cursor?: CustomBlockWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CustomBlocks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CustomBlocks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CustomBlocks.
+     */
+    distinct?: CustomBlockScalarFieldEnum | CustomBlockScalarFieldEnum[]
+  }
+
+  /**
+   * CustomBlock findMany
+   */
+  export type CustomBlockFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomBlock
+     */
+    select?: CustomBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomBlock
+     */
+    omit?: CustomBlockOmit<ExtArgs> | null
+    /**
+     * Filter, which CustomBlocks to fetch.
+     */
+    where?: CustomBlockWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CustomBlocks to fetch.
+     */
+    orderBy?: CustomBlockOrderByWithRelationInput | CustomBlockOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CustomBlocks.
+     */
+    cursor?: CustomBlockWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CustomBlocks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CustomBlocks.
+     */
+    skip?: number
+    distinct?: CustomBlockScalarFieldEnum | CustomBlockScalarFieldEnum[]
+  }
+
+  /**
+   * CustomBlock create
+   */
+  export type CustomBlockCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomBlock
+     */
+    select?: CustomBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomBlock
+     */
+    omit?: CustomBlockOmit<ExtArgs> | null
+    /**
+     * The data needed to create a CustomBlock.
+     */
+    data: XOR<CustomBlockCreateInput, CustomBlockUncheckedCreateInput>
+  }
+
+  /**
+   * CustomBlock createMany
+   */
+  export type CustomBlockCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CustomBlocks.
+     */
+    data: CustomBlockCreateManyInput | CustomBlockCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CustomBlock createManyAndReturn
+   */
+  export type CustomBlockCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomBlock
+     */
+    select?: CustomBlockSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomBlock
+     */
+    omit?: CustomBlockOmit<ExtArgs> | null
+    /**
+     * The data used to create many CustomBlocks.
+     */
+    data: CustomBlockCreateManyInput | CustomBlockCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CustomBlock update
+   */
+  export type CustomBlockUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomBlock
+     */
+    select?: CustomBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomBlock
+     */
+    omit?: CustomBlockOmit<ExtArgs> | null
+    /**
+     * The data needed to update a CustomBlock.
+     */
+    data: XOR<CustomBlockUpdateInput, CustomBlockUncheckedUpdateInput>
+    /**
+     * Choose, which CustomBlock to update.
+     */
+    where: CustomBlockWhereUniqueInput
+  }
+
+  /**
+   * CustomBlock updateMany
+   */
+  export type CustomBlockUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CustomBlocks.
+     */
+    data: XOR<CustomBlockUpdateManyMutationInput, CustomBlockUncheckedUpdateManyInput>
+    /**
+     * Filter which CustomBlocks to update
+     */
+    where?: CustomBlockWhereInput
+    /**
+     * Limit how many CustomBlocks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CustomBlock updateManyAndReturn
+   */
+  export type CustomBlockUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomBlock
+     */
+    select?: CustomBlockSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomBlock
+     */
+    omit?: CustomBlockOmit<ExtArgs> | null
+    /**
+     * The data used to update CustomBlocks.
+     */
+    data: XOR<CustomBlockUpdateManyMutationInput, CustomBlockUncheckedUpdateManyInput>
+    /**
+     * Filter which CustomBlocks to update
+     */
+    where?: CustomBlockWhereInput
+    /**
+     * Limit how many CustomBlocks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CustomBlock upsert
+   */
+  export type CustomBlockUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomBlock
+     */
+    select?: CustomBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomBlock
+     */
+    omit?: CustomBlockOmit<ExtArgs> | null
+    /**
+     * The filter to search for the CustomBlock to update in case it exists.
+     */
+    where: CustomBlockWhereUniqueInput
+    /**
+     * In case the CustomBlock found by the `where` argument doesn't exist, create a new CustomBlock with this data.
+     */
+    create: XOR<CustomBlockCreateInput, CustomBlockUncheckedCreateInput>
+    /**
+     * In case the CustomBlock was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CustomBlockUpdateInput, CustomBlockUncheckedUpdateInput>
+  }
+
+  /**
+   * CustomBlock delete
+   */
+  export type CustomBlockDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomBlock
+     */
+    select?: CustomBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomBlock
+     */
+    omit?: CustomBlockOmit<ExtArgs> | null
+    /**
+     * Filter which CustomBlock to delete.
+     */
+    where: CustomBlockWhereUniqueInput
+  }
+
+  /**
+   * CustomBlock deleteMany
+   */
+  export type CustomBlockDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CustomBlocks to delete
+     */
+    where?: CustomBlockWhereInput
+    /**
+     * Limit how many CustomBlocks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * CustomBlock without action
+   */
+  export type CustomBlockDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomBlock
+     */
+    select?: CustomBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomBlock
+     */
+    omit?: CustomBlockOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Model BlockTemplate
    */
 
@@ -40365,6 +41614,7 @@ export namespace Prisma {
     description: string | null
     category: string | null
     version: number | null
+    visibility: string | null
     shared: boolean | null
     organizationId: string | null
     createdBy: string | null
@@ -40379,6 +41629,7 @@ export namespace Prisma {
     description: string | null
     category: string | null
     version: number | null
+    visibility: string | null
     shared: boolean | null
     organizationId: string | null
     createdBy: string | null
@@ -40393,6 +41644,7 @@ export namespace Prisma {
     description: number
     category: number
     version: number
+    visibility: number
     shared: number
     organizationId: number
     createdBy: number
@@ -40420,6 +41672,7 @@ export namespace Prisma {
     description?: true
     category?: true
     version?: true
+    visibility?: true
     shared?: true
     organizationId?: true
     createdBy?: true
@@ -40434,6 +41687,7 @@ export namespace Prisma {
     description?: true
     category?: true
     version?: true
+    visibility?: true
     shared?: true
     organizationId?: true
     createdBy?: true
@@ -40448,6 +41702,7 @@ export namespace Prisma {
     description?: true
     category?: true
     version?: true
+    visibility?: true
     shared?: true
     organizationId?: true
     createdBy?: true
@@ -40552,6 +41807,7 @@ export namespace Prisma {
     description: string
     category: string
     version: number
+    visibility: string
     shared: boolean
     organizationId: string | null
     createdBy: string | null
@@ -40588,6 +41844,7 @@ export namespace Prisma {
     description?: boolean
     category?: boolean
     version?: boolean
+    visibility?: boolean
     shared?: boolean
     organizationId?: boolean
     createdBy?: boolean
@@ -40605,6 +41862,7 @@ export namespace Prisma {
     description?: boolean
     category?: boolean
     version?: boolean
+    visibility?: boolean
     shared?: boolean
     organizationId?: boolean
     createdBy?: boolean
@@ -40622,6 +41880,7 @@ export namespace Prisma {
     description?: boolean
     category?: boolean
     version?: boolean
+    visibility?: boolean
     shared?: boolean
     organizationId?: boolean
     createdBy?: boolean
@@ -40639,6 +41898,7 @@ export namespace Prisma {
     description?: boolean
     category?: boolean
     version?: boolean
+    visibility?: boolean
     shared?: boolean
     organizationId?: boolean
     createdBy?: boolean
@@ -40649,7 +41909,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type BlockTemplateOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "slug" | "name" | "description" | "category" | "version" | "shared" | "organizationId" | "createdBy" | "canvas" | "variables" | "blocks" | "createdAt" | "updatedAt", ExtArgs["result"]["blockTemplate"]>
+  export type BlockTemplateOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "slug" | "name" | "description" | "category" | "version" | "visibility" | "shared" | "organizationId" | "createdBy" | "canvas" | "variables" | "blocks" | "createdAt" | "updatedAt", ExtArgs["result"]["blockTemplate"]>
 
   export type $BlockTemplatePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "BlockTemplate"
@@ -40661,6 +41921,7 @@ export namespace Prisma {
       description: string
       category: string
       version: number
+      visibility: string
       shared: boolean
       organizationId: string | null
       createdBy: string | null
@@ -41098,6 +42359,7 @@ export namespace Prisma {
     readonly description: FieldRef<"BlockTemplate", 'String'>
     readonly category: FieldRef<"BlockTemplate", 'String'>
     readonly version: FieldRef<"BlockTemplate", 'Int'>
+    readonly visibility: FieldRef<"BlockTemplate", 'String'>
     readonly shared: FieldRef<"BlockTemplate", 'Boolean'>
     readonly organizationId: FieldRef<"BlockTemplate", 'String'>
     readonly createdBy: FieldRef<"BlockTemplate", 'String'>
@@ -60941,6 +62203,7 @@ export namespace Prisma {
     label: 'label',
     description: 'description',
     data: 'data',
+    visibility: 'visibility',
     shared: 'shared',
     organizationId: 'organizationId',
     createdBy: 'createdBy',
@@ -60951,6 +62214,27 @@ export namespace Prisma {
   export type BlockVariantScalarFieldEnum = (typeof BlockVariantScalarFieldEnum)[keyof typeof BlockVariantScalarFieldEnum]
 
 
+  export const CustomBlockScalarFieldEnum: {
+    id: 'id',
+    blockType: 'blockType',
+    name: 'name',
+    description: 'description',
+    category: 'category',
+    visibility: 'visibility',
+    organizationId: 'organizationId',
+    createdBy: 'createdBy',
+    version: 'version',
+    fields: 'fields',
+    defaultData: 'defaultData',
+    renderSpec: 'renderSpec',
+    recommendedFor: 'recommendedFor',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type CustomBlockScalarFieldEnum = (typeof CustomBlockScalarFieldEnum)[keyof typeof CustomBlockScalarFieldEnum]
+
+
   export const BlockTemplateScalarFieldEnum: {
     id: 'id',
     slug: 'slug',
@@ -60958,6 +62242,7 @@ export namespace Prisma {
     description: 'description',
     category: 'category',
     version: 'version',
+    visibility: 'visibility',
     shared: 'shared',
     organizationId: 'organizationId',
     createdBy: 'createdBy',
@@ -61718,11 +63003,27 @@ export namespace Prisma {
     blockType: 'blockType',
     label: 'label',
     description: 'description',
+    visibility: 'visibility',
     organizationId: 'organizationId',
     createdBy: 'createdBy'
   };
 
   export type BlockVariantOrderByRelevanceFieldEnum = (typeof BlockVariantOrderByRelevanceFieldEnum)[keyof typeof BlockVariantOrderByRelevanceFieldEnum]
+
+
+  export const CustomBlockOrderByRelevanceFieldEnum: {
+    id: 'id',
+    blockType: 'blockType',
+    name: 'name',
+    description: 'description',
+    category: 'category',
+    visibility: 'visibility',
+    organizationId: 'organizationId',
+    createdBy: 'createdBy',
+    recommendedFor: 'recommendedFor'
+  };
+
+  export type CustomBlockOrderByRelevanceFieldEnum = (typeof CustomBlockOrderByRelevanceFieldEnum)[keyof typeof CustomBlockOrderByRelevanceFieldEnum]
 
 
   export const BlockTemplateOrderByRelevanceFieldEnum: {
@@ -61731,6 +63032,7 @@ export namespace Prisma {
     name: 'name',
     description: 'description',
     category: 'category',
+    visibility: 'visibility',
     organizationId: 'organizationId',
     createdBy: 'createdBy'
   };
@@ -64714,6 +66016,7 @@ export namespace Prisma {
     label?: StringFilter<"BlockVariant"> | string
     description?: StringNullableFilter<"BlockVariant"> | string | null
     data?: JsonFilter<"BlockVariant">
+    visibility?: StringFilter<"BlockVariant"> | string
     shared?: BoolFilter<"BlockVariant"> | boolean
     organizationId?: StringNullableFilter<"BlockVariant"> | string | null
     createdBy?: StringNullableFilter<"BlockVariant"> | string | null
@@ -64727,6 +66030,7 @@ export namespace Prisma {
     label?: SortOrder
     description?: SortOrderInput | SortOrder
     data?: SortOrder
+    visibility?: SortOrder
     shared?: SortOrder
     organizationId?: SortOrderInput | SortOrder
     createdBy?: SortOrderInput | SortOrder
@@ -64744,6 +66048,7 @@ export namespace Prisma {
     label?: StringFilter<"BlockVariant"> | string
     description?: StringNullableFilter<"BlockVariant"> | string | null
     data?: JsonFilter<"BlockVariant">
+    visibility?: StringFilter<"BlockVariant"> | string
     shared?: BoolFilter<"BlockVariant"> | boolean
     organizationId?: StringNullableFilter<"BlockVariant"> | string | null
     createdBy?: StringNullableFilter<"BlockVariant"> | string | null
@@ -64757,6 +66062,7 @@ export namespace Prisma {
     label?: SortOrder
     description?: SortOrderInput | SortOrder
     data?: SortOrder
+    visibility?: SortOrder
     shared?: SortOrder
     organizationId?: SortOrderInput | SortOrder
     createdBy?: SortOrderInput | SortOrder
@@ -64776,11 +66082,118 @@ export namespace Prisma {
     label?: StringWithAggregatesFilter<"BlockVariant"> | string
     description?: StringNullableWithAggregatesFilter<"BlockVariant"> | string | null
     data?: JsonWithAggregatesFilter<"BlockVariant">
+    visibility?: StringWithAggregatesFilter<"BlockVariant"> | string
     shared?: BoolWithAggregatesFilter<"BlockVariant"> | boolean
     organizationId?: StringNullableWithAggregatesFilter<"BlockVariant"> | string | null
     createdBy?: StringNullableWithAggregatesFilter<"BlockVariant"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"BlockVariant"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"BlockVariant"> | Date | string
+  }
+
+  export type CustomBlockWhereInput = {
+    AND?: CustomBlockWhereInput | CustomBlockWhereInput[]
+    OR?: CustomBlockWhereInput[]
+    NOT?: CustomBlockWhereInput | CustomBlockWhereInput[]
+    id?: StringFilter<"CustomBlock"> | string
+    blockType?: StringFilter<"CustomBlock"> | string
+    name?: StringFilter<"CustomBlock"> | string
+    description?: StringFilter<"CustomBlock"> | string
+    category?: StringFilter<"CustomBlock"> | string
+    visibility?: StringFilter<"CustomBlock"> | string
+    organizationId?: StringNullableFilter<"CustomBlock"> | string | null
+    createdBy?: StringFilter<"CustomBlock"> | string
+    version?: IntFilter<"CustomBlock"> | number
+    fields?: JsonFilter<"CustomBlock">
+    defaultData?: JsonFilter<"CustomBlock">
+    renderSpec?: JsonFilter<"CustomBlock">
+    recommendedFor?: StringNullableListFilter<"CustomBlock">
+    createdAt?: DateTimeFilter<"CustomBlock"> | Date | string
+    updatedAt?: DateTimeFilter<"CustomBlock"> | Date | string
+  }
+
+  export type CustomBlockOrderByWithRelationInput = {
+    id?: SortOrder
+    blockType?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    category?: SortOrder
+    visibility?: SortOrder
+    organizationId?: SortOrderInput | SortOrder
+    createdBy?: SortOrder
+    version?: SortOrder
+    fields?: SortOrder
+    defaultData?: SortOrder
+    renderSpec?: SortOrder
+    recommendedFor?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _relevance?: CustomBlockOrderByRelevanceInput
+  }
+
+  export type CustomBlockWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    createdBy_blockType?: CustomBlockCreatedByBlockTypeCompoundUniqueInput
+    AND?: CustomBlockWhereInput | CustomBlockWhereInput[]
+    OR?: CustomBlockWhereInput[]
+    NOT?: CustomBlockWhereInput | CustomBlockWhereInput[]
+    blockType?: StringFilter<"CustomBlock"> | string
+    name?: StringFilter<"CustomBlock"> | string
+    description?: StringFilter<"CustomBlock"> | string
+    category?: StringFilter<"CustomBlock"> | string
+    visibility?: StringFilter<"CustomBlock"> | string
+    organizationId?: StringNullableFilter<"CustomBlock"> | string | null
+    createdBy?: StringFilter<"CustomBlock"> | string
+    version?: IntFilter<"CustomBlock"> | number
+    fields?: JsonFilter<"CustomBlock">
+    defaultData?: JsonFilter<"CustomBlock">
+    renderSpec?: JsonFilter<"CustomBlock">
+    recommendedFor?: StringNullableListFilter<"CustomBlock">
+    createdAt?: DateTimeFilter<"CustomBlock"> | Date | string
+    updatedAt?: DateTimeFilter<"CustomBlock"> | Date | string
+  }, "id" | "createdBy_blockType">
+
+  export type CustomBlockOrderByWithAggregationInput = {
+    id?: SortOrder
+    blockType?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    category?: SortOrder
+    visibility?: SortOrder
+    organizationId?: SortOrderInput | SortOrder
+    createdBy?: SortOrder
+    version?: SortOrder
+    fields?: SortOrder
+    defaultData?: SortOrder
+    renderSpec?: SortOrder
+    recommendedFor?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: CustomBlockCountOrderByAggregateInput
+    _avg?: CustomBlockAvgOrderByAggregateInput
+    _max?: CustomBlockMaxOrderByAggregateInput
+    _min?: CustomBlockMinOrderByAggregateInput
+    _sum?: CustomBlockSumOrderByAggregateInput
+  }
+
+  export type CustomBlockScalarWhereWithAggregatesInput = {
+    AND?: CustomBlockScalarWhereWithAggregatesInput | CustomBlockScalarWhereWithAggregatesInput[]
+    OR?: CustomBlockScalarWhereWithAggregatesInput[]
+    NOT?: CustomBlockScalarWhereWithAggregatesInput | CustomBlockScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"CustomBlock"> | string
+    blockType?: StringWithAggregatesFilter<"CustomBlock"> | string
+    name?: StringWithAggregatesFilter<"CustomBlock"> | string
+    description?: StringWithAggregatesFilter<"CustomBlock"> | string
+    category?: StringWithAggregatesFilter<"CustomBlock"> | string
+    visibility?: StringWithAggregatesFilter<"CustomBlock"> | string
+    organizationId?: StringNullableWithAggregatesFilter<"CustomBlock"> | string | null
+    createdBy?: StringWithAggregatesFilter<"CustomBlock"> | string
+    version?: IntWithAggregatesFilter<"CustomBlock"> | number
+    fields?: JsonWithAggregatesFilter<"CustomBlock">
+    defaultData?: JsonWithAggregatesFilter<"CustomBlock">
+    renderSpec?: JsonWithAggregatesFilter<"CustomBlock">
+    recommendedFor?: StringNullableListFilter<"CustomBlock">
+    createdAt?: DateTimeWithAggregatesFilter<"CustomBlock"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"CustomBlock"> | Date | string
   }
 
   export type BlockTemplateWhereInput = {
@@ -64793,6 +66206,7 @@ export namespace Prisma {
     description?: StringFilter<"BlockTemplate"> | string
     category?: StringFilter<"BlockTemplate"> | string
     version?: IntFilter<"BlockTemplate"> | number
+    visibility?: StringFilter<"BlockTemplate"> | string
     shared?: BoolFilter<"BlockTemplate"> | boolean
     organizationId?: StringNullableFilter<"BlockTemplate"> | string | null
     createdBy?: StringNullableFilter<"BlockTemplate"> | string | null
@@ -64810,6 +66224,7 @@ export namespace Prisma {
     description?: SortOrder
     category?: SortOrder
     version?: SortOrder
+    visibility?: SortOrder
     shared?: SortOrder
     organizationId?: SortOrderInput | SortOrder
     createdBy?: SortOrderInput | SortOrder
@@ -64831,6 +66246,7 @@ export namespace Prisma {
     description?: StringFilter<"BlockTemplate"> | string
     category?: StringFilter<"BlockTemplate"> | string
     version?: IntFilter<"BlockTemplate"> | number
+    visibility?: StringFilter<"BlockTemplate"> | string
     shared?: BoolFilter<"BlockTemplate"> | boolean
     organizationId?: StringNullableFilter<"BlockTemplate"> | string | null
     createdBy?: StringNullableFilter<"BlockTemplate"> | string | null
@@ -64848,6 +66264,7 @@ export namespace Prisma {
     description?: SortOrder
     category?: SortOrder
     version?: SortOrder
+    visibility?: SortOrder
     shared?: SortOrder
     organizationId?: SortOrderInput | SortOrder
     createdBy?: SortOrderInput | SortOrder
@@ -64873,6 +66290,7 @@ export namespace Prisma {
     description?: StringWithAggregatesFilter<"BlockTemplate"> | string
     category?: StringWithAggregatesFilter<"BlockTemplate"> | string
     version?: IntWithAggregatesFilter<"BlockTemplate"> | number
+    visibility?: StringWithAggregatesFilter<"BlockTemplate"> | string
     shared?: BoolWithAggregatesFilter<"BlockTemplate"> | boolean
     organizationId?: StringNullableWithAggregatesFilter<"BlockTemplate"> | string | null
     createdBy?: StringNullableWithAggregatesFilter<"BlockTemplate"> | string | null
@@ -69298,6 +70716,7 @@ export namespace Prisma {
     label: string
     description?: string | null
     data?: JsonNullValueInput | InputJsonValue
+    visibility?: string
     shared?: boolean
     organizationId?: string | null
     createdBy?: string | null
@@ -69311,6 +70730,7 @@ export namespace Prisma {
     label: string
     description?: string | null
     data?: JsonNullValueInput | InputJsonValue
+    visibility?: string
     shared?: boolean
     organizationId?: string | null
     createdBy?: string | null
@@ -69324,6 +70744,7 @@ export namespace Prisma {
     label?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
+    visibility?: StringFieldUpdateOperationsInput | string
     shared?: BoolFieldUpdateOperationsInput | boolean
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdBy?: NullableStringFieldUpdateOperationsInput | string | null
@@ -69337,6 +70758,7 @@ export namespace Prisma {
     label?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
+    visibility?: StringFieldUpdateOperationsInput | string
     shared?: BoolFieldUpdateOperationsInput | boolean
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdBy?: NullableStringFieldUpdateOperationsInput | string | null
@@ -69350,6 +70772,7 @@ export namespace Prisma {
     label: string
     description?: string | null
     data?: JsonNullValueInput | InputJsonValue
+    visibility?: string
     shared?: boolean
     organizationId?: string | null
     createdBy?: string | null
@@ -69363,6 +70786,7 @@ export namespace Prisma {
     label?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
+    visibility?: StringFieldUpdateOperationsInput | string
     shared?: BoolFieldUpdateOperationsInput | boolean
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdBy?: NullableStringFieldUpdateOperationsInput | string | null
@@ -69376,9 +70800,136 @@ export namespace Prisma {
     label?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
+    visibility?: StringFieldUpdateOperationsInput | string
     shared?: BoolFieldUpdateOperationsInput | boolean
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CustomBlockCreateInput = {
+    id: string
+    blockType: string
+    name: string
+    description?: string
+    category?: string
+    visibility?: string
+    organizationId?: string | null
+    createdBy: string
+    version?: number
+    fields?: JsonNullValueInput | InputJsonValue
+    defaultData?: JsonNullValueInput | InputJsonValue
+    renderSpec?: JsonNullValueInput | InputJsonValue
+    recommendedFor?: CustomBlockCreaterecommendedForInput | string[]
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CustomBlockUncheckedCreateInput = {
+    id: string
+    blockType: string
+    name: string
+    description?: string
+    category?: string
+    visibility?: string
+    organizationId?: string | null
+    createdBy: string
+    version?: number
+    fields?: JsonNullValueInput | InputJsonValue
+    defaultData?: JsonNullValueInput | InputJsonValue
+    renderSpec?: JsonNullValueInput | InputJsonValue
+    recommendedFor?: CustomBlockCreaterecommendedForInput | string[]
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CustomBlockUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    blockType?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    visibility?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdBy?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    fields?: JsonNullValueInput | InputJsonValue
+    defaultData?: JsonNullValueInput | InputJsonValue
+    renderSpec?: JsonNullValueInput | InputJsonValue
+    recommendedFor?: CustomBlockUpdaterecommendedForInput | string[]
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CustomBlockUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    blockType?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    visibility?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdBy?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    fields?: JsonNullValueInput | InputJsonValue
+    defaultData?: JsonNullValueInput | InputJsonValue
+    renderSpec?: JsonNullValueInput | InputJsonValue
+    recommendedFor?: CustomBlockUpdaterecommendedForInput | string[]
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CustomBlockCreateManyInput = {
+    id: string
+    blockType: string
+    name: string
+    description?: string
+    category?: string
+    visibility?: string
+    organizationId?: string | null
+    createdBy: string
+    version?: number
+    fields?: JsonNullValueInput | InputJsonValue
+    defaultData?: JsonNullValueInput | InputJsonValue
+    renderSpec?: JsonNullValueInput | InputJsonValue
+    recommendedFor?: CustomBlockCreaterecommendedForInput | string[]
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CustomBlockUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    blockType?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    visibility?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdBy?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    fields?: JsonNullValueInput | InputJsonValue
+    defaultData?: JsonNullValueInput | InputJsonValue
+    renderSpec?: JsonNullValueInput | InputJsonValue
+    recommendedFor?: CustomBlockUpdaterecommendedForInput | string[]
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CustomBlockUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    blockType?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    visibility?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdBy?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    fields?: JsonNullValueInput | InputJsonValue
+    defaultData?: JsonNullValueInput | InputJsonValue
+    renderSpec?: JsonNullValueInput | InputJsonValue
+    recommendedFor?: CustomBlockUpdaterecommendedForInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -69390,6 +70941,7 @@ export namespace Prisma {
     description?: string
     category?: string
     version?: number
+    visibility?: string
     shared?: boolean
     organizationId?: string | null
     createdBy?: string | null
@@ -69407,6 +70959,7 @@ export namespace Prisma {
     description?: string
     category?: string
     version?: number
+    visibility?: string
     shared?: boolean
     organizationId?: string | null
     createdBy?: string | null
@@ -69424,6 +70977,7 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     category?: StringFieldUpdateOperationsInput | string
     version?: IntFieldUpdateOperationsInput | number
+    visibility?: StringFieldUpdateOperationsInput | string
     shared?: BoolFieldUpdateOperationsInput | boolean
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdBy?: NullableStringFieldUpdateOperationsInput | string | null
@@ -69441,6 +70995,7 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     category?: StringFieldUpdateOperationsInput | string
     version?: IntFieldUpdateOperationsInput | number
+    visibility?: StringFieldUpdateOperationsInput | string
     shared?: BoolFieldUpdateOperationsInput | boolean
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdBy?: NullableStringFieldUpdateOperationsInput | string | null
@@ -69458,6 +71013,7 @@ export namespace Prisma {
     description?: string
     category?: string
     version?: number
+    visibility?: string
     shared?: boolean
     organizationId?: string | null
     createdBy?: string | null
@@ -69475,6 +71031,7 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     category?: StringFieldUpdateOperationsInput | string
     version?: IntFieldUpdateOperationsInput | number
+    visibility?: StringFieldUpdateOperationsInput | string
     shared?: BoolFieldUpdateOperationsInput | boolean
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdBy?: NullableStringFieldUpdateOperationsInput | string | null
@@ -69492,6 +71049,7 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     category?: StringFieldUpdateOperationsInput | string
     version?: IntFieldUpdateOperationsInput | number
+    visibility?: StringFieldUpdateOperationsInput | string
     shared?: BoolFieldUpdateOperationsInput | boolean
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdBy?: NullableStringFieldUpdateOperationsInput | string | null
@@ -73533,6 +75091,7 @@ export namespace Prisma {
     label?: SortOrder
     description?: SortOrder
     data?: SortOrder
+    visibility?: SortOrder
     shared?: SortOrder
     organizationId?: SortOrder
     createdBy?: SortOrder
@@ -73545,6 +75104,7 @@ export namespace Prisma {
     blockType?: SortOrder
     label?: SortOrder
     description?: SortOrder
+    visibility?: SortOrder
     shared?: SortOrder
     organizationId?: SortOrder
     createdBy?: SortOrder
@@ -73557,11 +75117,77 @@ export namespace Prisma {
     blockType?: SortOrder
     label?: SortOrder
     description?: SortOrder
+    visibility?: SortOrder
     shared?: SortOrder
     organizationId?: SortOrder
     createdBy?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type CustomBlockOrderByRelevanceInput = {
+    fields: CustomBlockOrderByRelevanceFieldEnum | CustomBlockOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type CustomBlockCreatedByBlockTypeCompoundUniqueInput = {
+    createdBy: string
+    blockType: string
+  }
+
+  export type CustomBlockCountOrderByAggregateInput = {
+    id?: SortOrder
+    blockType?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    category?: SortOrder
+    visibility?: SortOrder
+    organizationId?: SortOrder
+    createdBy?: SortOrder
+    version?: SortOrder
+    fields?: SortOrder
+    defaultData?: SortOrder
+    renderSpec?: SortOrder
+    recommendedFor?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CustomBlockAvgOrderByAggregateInput = {
+    version?: SortOrder
+  }
+
+  export type CustomBlockMaxOrderByAggregateInput = {
+    id?: SortOrder
+    blockType?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    category?: SortOrder
+    visibility?: SortOrder
+    organizationId?: SortOrder
+    createdBy?: SortOrder
+    version?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CustomBlockMinOrderByAggregateInput = {
+    id?: SortOrder
+    blockType?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    category?: SortOrder
+    visibility?: SortOrder
+    organizationId?: SortOrder
+    createdBy?: SortOrder
+    version?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CustomBlockSumOrderByAggregateInput = {
+    version?: SortOrder
   }
 
   export type BlockTemplateOrderByRelevanceInput = {
@@ -73577,6 +75203,7 @@ export namespace Prisma {
     description?: SortOrder
     category?: SortOrder
     version?: SortOrder
+    visibility?: SortOrder
     shared?: SortOrder
     organizationId?: SortOrder
     createdBy?: SortOrder
@@ -73598,6 +75225,7 @@ export namespace Prisma {
     description?: SortOrder
     category?: SortOrder
     version?: SortOrder
+    visibility?: SortOrder
     shared?: SortOrder
     organizationId?: SortOrder
     createdBy?: SortOrder
@@ -73612,6 +75240,7 @@ export namespace Prisma {
     description?: SortOrder
     category?: SortOrder
     version?: SortOrder
+    visibility?: SortOrder
     shared?: SortOrder
     organizationId?: SortOrder
     createdBy?: SortOrder
@@ -76541,6 +78170,15 @@ export namespace Prisma {
   }
 
   export type FactCheckUpdatesourcesInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type CustomBlockCreaterecommendedForInput = {
+    set: string[]
+  }
+
+  export type CustomBlockUpdaterecommendedForInput = {
     set?: string[]
     push?: string | string[]
   }

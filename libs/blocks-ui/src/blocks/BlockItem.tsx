@@ -71,7 +71,9 @@ import {
 import { ScrollyBlockView } from './ScrollyBlockView';
 import { MotionChartBlockView } from './MotionChartBlockView';
 import { SandboxBlockView } from './SandboxBlockView';
+import { CustomBlockView } from './CustomBlockView';
 import { Scene3DBlockView } from './Scene3DBlockView';
+import { GeoStoryBlockView } from './geo/GeoStoryBlockView';
 
 /**
  * Draw the block itself.
@@ -420,6 +422,10 @@ function renderBlock(
 
     case 'map_3d': {
       return <Map3DBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'geo_story': {
+      return <GeoStoryBlockView data={block.data} theme={theme} />;
     }
 
     case 'timeline': {
@@ -969,6 +975,20 @@ function renderBlock(
 
     case 'sandbox': {
       return <SandboxBlockView data={block.data} />;
+    }
+
+    case 'custom_block': {
+      const safeId = (block.id || 'root').replace(/[^a-zA-Z0-9_-]/g, '-');
+      return (
+        <CustomBlockView
+          data={block.data}
+          theme={theme}
+          scopeClass={`gp-cblk-${safeId}`}
+          renderChildBlock={(child, idx) => (
+            <BlockItem key={child.id || idx} block={child} theme={theme} storyId={storyId} />
+          )}
+        />
+      );
     }
 
     case 'scene_3d': {

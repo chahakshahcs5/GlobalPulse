@@ -1,6 +1,7 @@
 import type { AnimatedMapBlock } from '@ai-news/schemas';
 import { escapeXml } from '@ai-news/shared';
-import { CONTINENT_PATHS, scaleContinentPath } from './continent-paths';
+import * as d3 from 'd3';
+import { getNaturalEarthCountriesGeoJson, getNaturalEarthLandGeoJson } from './natural-earth';
 
 export interface RenderAnimatedMapOptions {
   width?: number;
@@ -37,11 +38,26 @@ export class AnimatedMapRenderer {
     const index = Math.max(0, Math.min(frames.length - 1, frameIndex));
     const frame = frames[index];
 
-    // Equirectangular projection.
-    const project = (lng: number, lat: number): [number, number] => [
-      ((lng + 180) / 360) * width,
-      ((90 - lat) / 180) * height,
-    ];
+    const isGlobe = blockData.projection === 'globe';
+    const focusPt = frame.points[0]
+      ? ([frame.points[0].lng, frame.points[0].lat] as [number, number])
+      : ([15, 20] as [number, number]);
+    const projection = isGlobe
+      ? d3
+          .geoOrthographic()
+          .translate([width / 2, height / 2])
+          .scale(Math.min(width, height) * 0.41)
+          .rotate([-focusPt[0], -focusPt[1], 0])
+          .clipAngle(90)
+      : d3
+          .geoEquirectangular()
+          .translate([width / 2, height / 2])
+          .scale(width / (2 * Math.PI));
+    const pathGen = d3.geoPath(projection);
+    const project = (lng: number, lat: number): [number, number] | null => {
+      const pt = projection([lng, lat]);
+      return pt && Number.isFinite(pt[0]) && Number.isFinite(pt[1]) ? [pt[0], pt[1]] : null;
+    };
 
     // The largest value across every frame sets the scale, so the markers do
     // not jump in size as the reader scrubs.
@@ -57,25 +73,32 @@ export class AnimatedMapRenderer {
     elements += `<rect width="${width}" height="${height}" fill="url(#animatedMapBg)" />`;
     elements += `<defs><linearGradient id="animatedMapBg" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="${bgColorStart}" /><stop offset="100%" stop-color="${bgColorEnd}" /></linearGradient></defs>`;
 
-    // Graticule
-    for (let lng = -180; lng <= 180; lng += 30) {
-      const x = ((lng + 180) / 360) * width;
-      elements += `<line x1="${x}" y1="0" x2="${x}" y2="${height}" stroke="${gridColor}" stroke-width="1" />`;
+    if (isGlobe) {
+      const sphereD = pathGen({ type: 'Sphere' } as d3.GeoPermissibleObjects);
+      if (sphereD) {
+        elements += `<path d="${sphereD}" fill="${isDark ? '#0b162c' : '#dbeafe'}" stroke="${isDark ? 'rgba(56,189,248,0.4)' : 'rgba(37,99,235,0.3)'}" stroke-width="1.5" />`;
+      }
     }
-    for (let lat = -60; lat <= 60; lat += 30) {
-      const y = ((90 - lat) / 180) * height;
-      elements += `<line x1="0" y1="${y}" x2="${width}" y2="${y}" stroke="${gridColor}" stroke-width="1" />`;
-    }
-    elements += `<line x1="0" y1="${height / 2}" x2="${width}" y2="${height / 2}" stroke="${gridColor}" stroke-width="1.5" />`;
+    const gratD = pathGen(d3.geoGraticule10());
+    if (gratD)
+      elements += `<path d="${gratD}" fill="none" stroke="${gridColor}" stroke-width="0.8" />`;
 
-    // Land
-    for (const path of CONTINENT_PATHS) {
-      elements += `<path d="${scaleContinentPath(path, width, height)}" fill="${landColor}" stroke="${landStroke}" stroke-width="1" stroke-linejoin="round" />`;
+    // Real Natural Earth Land + Sovereign Borders
+    for (const f of getNaturalEarthLandGeoJson().features) {
+      const d = pathGen(f as unknown as d3.GeoPermissibleObjects);
+      if (d)
+        elements += `<path d="${d}" fill="${landColor}" stroke="${landStroke}" stroke-width="0.85" stroke-linejoin="round" />`;
+    }
+    for (const c of getNaturalEarthCountriesGeoJson().features) {
+      const d = pathGen(c as unknown as d3.GeoPermissibleObjects);
+      if (d) elements += `<path d="${d}" fill="none" stroke="${gridColor}" stroke-width="0.55" />`;
     }
 
     // Points in this frame.
     for (const point of frame.points) {
-      const [x, y] = project(point.lng, point.lat);
+      const proj = project(point.lng, point.lat);
+      if (!proj) continue;
+      const [x, y] = proj;
       const magnitude = point.value === undefined ? 0 : Math.abs(point.value);
       const ratio = maxValue > 0 ? magnitude / maxValue : 0;
       const radius = point.highlight ? 9 + ratio * 10 : 5 + ratio * 7;

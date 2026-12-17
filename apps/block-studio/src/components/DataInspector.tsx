@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { AlertTriangle, PanelRight, RotateCcw } from 'lucide-react';
+import type { CustomBlockDefinition } from '@ai-news/schemas';
 import {
   BlockForm,
   buildBlockFormSections,
@@ -16,6 +17,7 @@ import { JsonEditor } from '@ai-news/block-studio';
 
 interface DataInspectorProps {
   blockType: string;
+  customBlock?: CustomBlockDefinition;
   /**
    * The whole block, minus the platform's bookkeeping.
    *
@@ -47,6 +49,7 @@ interface DataInspectorProps {
  */
 export function DataInspector({
   blockType,
+  customBlock,
   payload,
   baseline,
   tab,
@@ -170,7 +173,79 @@ export function DataInspector({
           JSON draft.
         */}
         <div className={tab === 'form' ? '' : 'hidden'}>
-          {sections ? (
+          {customBlock ? (
+            <div className="space-y-3 text-xs">
+              <div className="rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-[11px] text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300">
+                Custom block <strong>{customBlock.name}</strong> ({customBlock.renderSpec.mode}) ·{' '}
+                {customBlock.visibility}
+              </div>
+              {customBlock.fields.map((field) => {
+                const value = payload.data?.[field.key];
+                const fieldPath = `data.${field.key}`;
+                if (field.type === 'boolean') {
+                  return (
+                    <label
+                      key={field.key}
+                      className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-800"
+                    >
+                      <span className="font-semibold text-slate-700 dark:text-slate-200">
+                        {field.label}
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(value)}
+                        onChange={(e) => handleFieldChange(fieldPath, e.target.checked)}
+                      />
+                    </label>
+                  );
+                }
+                return (
+                  <label
+                    key={field.key}
+                    className="block space-y-1 font-semibold text-slate-700 dark:text-slate-200"
+                  >
+                    <span>
+                      {field.label}
+                      {field.required ? ' *' : ''}
+                    </span>
+                    <input
+                      type={
+                        field.type === 'number'
+                          ? 'number'
+                          : field.type === 'color'
+                            ? 'color'
+                            : 'text'
+                      }
+                      value={
+                        typeof value === 'object' && value !== null
+                          ? JSON.stringify(value)
+                          : value === undefined
+                            ? ''
+                            : String(value)
+                      }
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        const parsed =
+                          field.type === 'number'
+                            ? Number(raw)
+                            : field.type === 'array' || field.type === 'object'
+                              ? (() => {
+                                  try {
+                                    return JSON.parse(raw);
+                                  } catch {
+                                    return raw;
+                                  }
+                                })()
+                              : raw;
+                        handleFieldChange(fieldPath, parsed);
+                      }}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                    />
+                  </label>
+                );
+              })}
+            </div>
+          ) : sections ? (
             <BlockForm
               sections={sections}
               payload={payload}

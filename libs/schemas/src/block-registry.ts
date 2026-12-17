@@ -66,6 +66,8 @@ import {
   SandboxBlockSchema,
   Scene3DBlockSchema,
   Map3DBlockSchema,
+  GeoStoryBlockSchema,
+  CustomBlockSchema,
 } from './blocks';
 
 export type BlockCategory =
@@ -770,6 +772,19 @@ define('map_3d', Map3DBlockSchema, {
   description:
     'A map in three dimensions: the land raised and shaded, the story’s own shapes lifted off it, or the round earth.',
   recommendedFor: ['geography', 'climate', 'infrastructure'],
+});
+
+define('geo_story', GeoStoryBlockSchema, {
+  category: 'map',
+  description:
+    'Programmable geospatial visualization and storytelling engine: 2D-to-3D globe camera flights, terrain, extruded districts, animated routes, heatmaps, and editable annotations.',
+  recommendedFor: ['geopolitics', 'demographics', 'climate', 'logistics', 'reports'],
+});
+define('custom_block', CustomBlockSchema, {
+  category: 'specialized',
+  description:
+    'A user-specific reusable custom block defined by an external app, AI agent, or Block Studio author via declarative HTML templates, sandboxed scripts, or composite sub-blocks.',
+  recommendedFor: ['external apps', 'ai agents', 'bespoke widgets', 'custom branding'],
 });
 
 // Remove internal placeholder before exposing the registry.

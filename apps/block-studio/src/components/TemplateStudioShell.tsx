@@ -23,6 +23,7 @@ import {
   BlockForm,
   JsonEditor,
   buildBlockFormSections,
+  buildCustomBlockSampleData,
   buildSampleDataForTemplate,
   hydrateTemplate,
   issuesByPath,
@@ -37,11 +38,13 @@ import {
   type BlockTemplate,
   type BlockTemplateCategory,
   type BlockTemplateSlot,
+  type ResourceVisibility,
   type TemplateCanvasPreset,
 } from '@ai-news/schemas';
 import { TemplateExportDialog } from './TemplateExportDialog';
 import { TemplatePreviewFrame } from './TemplatePreviewFrame';
 import { useBlockTemplates } from './useBlockTemplates';
+import { useCustomBlocks } from './useCustomBlocks';
 
 export interface TemplateStudioShellProps {
   chromeTheme: 'light' | 'dark';
@@ -61,7 +64,8 @@ function createBlankTemplate(): BlockTemplate {
     description: 'Custom multi-block template ready for data injection and export.',
     category: 'explainer',
     version: 1,
-    shared: true,
+    visibility: 'private',
+    shared: false,
     builtIn: false,
     createdAt: now,
     updatedAt: now,
@@ -127,6 +131,7 @@ export function TemplateStudioShell({
 }: TemplateStudioShellProps) {
   const { templates, source, saveNewTemplate, saveExistingTemplate, removeTemplate } =
     useBlockTemplates();
+  const { customBlocks } = useCustomBlocks();
   const [template, setTemplate] = React.useState<BlockTemplate>(() =>
     structuredClone(templates[0])
   );
@@ -142,6 +147,7 @@ export function TemplateStudioShell({
   const [exportOpen, setExportOpen] = React.useState(false);
   const [notice, setNotice] = React.useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = React.useState<string>('all');
+  const [mineOnly, setMineOnly] = React.useState<boolean>(false);
 
   const studioBlocks = React.useMemo(() => listStudioBlocks(), []);
 
@@ -153,7 +159,10 @@ export function TemplateStudioShell({
     setIsUnsavedDraft(false);
   }, []);
 
-  const hydrated = React.useMemo(() => hydrateTemplate(template, data), [template, data]);
+  const hydrated = React.useMemo(
+    () => hydrateTemplate(template, data, { customBlocks }),
+    [template, data, customBlocks]
+  );
 
   const selectedSlot =
     template.blocks.find((b) => b.id === selectedSlotId) ?? template.blocks[0] ?? null;
@@ -170,14 +179,19 @@ export function TemplateStudioShell({
   );
 
   const addSlot = () => {
-    const def = studioBlocks.find((b) => b.type === addBlockType);
-    if (!def) return;
+    const customDef = customBlocks.find((c) => c.blockType === addBlockType);
+    const builtInDef = customDef ? undefined : studioBlocks.find((b) => b.type === addBlockType);
+    if (!customDef && !builtInDef) return;
     const newId = `${addBlockType}_${Date.now().toString(36).slice(-4)}`;
     const newSlot: BlockTemplateSlot = {
       id: newId,
-      blockType: def.type,
+      blockType: customDef ? customDef.blockType : builtInDef!.type,
       sortOrder: template.blocks.length,
-      payload: { data: structuredClone(def.variants[0]?.data ?? {}) },
+      payload: {
+        data: customDef
+          ? buildCustomBlockSampleData(customDef)
+          : structuredClone(builtInDef!.variants[0]?.data ?? {}),
+      },
     };
     setTemplate((curr) => ({
       ...curr,
@@ -231,6 +245,11 @@ export function TemplateStudioShell({
   };
 
   const handleSaveTemplate = async () => {
+    const desiredVisibility: ResourceVisibility =
+      template.visibility ??
+      (template.builtIn ? 'private' : template.shared ? 'public' : 'private');
+    const desiredShared = desiredVisibility === 'public';
+
     if (template.builtIn || template.id.startsWith('draft_')) {
       const cloneName = template.builtIn ? `${template.name} (Custom)` : template.name;
       const { template: created, shared } = await saveNewTemplate({
@@ -238,7 +257,8 @@ export function TemplateStudioShell({
         description: template.description,
         category: template.category,
         version: 1,
-        shared: true,
+        visibility: desiredVisibility,
+        shared: desiredShared,
         canvas: template.canvas,
         variables: template.variables,
         blocks: template.blocks,
@@ -247,7 +267,7 @@ export function TemplateStudioShell({
       setIsUnsavedDraft(false);
       setNotice(
         shared
-          ? `Saved "${created.name}" to the server template catalog.`
+          ? `Saved "${created.name}" (${created.visibility ?? desiredVisibility}) to server.`
           : `Saved "${created.name}" locally in this browser.`
       );
     } else {
@@ -255,6 +275,8 @@ export function TemplateStudioShell({
         name: template.name,
         description: template.description,
         category: template.category,
+        visibility: desiredVisibility,
+        shared: desiredShared,
         canvas: template.canvas,
         variables: template.variables,
         blocks: template.blocks,
@@ -303,7 +325,7 @@ export function TemplateStudioShell({
   }, [hydrated.issues, selectedSlot]);
 
   const filteredTemplates = templates.filter(
-    (t) => categoryFilter === 'all' || t.category === categoryFilter
+    (t) => (categoryFilter === 'all' || t.category === categoryFilter) && (!mineOnly || !t.builtIn)
   );
 
   return (
@@ -361,27 +383,43 @@ export function TemplateStudioShell({
               New
             </button>
           </div>
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            aria-label="Filter templates by category"
-            className="mb-2 w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-          >
-            <option value="all">All categories</option>
-            <option value="explainer">Explainer graphics</option>
-            <option value="social">Social cards</option>
-            <option value="carousel">Multi-slide carousels</option>
-            <option value="report">PDF reports</option>
-            <option value="newsletter">Email newsletters</option>
-            <option value="documentation">Technical docs</option>
-            <option value="marketing">Marketing comparisons</option>
-            <option value="video_frame">Vertical video frames</option>
-            <option value="custom">Custom</option>
-          </select>
+          <div className="mb-2 flex items-center gap-1.5">
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              aria-label="Filter templates by category"
+              className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            >
+              <option value="all">All categories</option>
+              <option value="explainer">Explainer graphics</option>
+              <option value="social">Social cards</option>
+              <option value="carousel">Multi-slide carousels</option>
+              <option value="report">PDF reports</option>
+              <option value="newsletter">Email newsletters</option>
+              <option value="documentation">Technical docs</option>
+              <option value="marketing">Marketing comparisons</option>
+              <option value="video_frame">Vertical video frames</option>
+              <option value="custom">Custom</option>
+            </select>
+            <button
+              type="button"
+              onClick={() => setMineOnly((v) => !v)}
+              className={`shrink-0 rounded-lg border px-2 py-1.5 text-[11px] font-bold transition-colors ${
+                mineOnly
+                  ? 'border-blue-500 bg-blue-600 text-white'
+                  : 'border-slate-300 bg-slate-50 text-slate-600 hover:border-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+              }`}
+            >
+              Mine
+            </button>
+          </div>
 
           <div className="max-h-44 space-y-1 overflow-y-auto pr-1">
             {filteredTemplates.map((item) => {
               const active = item.id === template.id;
+              const visLabel = item.builtIn
+                ? 'built-in'
+                : (item.visibility ?? (item.shared ? 'public' : 'private'));
               return (
                 <div key={item.id} className="group flex items-center gap-1">
                   <button
@@ -395,7 +433,7 @@ export function TemplateStudioShell({
                   >
                     <div className="truncate">{item.name}</div>
                     <div className="font-mono text-[10px] text-slate-400">
-                      {item.category} · {item.canvas.width}px
+                      {item.category} · {item.canvas.width}px · {visLabel}
                     </div>
                   </button>
                   {!item.builtIn && (
@@ -522,11 +560,22 @@ export function TemplateStudioShell({
               aria-label="Choose block type to add"
               className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
             >
-              {studioBlocks.map((b) => (
-                <option key={b.type} value={b.type}>
-                  {b.type}
-                </option>
-              ))}
+              {customBlocks.length > 0 && (
+                <optgroup label={`My Custom Blocks (${customBlocks.length})`}>
+                  {customBlocks.map((cb) => (
+                    <option key={cb.id} value={cb.blockType}>
+                      {cb.blockType} ({cb.name})
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              <optgroup label="Standard Blocks">
+                {studioBlocks.map((b) => (
+                  <option key={b.type} value={b.type}>
+                    {b.type}
+                  </option>
+                ))}
+              </optgroup>
             </select>
             <button
               type="button"
@@ -966,6 +1015,32 @@ export function TemplateStudioShell({
                   <option value="microsite">Microsite</option>
                   <option value="video_frame">Video Frame</option>
                   <option value="custom">Custom</option>
+                </select>
+              </label>
+
+              <label className="block space-y-1 font-semibold text-slate-700 dark:text-slate-200">
+                <span>Visibility (Scoping)</span>
+                <select
+                  value={
+                    template.builtIn
+                      ? 'public'
+                      : (template.visibility ?? (template.shared ? 'public' : 'private'))
+                  }
+                  disabled={Boolean(template.builtIn)}
+                  onChange={(e) => {
+                    const nextVis = e.target.value as ResourceVisibility;
+                    setTemplate((curr) => ({
+                      ...curr,
+                      visibility: nextVis,
+                      shared: nextVis === 'public',
+                    }));
+                    setIsUnsavedDraft(true);
+                  }}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                >
+                  <option value="private">Private (Only Me — User Specific)</option>
+                  <option value="organization">Organization Shared</option>
+                  <option value="public">Public (Workspace Readable)</option>
                 </select>
               </label>
 

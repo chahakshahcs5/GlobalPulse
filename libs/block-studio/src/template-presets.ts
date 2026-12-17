@@ -1316,6 +1316,498 @@ export const CANONICAL_BLOCK_TEMPLATES: BlockTemplate[] = [
       },
     ],
   },
+  {
+    id: 'geo_cinematic_report',
+    slug: 'geo-cinematic-report',
+    name: 'Geospatial Briefing — Cinematic 3D Globe Report',
+    description:
+      'Multi-scene globe-to-district flight combining a GeoStory map engine, summary callout, and source citation for automated reports or image/PDF export.',
+    category: 'report',
+    version: 1,
+    shared: true,
+    builtIn: true,
+    createdAt: PRESET_TIMESTAMP,
+    updatedAt: PRESET_TIMESTAMP,
+    canvas: {
+      preset: 'slide_16_9',
+      width: 1400,
+      height: null,
+      padding: 40,
+      gap: 20,
+      theme: 'dark',
+      layout: 'stack',
+      columns: 1,
+      deviceScaleFactor: 2,
+      background: {
+        type: 'gradient',
+        value: 'linear-gradient(135deg, #040814 0%, #0b162c 60%, #060a14 100%)',
+      },
+      brand: {
+        name: '{{brandName | GlobalPulse Geo}}',
+        accentColor: '#38bdf8',
+        headerText: '{{badge | GEOSPATIAL INTELLIGENCE BRIEF}}',
+        footerText: '{{footerNote | Projected & Exported via GlobalPulse GeoEngine}}',
+      },
+    },
+    variables: [
+      {
+        key: 'brandName',
+        label: 'Brand Name',
+        type: 'string',
+        required: false,
+        defaultValue: 'GlobalPulse Geo',
+      },
+      {
+        key: 'badge',
+        label: 'Report Badge',
+        type: 'string',
+        required: false,
+        defaultValue: 'GEOSPATIAL INTELLIGENCE BRIEF',
+      },
+      {
+        key: 'title',
+        label: 'Report Title',
+        type: 'string',
+        required: true,
+        example: 'Western Trade Corridor & Regional Growth Clusters',
+      },
+      {
+        key: 'summary',
+        label: 'Executive Summary',
+        type: 'string',
+        required: false,
+        defaultValue:
+          'Orbital-to-district visual briefing highlighting freight lanes and metropolitan density.',
+      },
+      {
+        key: 'heroCenterLng',
+        label: 'Focus Longitude',
+        type: 'number',
+        required: false,
+        defaultValue: 72.5714,
+      },
+      {
+        key: 'heroCenterLat',
+        label: 'Focus Latitude',
+        type: 'number',
+        required: false,
+        defaultValue: 23.0225,
+      },
+      {
+        key: 'footerNote',
+        label: 'Footer Attribution',
+        type: 'string',
+        required: false,
+        defaultValue: 'Projected & Exported via GlobalPulse GeoEngine',
+      },
+    ],
+    blocks: [
+      {
+        id: 'geo_report_heading',
+        blockType: 'heading',
+        sortOrder: 0,
+        payload: {
+          data: {
+            level: 1,
+            style: 'plain',
+            text: '{{title}}',
+          },
+        },
+      },
+      {
+        id: 'geo_report_summary',
+        blockType: 'summary',
+        sortOrder: 1,
+        payload: {
+          data: {
+            layout: 'card',
+            headline: 'Executive Spatial Takeaways',
+            bulletPoints: ['{{summary}}'],
+          },
+        },
+      },
+      {
+        id: 'geo_report_story',
+        blockType: 'geo_story',
+        sortOrder: 2,
+        payload: {
+          data: {
+            layout: 'cinematic',
+            renderer: 'auto',
+            title: '{{title}}',
+            style: 'dark',
+            projection: 'globe',
+            terrainExaggeration: 1.6,
+            buildings3d: true,
+            layers: [
+              {
+                id: 'trade-arcs',
+                name: 'Maritime Trade Arcs',
+                type: 'arc',
+                arcs: [
+                  {
+                    from: [72.5714, 23.0225],
+                    to: [55.2708, 25.2048],
+                    label: 'Gulf Shipping Lane',
+                    color: '#38bdf8',
+                  },
+                  {
+                    from: [72.5714, 23.0225],
+                    to: [103.8198, 1.3521],
+                    label: 'SE Asia Corridor',
+                    color: '#f59e0b',
+                  },
+                ],
+              },
+            ],
+            scenes: [
+              {
+                id: 'overview_globe',
+                title: 'Global Projection',
+                narration: 'Initial orbital viewpoint across Asia-Middle East maritime routes.',
+                durationMs: 3200,
+                transition: 'fly',
+                projection: 'globe',
+                camera: { longitude: 68, latitude: 21, zoom: 2.1, pitch: 15, bearing: 0 },
+                activeLayerIds: ['trade-arcs'],
+              },
+              {
+                id: 'regional_focus',
+                title: 'Target Hub Zoom',
+                narration: 'Tilted approach over the primary urban-industrial corridor.',
+                durationMs: 3800,
+                transition: 'fly',
+                projection: 'mercator',
+                camera: {
+                  longitude: '{{heroCenterLng | 72.5714}}',
+                  latitude: '{{heroCenterLat | 23.0225}}',
+                  zoom: 6.5,
+                  pitch: 52,
+                  bearing: 28,
+                },
+                activeLayerIds: ['trade-arcs'],
+              },
+            ],
+            sourceAttribution: '{{footerNote | GlobalPulse GeoEngine}}',
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: 'geo_regional_analysis',
+    slug: 'geo-regional-analysis',
+    name: 'Geospatial Briefing — Regional Choropleth & KPIs',
+    description:
+      'Data-driven regional breakdown with GeoJSON choropleth layers, statistical headline card, and methodology callout for reports and newsletters.',
+    category: 'explainer',
+    version: 1,
+    shared: true,
+    builtIn: true,
+    createdAt: PRESET_TIMESTAMP,
+    updatedAt: PRESET_TIMESTAMP,
+    canvas: {
+      preset: 'auto',
+      width: 1200,
+      height: null,
+      padding: 40,
+      gap: 20,
+      theme: 'light',
+      layout: 'stack',
+      columns: 1,
+      deviceScaleFactor: 2,
+      background: {
+        type: 'solid',
+        value: '#f8fafc',
+      },
+      brand: {
+        name: '{{brandName | Regional Data Desk}}',
+        accentColor: '#2563eb',
+        headerText: 'REGIONAL SPATIAL ANALYSIS',
+        footerText: 'Generated with Block Studio Geospatial Engine',
+      },
+    },
+    variables: [
+      {
+        key: 'brandName',
+        label: 'Organization Name',
+        type: 'string',
+        required: false,
+        defaultValue: 'Regional Data Desk',
+      },
+      {
+        key: 'title',
+        label: 'Analysis Title',
+        type: 'string',
+        required: true,
+        example: 'Statewise Renewable Grid Capacity (GW)',
+      },
+      {
+        key: 'headlineMetric',
+        label: 'Lead Metric Value',
+        type: 'string',
+        required: true,
+        example: '24.8 GW',
+      },
+      {
+        key: 'headlineLabel',
+        label: 'Lead Metric Label',
+        type: 'string',
+        required: true,
+        example: 'Installed solar + wind capacity across priority districts',
+      },
+    ],
+    blocks: [
+      {
+        id: 'reg_heading',
+        blockType: 'heading',
+        sortOrder: 0,
+        payload: {
+          data: {
+            level: 1,
+            style: 'plain',
+            text: '{{title}}',
+          },
+        },
+      },
+      {
+        id: 'reg_stat',
+        blockType: 'statistic',
+        sortOrder: 1,
+        payload: {
+          data: {
+            layout: 'card',
+            value: '{{headlineMetric}}',
+            label: '{{headlineLabel}}',
+            trend: 'up',
+            trendValue: '+18.4% YoY',
+          },
+        },
+      },
+      {
+        id: 'reg_geo',
+        blockType: 'geo_story',
+        sortOrder: 2,
+        payload: {
+          data: {
+            layout: 'editorial',
+            renderer: 'auto',
+            title: '{{title}}',
+            style: 'light',
+            projection: 'mercator',
+            layers: [
+              {
+                id: 'capacity-fill',
+                name: 'District Capacity',
+                type: 'fill',
+                property: 'gw',
+                colorScale: ['#dbeafe', '#2563eb', '#1e3a8a'],
+                geojson: {
+                  type: 'FeatureCollection',
+                  features: [
+                    {
+                      type: 'Feature',
+                      properties: { name: 'Kutch Solar Park Belt', gw: 14.2 },
+                      geometry: {
+                        type: 'Polygon',
+                        coordinates: [
+                          [
+                            [68.8, 22.8],
+                            [71.1, 22.8],
+                            [71.1, 24.4],
+                            [68.8, 24.4],
+                            [68.8, 22.8],
+                          ],
+                        ],
+                      },
+                    },
+                    {
+                      type: 'Feature',
+                      properties: { name: 'Saurashtra Wind Corridor', gw: 10.6 },
+                      geometry: {
+                        type: 'Polygon',
+                        coordinates: [
+                          [
+                            [69.4, 21.0],
+                            [71.8, 21.0],
+                            [71.8, 22.6],
+                            [69.4, 22.6],
+                            [69.4, 21.0],
+                          ],
+                        ],
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            scenes: [
+              {
+                id: 'basin_scene',
+                title: 'Regional Capacity Choropleth',
+                narration: 'Northwestern belt leads cumulative utility-scale installations.',
+                durationMs: 3200,
+                transition: 'ease',
+                camera: { longitude: 70.3, latitude: 22.6, zoom: 6.2, pitch: 20, bearing: 0 },
+                activeLayerIds: ['capacity-fill'],
+              },
+            ],
+            sourceAttribution: 'Ministry of New & Renewable Energy telemetry',
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: 'geo_2d_atlas',
+    slug: 'geo-2d-atlas',
+    name: 'Geospatial Briefing — Flat 2D Vector Atlas',
+    description:
+      'Pure 2D flat cartographic explainer using Natural Earth / Equal Earth projection, choropleth legend, scale bar, and KPI summary for static or interactive 2D articles.',
+    category: 'explainer',
+    version: 1,
+    visibility: 'public',
+    shared: true,
+    builtIn: true,
+    createdAt: PRESET_TIMESTAMP,
+    updatedAt: PRESET_TIMESTAMP,
+    canvas: {
+      preset: 'slide_16_9',
+      width: 1200,
+      height: null,
+      padding: 36,
+      gap: 20,
+      theme: 'light',
+      layout: 'stack',
+      columns: 1,
+      deviceScaleFactor: 2,
+      background: { type: 'solid', value: '#f8fafc' },
+      brand: {
+        name: '{{brandName | GlobalPulse Atlas}}',
+        accentColor: '#2563eb',
+        headerText: '2D CARTOGRAPHY ATLAS',
+        footerText: '{{footerNote | Projected & Exported in 2D Natural Earth}}',
+      },
+    },
+    variables: [
+      {
+        key: 'brandName',
+        label: 'Brand Name',
+        type: 'string',
+        required: false,
+        defaultValue: 'GlobalPulse Atlas',
+      },
+      {
+        key: 'title',
+        label: 'Atlas Title',
+        type: 'string',
+        required: true,
+        example: 'National Water Stress & Aquifer Index (2D Atlas)',
+      },
+      {
+        key: 'centerLng',
+        label: 'Center Longitude',
+        type: 'number',
+        required: false,
+        defaultValue: 76.0,
+      },
+      {
+        key: 'centerLat',
+        label: 'Center Latitude',
+        type: 'number',
+        required: false,
+        defaultValue: 22.8,
+      },
+      { key: 'zoom', label: '2D Zoom Level', type: 'number', required: false, defaultValue: 4.2 },
+    ],
+    blocks: [
+      {
+        id: 'atlas_heading',
+        blockType: 'heading',
+        sortOrder: 0,
+        payload: {
+          data: {
+            level: 1,
+            style: 'plain',
+            text: '{{title}}',
+            subtext:
+              'Flat 2D Natural Earth projection with scale bar, compass rose, and regional choropleth.',
+          },
+        },
+      },
+      {
+        id: 'atlas_map_2d',
+        blockType: 'map',
+        sortOrder: 1,
+        payload: {
+          data: {
+            title: '{{title}}',
+            mapType: 'choropleth',
+            center: ['{{centerLng | 76.0}}', '{{centerLat | 22.8}}'],
+            zoom: '{{zoom | 4.2}}',
+            style: 'light',
+            projection: 'natural_earth',
+            legend: {
+              title: 'Baseline Water Stress',
+              unit: '%',
+              showScaleBar: true,
+              showNorthArrow: true,
+            },
+            layers: [
+              {
+                id: 'stress-zones',
+                type: 'fill',
+                property: 'stress',
+                colorScale: ['#bfdbfe', '#f59e0b', '#dc2626'],
+                geojson: {
+                  type: 'FeatureCollection',
+                  features: [
+                    {
+                      type: 'Feature',
+                      properties: { name: 'Northwestern Aquifer', stress: 82 },
+                      geometry: {
+                        type: 'Polygon',
+                        coordinates: [
+                          [
+                            [71, 24],
+                            [76.5, 24],
+                            [76.5, 30.5],
+                            [71, 30.5],
+                            [71, 24],
+                          ],
+                        ],
+                      },
+                    },
+                    {
+                      type: 'Feature',
+                      properties: { name: 'Deccan Basin', stress: 58 },
+                      geometry: {
+                        type: 'Polygon',
+                        coordinates: [
+                          [
+                            [74, 15.5],
+                            [79.5, 15.5],
+                            [79.5, 21.5],
+                            [74, 21.5],
+                            [74, 15.5],
+                          ],
+                        ],
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            markers: [
+              { coordinates: [72.57, 23.02], title: 'Ahmedabad Basin', severity: 'high' },
+              { coordinates: [75.85, 26.91], title: 'Jaipur Station', severity: 'critical' },
+            ],
+            sourceAttribution: 'Global Hydrology 2D Atlas',
+          },
+        },
+      },
+    ],
+  },
 ];
 
 export function listCanonicalBlockTemplates(): BlockTemplate[] {

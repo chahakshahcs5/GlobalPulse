@@ -27,9 +27,16 @@
     "@ai-news/media": "workspace:*",
     "@ai-news/schemas": "workspace:*",
     "@ai-news/shared": "workspace:*",
+    "@deck.gl/aggregation-layers": "^9.4.2",
+    "@deck.gl/core": "^9.4.2",
+    "@deck.gl/layers": "^9.4.2",
+    "@deck.gl/mapbox": "^9.4.2",
     "lucide-react": "^1.48.0",
     "maplibre-gl": "^6.4.1",
     "mermaid": "^12.0.0",
+    "pmtiles": "^4.5.0",
+    "terra-draw": "^1.41.0",
+    "terra-draw-maplibre-gl-adapter": "^1.5.0",
     "three": "^0.186.1"
   },
   "peerDependencies": {

@@ -9,6 +9,7 @@ import {
 import {
   BlockTemplateInputSchema,
   TemplateExportFormatSchema,
+  resolveResourceVisibility,
   type BlockTemplate,
   type TemplateExportFormat,
 } from '@ai-news/schemas';
@@ -120,6 +121,7 @@ function loadTemplateInput(ref: string): BlockTemplate {
   const raw = JSON.parse(fs.readFileSync(resolvedPath, 'utf8')) as unknown;
   const parsed = BlockTemplateInputSchema.parse(raw);
   const now = new Date().toISOString();
+  const visibility = resolveResourceVisibility(parsed.visibility, parsed.shared, 'private');
   return {
     id: parsed.id ?? 'cli_template',
     slug: parsed.slug ?? 'cli-template',
@@ -127,7 +129,8 @@ function loadTemplateInput(ref: string): BlockTemplate {
     description: parsed.description,
     category: parsed.category,
     version: parsed.version,
-    shared: parsed.shared,
+    visibility,
+    shared: parsed.shared ?? visibility === 'public',
     canvas: parsed.canvas,
     variables: parsed.variables,
     blocks: parsed.blocks,

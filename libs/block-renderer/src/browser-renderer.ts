@@ -219,18 +219,20 @@ function mimeForFormat(format: BrowserCaptureOptions['format']): string {
   }
 }
 
-async function captureWebpBox(
+async function captureBoxWithCdp(
   context: PlaywrightContext,
   page: PlaywrightPage,
   box: { x: number; y: number; width: number; height: number },
+  format: 'png' | 'jpeg' | 'webp',
   quality: number
 ): Promise<Buffer> {
   const cdp = await context.newCDPSession(page);
   try {
     const result = await cdp.send('Page.captureScreenshot', {
-      format: 'webp',
-      quality,
+      format,
+      ...(format !== 'png' ? { quality } : {}),
       fromSurface: true,
+      captureBeyondViewport: true,
       clip: {
         x: Math.max(0, box.x),
         y: Math.max(0, box.y),
@@ -275,7 +277,7 @@ export async function renderDocumentWithBrowser(
       }
     });
 
-    await page.setContent(doc.html, { waitUntil: 'load', timeout: timeoutMs });
+    await page.setContent(doc.html, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
 
     await page
       .waitForFunction(
@@ -367,17 +369,26 @@ export async function renderDocumentWithBrowser(
     }
 
     const mimeType = mimeForFormat(options.format);
+    const rasterFormat = options.format;
     const captureElement = async (
       locator: PlaywrightElementLocator,
       box: { x: number; y: number; width: number; height: number }
     ): Promise<Buffer> => {
-      if (options.format === 'webp') {
-        return captureWebpBox(context!, page, box, quality);
+      // WebGL canvases (MapLibre/DeckGL/Three.js) continuously tick Chromium compositor frames,
+      // which stalls Playwright stability checks. Capture composited surfaces directly via CDP.
+      if (rasterFormat === 'webp' || doc.hasGeoBlocks) {
+        return captureBoxWithCdp(context!, page, box, rasterFormat, quality);
       }
-      return locator.screenshot({
-        type: options.format,
-        ...(options.format === 'jpeg' ? { quality } : {}),
-      });
+      try {
+        return await locator.screenshot({
+          type: rasterFormat,
+          animations: 'disabled',
+          timeout: Math.min(timeoutMs, 15_000),
+          ...(rasterFormat === 'jpeg' ? { quality } : {}),
+        });
+      } catch {
+        return captureBoxWithCdp(context!, page, box, rasterFormat, quality);
+      }
     };
 
     let slides: CapturedSlideArtifact[] | undefined;

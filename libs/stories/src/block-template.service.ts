@@ -1,4 +1,9 @@
-import type { DatabaseService, BlockTemplateRecord } from '@ai-news/database';
+import {
+  canMutateScopedRecord,
+  type BlockTemplateRecord,
+  type DatabaseService,
+  type ResourceAccessScope,
+} from '@ai-news/database';
 import {
   getCanonicalBlockTemplate,
   hydrateTemplate,
@@ -10,9 +15,11 @@ import {
 } from '@ai-news/block-studio';
 import {
   BlockTemplateInputSchema,
+  resolveResourceVisibility,
   type BlockTemplate,
   type BlockTemplateInput,
   type BlockTemplateUpdate,
+  type CustomBlockDefinition,
 } from '@ai-news/schemas';
 import {
   ConflictError,
@@ -24,23 +31,39 @@ import {
 
 export interface BlockTemplateContext {
   organizationId?: string;
+  userId?: string;
   authorId?: string;
+  isAdmin?: boolean;
+}
+
+function toScope(ctx?: BlockTemplateContext): ResourceAccessScope | undefined {
+  if (!ctx) return undefined;
+  return {
+    organizationId: ctx.organizationId,
+    userId: ctx.userId ?? ctx.authorId,
+    isAdmin: ctx.isAdmin,
+  };
 }
 
 /**
- * Service managing reusable multi-block templates (both canonical presets and
- * organization-saved templates), including strict schema validation and data
- * hydration.
+ * Service managing reusable multi-block templates (global canonical presets plus
+ * user-specific or organization-shared custom templates), with strict owner-level
+ * access checks and custom block resolution.
  */
 export class BlockTemplateService {
   constructor(private readonly db: DatabaseService) {}
+
+  private async resolveCustomBlocks(ctx?: BlockTemplateContext): Promise<CustomBlockDefinition[]> {
+    const records = await this.db.customBlocks.list(undefined, toScope(ctx));
+    return records.map((r) => ({ ...r, builtIn: false }));
+  }
 
   async list(category?: string, ctx?: BlockTemplateContext): Promise<BlockTemplate[]> {
     const builtIns = listCanonicalBlockTemplates()
       .filter((template) => !category || template.category === category)
       .map((template) => structuredClone(template));
 
-    const savedRecords = await this.db.blockTemplates.list(category, ctx?.organizationId);
+    const savedRecords = await this.db.blockTemplates.list(category, toScope(ctx));
     const saved = savedRecords.map((record) => this.toTemplate(record));
 
     const byId = new Map<string, BlockTemplate>();
@@ -54,7 +77,7 @@ export class BlockTemplateService {
   }
 
   async get(idOrSlug: string, ctx?: BlockTemplateContext): Promise<BlockTemplate | null> {
-    const record = await this.db.blockTemplates.findById(idOrSlug, ctx?.organizationId);
+    const record = await this.db.blockTemplates.findById(idOrSlug, toScope(ctx));
     if (record) return this.toTemplate(record);
 
     const builtIn = getCanonicalBlockTemplate(idOrSlug);
@@ -71,7 +94,8 @@ export class BlockTemplateService {
       );
     }
 
-    const validation = validateBlockTemplate(parsed.data);
+    const customBlocks = await this.resolveCustomBlocks(ctx);
+    const validation = validateBlockTemplate(parsed.data, undefined, { customBlocks });
     if (!validation.ok) {
       const detail = validation.issues
         .map((issue) => `${issue.path || '(root)'}: ${issue.message}`)
@@ -79,19 +103,29 @@ export class BlockTemplateService {
       throw new ValidationError(`Invalid block template payload — ${detail}`);
     }
 
+    const scope = toScope(ctx);
     const id = parsed.data.id ?? generateId('tpl');
     const baseSlug = parsed.data.slug ?? slugifyTemplateName(parsed.data.name);
 
-    const existingId = await this.db.blockTemplates.findById(id, ctx?.organizationId);
+    const existingId = await this.db.blockTemplates.findById(id, scope);
     if (existingId || getCanonicalBlockTemplate(id)) {
       throw new ConflictError(`A block template with id "${id}" already exists.`);
     }
 
     let slug = baseSlug;
-    const existingSlug = await this.db.blockTemplates.findById(slug, ctx?.organizationId);
+    // Check both visible templates and any global slug collision before creating
+    const existingSlug = await this.db.blockTemplates.findById(slug);
     if (existingSlug || getCanonicalBlockTemplate(slug)) {
       slug = `${baseSlug}-${id.slice(-6)}`;
     }
+
+    const visibility = resolveResourceVisibility(
+      parsed.data.visibility,
+      parsed.data.shared,
+      'private'
+    );
+    const shared =
+      visibility !== 'private' ? (parsed.data.shared ?? visibility === 'public') : false;
 
     const now = new Date().toISOString();
     const record = await this.db.blockTemplates.create({
@@ -101,9 +135,10 @@ export class BlockTemplateService {
       description: parsed.data.description,
       category: parsed.data.category,
       version: parsed.data.version,
-      shared: parsed.data.shared,
+      visibility,
+      shared,
       organizationId: ctx?.organizationId,
-      createdBy: ctx?.authorId,
+      createdBy: ctx?.userId ?? ctx?.authorId,
       canvas: parsed.data.canvas,
       variables: parsed.data.variables,
       blocks: parsed.data.blocks,
@@ -125,12 +160,22 @@ export class BlockTemplateService {
       );
     }
 
-    const existing = await this.db.blockTemplates.findById(idOrSlug, ctx?.organizationId);
+    const scope = toScope(ctx);
+    const existing = await this.db.blockTemplates.findById(idOrSlug, scope);
     if (!existing) return null;
 
-    if (!existing.shared && ctx?.organizationId && existing.organizationId !== ctx.organizationId) {
+    if (!canMutateScopedRecord(existing, scope)) {
       throw new ForbiddenError('You do not have permission to update this template.');
     }
+
+    const nextVisibility =
+      update.visibility !== undefined || update.shared !== undefined
+        ? resolveResourceVisibility(update.visibility, update.shared, existing.visibility)
+        : existing.visibility;
+    const nextShared =
+      nextVisibility !== 'private'
+        ? (update.shared ?? (nextVisibility === 'public' ? true : existing.shared))
+        : false;
 
     const mergedInput: BlockTemplateInput = {
       id: existing.id,
@@ -139,13 +184,15 @@ export class BlockTemplateService {
       description: update.description ?? existing.description,
       category: update.category ?? existing.category,
       version: existing.version + 1,
-      shared: update.shared ?? existing.shared,
+      visibility: nextVisibility,
+      shared: nextShared,
       canvas: update.canvas ? { ...existing.canvas, ...update.canvas } : existing.canvas,
       variables: update.variables ?? existing.variables,
       blocks: update.blocks ?? existing.blocks,
     };
 
-    const validation = validateBlockTemplate(mergedInput);
+    const customBlocks = await this.resolveCustomBlocks(ctx);
+    const validation = validateBlockTemplate(mergedInput, undefined, { customBlocks });
     if (!validation.ok) {
       const detail = validation.issues
         .map((issue) => `${issue.path || '(root)'}: ${issue.message}`)
@@ -160,7 +207,8 @@ export class BlockTemplateService {
       description: mergedInput.description,
       category: mergedInput.category,
       version: mergedInput.version,
-      shared: mergedInput.shared,
+      visibility: nextVisibility,
+      shared: nextShared,
       canvas: mergedInput.canvas,
       variables: mergedInput.variables,
       blocks: mergedInput.blocks,
@@ -174,9 +222,13 @@ export class BlockTemplateService {
     if (getCanonicalBlockTemplate(idOrSlug)) {
       throw new ForbiddenError(`Built-in canonical template "${idOrSlug}" cannot be deleted.`);
     }
-    const existing = await this.db.blockTemplates.findById(idOrSlug, ctx?.organizationId);
+    const scope = toScope(ctx);
+    const existing = await this.db.blockTemplates.findById(idOrSlug, scope);
     if (!existing) return false;
-    return this.db.blockTemplates.delete(existing.id, ctx?.organizationId);
+    if (!canMutateScopedRecord(existing, scope)) {
+      throw new ForbiddenError('You do not have permission to delete this template.');
+    }
+    return this.db.blockTemplates.delete(existing.id, scope);
   }
 
   async hydrate(
@@ -189,7 +241,8 @@ export class BlockTemplateService {
     if (!template) {
       throw new NotFoundError('BlockTemplate', idOrSlug);
     }
-    return hydrateTemplate(template, data, options);
+    const customBlocks = options?.customBlocks ?? (await this.resolveCustomBlocks(ctx));
+    return hydrateTemplate(template, data, { ...options, customBlocks });
   }
 
   private toTemplate(record: BlockTemplateRecord): BlockTemplate {
@@ -200,6 +253,7 @@ export class BlockTemplateService {
       description: record.description,
       category: record.category,
       version: record.version,
+      visibility: record.visibility,
       shared: record.shared,
       builtIn: false,
       organizationId: record.organizationId,

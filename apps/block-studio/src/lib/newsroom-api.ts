@@ -45,19 +45,33 @@ export {
   updateBlockVariant,
 } from '@ai-news/api-client';
 export type { BlockVariant, BlockVariantInput } from '@ai-news/api-client';
-/** Reusable multi-block templates & multi-format rendering. */
+/** Reusable multi-block templates, user custom blocks & multi-format rendering. */
 export {
   createBlockTemplate,
+  createCustomBlock,
   deleteBlockTemplate,
+  deleteCustomBlock,
   downloadBlockTemplateBinary,
+  downloadCustomBlockBinary,
   getBlockTemplate,
+  getCustomBlock,
   hydrateBlockTemplate,
+  listBlockCatalog,
   listBlockTemplates,
+  listCustomBlocks,
   renderAndUploadBlockTemplate,
   renderAndUploadBlocks,
+  renderAndUploadCustomBlock,
   renderBlockTemplateBase64,
   renderBlocksBase64,
+  renderCustomBlockBase64,
   updateBlockTemplate,
+  updateCustomBlock,
+} from '@ai-news/api-client';
+export type {
+  BlockCatalogBuiltInItem,
+  BlockCatalogCustomItem,
+  BlockCatalogResponse,
 } from '@ai-news/api-client';
 export type {
   RenderedBase64Response,

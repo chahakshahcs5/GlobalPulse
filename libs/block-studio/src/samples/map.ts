@@ -395,6 +395,76 @@ export const MAP_SAMPLES: Record<string, StudioVariant[]> = {
         sourceAttribution: 'GlobalPulse investigations',
       },
     },
+    {
+      id: '2d-world-atlas',
+      label: '2D World Atlas (Natural Earth)',
+      description:
+        'Flat 2D vector world choropleth using Natural Earth projection with color ramp legend and interactive pan/zoom.',
+      data: {
+        title: 'Global Renewable Capacity by Region (2D Atlas)',
+        mapType: 'choropleth',
+        center: [25, 22],
+        zoom: 1.8,
+        style: 'dark',
+        projection: 'natural_earth',
+        legend: {
+          title: 'Clean Grid Share',
+          unit: '%',
+          showScaleBar: true,
+          showNorthArrow: true,
+        },
+        layers: [
+          {
+            id: 'regional-share',
+            type: 'fill',
+            property: 'share',
+            colorScale: ['#0ea5e9', '#10b981', '#f59e0b'],
+            geojson: {
+              type: 'FeatureCollection',
+              features: [
+                {
+                  type: 'Feature',
+                  properties: { name: 'South Asia Corridor', share: 64 },
+                  geometry: {
+                    type: 'Polygon',
+                    coordinates: [
+                      [
+                        [68, 8],
+                        [88, 8],
+                        [88, 32],
+                        [68, 32],
+                        [68, 8],
+                      ],
+                    ],
+                  },
+                },
+                {
+                  type: 'Feature',
+                  properties: { name: 'Western Europe Grid', share: 78 },
+                  geometry: {
+                    type: 'Polygon',
+                    coordinates: [
+                      [
+                        [-5, 42],
+                        [18, 42],
+                        [18, 56],
+                        [-5, 56],
+                        [-5, 42],
+                      ],
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+        markers: [
+          { coordinates: [72.57, 23.02], title: 'Gujarat Solar Hub', severity: 'low' },
+          { coordinates: [10.45, 51.16], title: 'Central Europe Interconnect', severity: 'low' },
+        ],
+        sourceAttribution: 'Global Energy Atlas 2D',
+      },
+    },
   ],
 
   animated_map: [
@@ -616,6 +686,716 @@ export const MAP_SAMPLES: Record<string, StudioVariant[]> = {
         ],
         valueLabel: 'Overstatement',
         sourceAttribution: 'GlobalPulse investigations',
+      },
+    },
+  ],
+
+  geo_story: [
+    {
+      id: 'cinematic-globe',
+      label: 'Cinematic 3D Globe',
+      description:
+        'Automated 3D Earth-to-region camera flight with extruded terrain, great-circle corridors, and stat HUDs.',
+      data: {
+        layout: 'cinematic',
+        renderer: 'auto',
+        title: 'Western Corridor Infrastructure & Population Study',
+        subtitle:
+          'Automated flight from planetary overview across trade corridors to Gujarat industrial districts.',
+        style: 'dark',
+        projection: 'globe',
+        autoplay: false,
+        loop: true,
+        showControls: true,
+        showTimeline: true,
+        terrainExaggeration: 1.8,
+        buildings3d: true,
+        layers: [
+          {
+            id: 'corridor-arcs',
+            name: 'Maritime & Logistics Arcs',
+            type: 'arc',
+            arcs: [
+              {
+                from: [72.5714, 23.0225],
+                to: [55.2708, 25.2048],
+                label: 'Arabian Sea Corridor',
+                value: 84,
+                color: '#38bdf8',
+              },
+              {
+                from: [72.5714, 23.0225],
+                to: [103.8198, 1.3521],
+                label: 'Malacca Freight Link',
+                value: 67,
+                color: '#f59e0b',
+              },
+            ],
+          },
+          {
+            id: 'district-choropleth',
+            name: 'Population Density (3D Extrusion)',
+            type: 'fill-extrusion',
+            property: 'density',
+            colorScale: ['#1e3a8a', '#3b82f6', '#38bdf8'],
+            extrusionHeight: 32000,
+            geojson: {
+              type: 'FeatureCollection',
+              features: [
+                {
+                  type: 'Feature',
+                  properties: { name: 'Ahmedabad–Gandhinagar', density: 920 },
+                  geometry: {
+                    type: 'Polygon',
+                    coordinates: [
+                      [
+                        [72.2, 22.7],
+                        [73.0, 22.7],
+                        [73.0, 23.4],
+                        [72.2, 23.4],
+                        [72.2, 22.7],
+                      ],
+                    ],
+                  },
+                },
+                {
+                  type: 'Feature',
+                  properties: { name: 'Surat Industrial Belt', density: 760 },
+                  geometry: {
+                    type: 'Polygon',
+                    coordinates: [
+                      [
+                        [72.6, 20.9],
+                        [73.3, 20.9],
+                        [73.3, 21.5],
+                        [72.6, 21.5],
+                        [72.6, 20.9],
+                      ],
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+        scenes: [
+          {
+            id: 'scene_earth',
+            title: 'Global Orbital Overview',
+            narration: 'Camera starts in 3D globe projection showing maritime corridor links.',
+            durationMs: 3200,
+            transition: 'fly',
+            projection: 'globe',
+            camera: { longitude: 65, latitude: 20, zoom: 1.9, pitch: 15, bearing: -12 },
+            activeLayerIds: ['corridor-arcs'],
+            statsOverlay: [
+              { label: 'Active Corridors', value: '2 major lanes' },
+              { label: 'Peak Throughput', value: '84 Mt/yr', delta: '+14.2%' },
+            ],
+          },
+          {
+            id: 'scene_india',
+            title: 'Approach Western Coast',
+            narration: 'Smooth flyTo descent toward western India and Gulf of Khambhat.',
+            durationMs: 3800,
+            transition: 'fly',
+            projection: 'mercator',
+            camera: { longitude: 72.5, latitude: 22.3, zoom: 5.8, pitch: 48, bearing: 22 },
+            activeLayerIds: ['corridor-arcs', 'district-choropleth'],
+            statsOverlay: [
+              { label: 'Urban Growth', value: '3.9% YoY' },
+              { label: 'Freight Share', value: '38.4%' },
+            ],
+          },
+          {
+            id: 'scene_gujarat_3d',
+            title: 'District Extrusions & Clusters',
+            narration: 'Pitched 3D camera highlighting district-level population density columns.',
+            durationMs: 4200,
+            transition: 'ease',
+            projection: 'mercator',
+            camera: { longitude: 72.6, latitude: 22.4, zoom: 7.4, pitch: 58, bearing: 36 },
+            activeLayerIds: ['district-choropleth'],
+            annotations: [
+              {
+                id: 'ann_ahm',
+                coordinates: [72.5714, 23.0225],
+                label: 'Ahmedabad Hub',
+                value: '920 / km²',
+                color: '#38bdf8',
+                badge: 'Tier 1',
+              },
+              {
+                id: 'ann_srt',
+                coordinates: [72.8311, 21.1702],
+                label: 'Surat Cluster',
+                value: '760 / km²',
+                color: '#f59e0b',
+              },
+            ],
+          },
+        ],
+        markers: [
+          {
+            coordinates: [72.5714, 23.0225],
+            title: 'Ahmedabad',
+            description: 'Primary metropolitan anchor.',
+            severity: 'low',
+          },
+          {
+            coordinates: [72.8311, 21.1702],
+            title: 'Surat',
+            description: 'Port and manufacturing corridor.',
+            severity: 'medium',
+          },
+        ],
+        sourceAttribution: 'GlobalPulse Geospatial Telemetry',
+      },
+    },
+    {
+      id: 'regional-choropleth',
+      label: 'Regional Choropleth & Weather',
+      description:
+        'Multi-layer regional analytics with storm tracks, heatmaps, and district overlays.',
+      data: {
+        layout: 'editorial',
+        renderer: 'maplibre',
+        title: 'Monsoon Intensity & Reservoir Catchment Balance',
+        subtitle: 'Comparing district rainfall anomalies against basin storage indices.',
+        style: 'light',
+        projection: 'mercator',
+        autoplay: false,
+        loop: true,
+        showControls: true,
+        layers: [
+          {
+            id: 'catchment-fill',
+            name: 'Reservoir Index',
+            type: 'fill',
+            property: 'storagePct',
+            colorScale: ['#fee2e2', '#f59e0b', '#10b981'],
+            geojson: {
+              type: 'FeatureCollection',
+              features: [
+                {
+                  type: 'Feature',
+                  properties: { name: 'Central Basin', storagePct: 86 },
+                  geometry: {
+                    type: 'Polygon',
+                    coordinates: [
+                      [
+                        [76.5, 21.0],
+                        [78.5, 21.0],
+                        [78.5, 23.0],
+                        [76.5, 23.0],
+                        [76.5, 21.0],
+                      ],
+                    ],
+                  },
+                },
+                {
+                  type: 'Feature',
+                  properties: { name: 'Upper Plateau', storagePct: 54 },
+                  geometry: {
+                    type: 'Polygon',
+                    coordinates: [
+                      [
+                        [74.5, 21.0],
+                        [76.5, 21.0],
+                        [76.5, 23.0],
+                        [74.5, 23.0],
+                        [74.5, 21.0],
+                      ],
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            id: 'storm-heat',
+            name: 'Rainfall Intensity',
+            type: 'weather',
+            property: 'mm',
+            color: '#0ea5e9',
+            geojson: {
+              type: 'FeatureCollection',
+              features: [
+                {
+                  type: 'Feature',
+                  properties: { mm: 145 },
+                  geometry: { type: 'Point', coordinates: [77.4, 22.1] },
+                },
+                {
+                  type: 'Feature',
+                  properties: { mm: 92 },
+                  geometry: { type: 'Point', coordinates: [75.8, 21.9] },
+                },
+              ],
+            },
+          },
+        ],
+        scenes: [
+          {
+            id: 'monsoon_overview',
+            title: 'Basin Catchment Overview',
+            narration:
+              'Eastern catchments sit at 86% capacity while western plateaus trail at 54%.',
+            durationMs: 3600,
+            transition: 'ease',
+            camera: { longitude: 76.5, latitude: 22.0, zoom: 5.5, pitch: 25, bearing: 0 },
+            activeLayerIds: ['catchment-fill', 'storm-heat'],
+            statsOverlay: [
+              { label: 'Central Basin', value: '86%', delta: '+11%' },
+              { label: 'Deficit Belt', value: '54%', delta: '-9%' },
+            ],
+          },
+          {
+            id: 'monsoon_focus',
+            title: 'Central Rainfall Corridor',
+            narration: 'Zooming into peak 145mm precipitation cell along central watershed.',
+            durationMs: 3600,
+            transition: 'fly',
+            camera: { longitude: 77.4, latitude: 22.1, zoom: 7.2, pitch: 45, bearing: -15 },
+            activeLayerIds: ['storm-heat', 'catchment-fill'],
+          },
+        ],
+        sourceAttribution: 'National Hydrological Survey',
+      },
+    },
+    {
+      id: 'interactive-editor',
+      label: 'Interactive Feature Explorer',
+      description:
+        'Editable geospatial canvas with polygon buffer tools, metrics, and GeoJSON export.',
+      data: {
+        layout: 'interactive',
+        renderer: 'auto',
+        title: 'Custom Corridor & Boundary Planner',
+        subtitle:
+          'Toggle layers, drop custom markers, measure distances/areas, and export GeoJSON.',
+        style: 'streets',
+        projection: 'mercator',
+        autoplay: false,
+        loop: false,
+        editableFeatures: true,
+        showControls: true,
+        buildings3d: true,
+        layers: [
+          {
+            id: 'study-zones',
+            name: 'Editable Study Polygons',
+            type: 'fill',
+            property: 'priority',
+            colorScale: ['#bfdbfe', '#2563eb'],
+            geojson: {
+              type: 'FeatureCollection',
+              features: [
+                {
+                  type: 'Feature',
+                  properties: { name: 'Zone Alpha', priority: 90 },
+                  geometry: {
+                    type: 'Polygon',
+                    coordinates: [
+                      [
+                        [-0.18, 51.48],
+                        [-0.08, 51.48],
+                        [-0.08, 51.54],
+                        [-0.18, 51.54],
+                        [-0.18, 51.48],
+                      ],
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+        routes: [
+          {
+            id: 'transit-line',
+            name: 'Thames Transit Alignment',
+            coordinates: [
+              [-0.175, 51.495],
+              [-0.125, 51.508],
+              [-0.085, 51.515],
+            ],
+            color: '#f59e0b',
+          },
+        ],
+        scenes: [
+          {
+            id: 'thames_corridor',
+            title: 'London Central Alignment',
+            narration:
+              'Click the map in edit mode to add annotations and compute geodesic metrics.',
+            durationMs: 3000,
+            transition: 'fly',
+            camera: { longitude: -0.1276, latitude: 51.5072, zoom: 12.2, pitch: 45, bearing: 12 },
+            activeLayerIds: ['study-zones'],
+          },
+        ],
+        annotations: [
+          {
+            id: 'westminster',
+            coordinates: [-0.1276, 51.5007],
+            label: 'Westminster Node',
+            value: 'Station A',
+            color: '#3b82f6',
+          },
+        ],
+        sourceAttribution: 'Urban Mobility Mapping Studio',
+      },
+    },
+    {
+      id: 'water-crisis-compare',
+      label: 'Historical Water Comparison',
+      description:
+        'Side-by-side multi-decade groundwater depletion map comparing 2014 vs 2024 with pointer arrows and color ramp legend.',
+      data: {
+        layout: 'compare',
+        renderer: 'auto',
+        title: 'India Groundwater & Reservoir Deficit (2014 vs 2024)',
+        subtitle:
+          'Side-by-side decade shift showing acute aquifer drawdown across northwest and peninsular basins.',
+        style: 'dark',
+        projection: 'mercator',
+        autoplay: false,
+        loop: false,
+        showControls: true,
+        legend: {
+          title: 'Aquifer Depletion',
+          unit: '% deficit',
+          showScaleBar: true,
+          showNorthArrow: true,
+        },
+        layers: [
+          {
+            id: 'aquifer-2014',
+            name: '2014 Baseline Stress',
+            legendLabel: '2014 Deficit Index',
+            unit: '%',
+            type: 'fill',
+            property: 'deficit',
+            colorScale: ['#0ea5e9', '#f59e0b', '#dc2626'],
+            geojson: {
+              type: 'FeatureCollection',
+              features: [
+                {
+                  type: 'Feature',
+                  properties: { name: 'Punjab & Haryana', deficit: 42 },
+                  geometry: {
+                    type: 'Polygon',
+                    coordinates: [
+                      [
+                        [74.2, 28.5],
+                        [77.6, 28.5],
+                        [77.6, 32.1],
+                        [74.2, 32.1],
+                        [74.2, 28.5],
+                      ],
+                    ],
+                  },
+                },
+                {
+                  type: 'Feature',
+                  properties: { name: 'Gujarat Kachchh', deficit: 34 },
+                  geometry: {
+                    type: 'Polygon',
+                    coordinates: [
+                      [
+                        [68.8, 21.2],
+                        [73.4, 21.2],
+                        [73.4, 24.4],
+                        [68.8, 24.4],
+                        [68.8, 21.2],
+                      ],
+                    ],
+                  },
+                },
+                {
+                  type: 'Feature',
+                  properties: { name: 'Marathwada Basin', deficit: 29 },
+                  geometry: {
+                    type: 'Polygon',
+                    coordinates: [
+                      [
+                        [74.8, 17.5],
+                        [77.8, 17.5],
+                        [77.8, 20.4],
+                        [74.8, 20.4],
+                        [74.8, 17.5],
+                      ],
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            id: 'aquifer-2024',
+            name: '2024 Severe Overdraft',
+            legendLabel: '2024 Deficit Index',
+            unit: '%',
+            type: 'fill',
+            property: 'deficit',
+            colorScale: ['#0ea5e9', '#f59e0b', '#dc2626'],
+            geojson: {
+              type: 'FeatureCollection',
+              features: [
+                {
+                  type: 'Feature',
+                  properties: { name: 'Punjab & Haryana', deficit: 84 },
+                  geometry: {
+                    type: 'Polygon',
+                    coordinates: [
+                      [
+                        [74.2, 28.5],
+                        [77.6, 28.5],
+                        [77.6, 32.1],
+                        [74.2, 32.1],
+                        [74.2, 28.5],
+                      ],
+                    ],
+                  },
+                },
+                {
+                  type: 'Feature',
+                  properties: { name: 'Gujarat Kachchh', deficit: 71 },
+                  geometry: {
+                    type: 'Polygon',
+                    coordinates: [
+                      [
+                        [68.8, 21.2],
+                        [73.4, 21.2],
+                        [73.4, 24.4],
+                        [68.8, 24.4],
+                        [68.8, 21.2],
+                      ],
+                    ],
+                  },
+                },
+                {
+                  type: 'Feature',
+                  properties: { name: 'Marathwada Basin', deficit: 68 },
+                  geometry: {
+                    type: 'Polygon',
+                    coordinates: [
+                      [
+                        [74.8, 17.5],
+                        [77.8, 17.5],
+                        [77.8, 20.4],
+                        [74.8, 20.4],
+                        [74.8, 17.5],
+                      ],
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+        scenes: [
+          {
+            id: 'baseline_2014',
+            title: '2014 Aquifer Baseline',
+            timestamp: '2014',
+            comparisonSceneId: 'crisis_2024',
+            narration:
+              'Seasonal recharge still buffered central Maharashtra and northern Saurashtra aquifers.',
+            durationMs: 3200,
+            transition: 'ease',
+            camera: { longitude: 75.5, latitude: 23.0, zoom: 4.1, pitch: 15, bearing: 0 },
+            projection: 'mercator',
+            activeLayerIds: ['aquifer-2014'],
+            annotations: [
+              {
+                id: 'punjab_2014',
+                coordinates: [71.2, 31.8],
+                arrowTo: [75.8, 30.3],
+                label: 'Punjab Extraction',
+                value: '42% deficit',
+                color: '#f59e0b',
+              },
+            ],
+            statsOverlay: [{ label: 'Critical Districts', value: '118', delta: 'Baseline' }],
+          },
+          {
+            id: 'crisis_2024',
+            title: '2024 Severe Depletion',
+            timestamp: '2024',
+            comparisonSceneId: 'baseline_2014',
+            narration:
+              'Deep tube-well drawdown doubled critical blocks across northwest and peninsular India.',
+            durationMs: 3600,
+            transition: 'fly',
+            camera: { longitude: 75.5, latitude: 23.0, zoom: 4.1, pitch: 35, bearing: -12 },
+            projection: 'mercator',
+            activeLayerIds: ['aquifer-2024'],
+            highlightRegion: {
+              name: 'Kachchh & Saurashtra Critical Zone',
+              geojson: {
+                type: 'FeatureCollection',
+                features: [
+                  {
+                    type: 'Feature',
+                    properties: { name: 'Kachchh & Saurashtra' },
+                    geometry: {
+                      type: 'Polygon',
+                      coordinates: [
+                        [
+                          [68.8, 21.2],
+                          [73.4, 21.2],
+                          [73.4, 24.4],
+                          [68.8, 24.4],
+                          [68.8, 21.2],
+                        ],
+                      ],
+                    },
+                  },
+                ],
+              },
+              fillColor: 'rgba(239, 68, 68, 0.34)',
+              strokeColor: '#ef4444',
+            },
+            annotations: [
+              {
+                id: 'punjab_2024',
+                coordinates: [71.2, 31.8],
+                arrowTo: [75.8, 30.3],
+                label: 'Punjab Extraction',
+                value: '84% deficit',
+                color: '#ef4444',
+              },
+              {
+                id: 'marathwada_2024',
+                coordinates: [81.0, 18.8],
+                arrowTo: [76.3, 19.0],
+                label: 'Marathwada Stress',
+                value: '68% deficit',
+                color: '#ef4444',
+              },
+            ],
+            statsOverlay: [{ label: 'Critical Districts', value: '246', delta: '+108%' }],
+          },
+        ],
+        sourceAttribution: 'Central Ground Water Board · Hydrology Atlas',
+      },
+    },
+    {
+      id: '2d-flat-corridor',
+      label: '2D Flat Map (Equal Earth / Mercator)',
+      description:
+        'Dedicated flat 2D regional map with locked pitch=0, Equal Earth projection, scale bar, and interactive feature pan/zoom.',
+      data: {
+        layout: 'interactive',
+        renderer: 'map_2d',
+        title: 'Western Rail & Port Freight 2D Schematic',
+        subtitle:
+          'Top-down 2D cartographic view with route corridors, regional shading, and distance scale bar.',
+        style: 'light',
+        projection: 'equal_earth',
+        autoplay: false,
+        loop: false,
+        showControls: true,
+        legend: {
+          title: 'Daily Freight Volume',
+          unit: 'k TEU',
+          showScaleBar: true,
+          showNorthArrow: true,
+        },
+        layers: [
+          {
+            id: 'corridor-states',
+            name: 'Western Industrial States',
+            legendLabel: 'Throughput',
+            unit: 'k TEU',
+            type: 'fill',
+            property: 'throughput',
+            colorScale: ['#bfdbfe', '#3b82f6', '#1e3a8a'],
+            geojson: {
+              type: 'FeatureCollection',
+              features: [
+                {
+                  type: 'Feature',
+                  properties: { name: 'Gujarat Coastal Belt', throughput: 420 },
+                  geometry: {
+                    type: 'Polygon',
+                    coordinates: [
+                      [
+                        [68.8, 20.5],
+                        [73.8, 20.5],
+                        [73.8, 24.4],
+                        [68.8, 24.4],
+                        [68.8, 20.5],
+                      ],
+                    ],
+                  },
+                },
+                {
+                  type: 'Feature',
+                  properties: { name: 'Konkan Metro Belt', throughput: 380 },
+                  geometry: {
+                    type: 'Polygon',
+                    coordinates: [
+                      [
+                        [72.6, 17.5],
+                        [75.8, 17.5],
+                        [75.8, 20.4],
+                        [72.6, 20.4],
+                        [72.6, 17.5],
+                      ],
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+        routes: [
+          {
+            id: 'wdfc',
+            name: 'Western Dedicated Freight Corridor',
+            coordinates: [
+              [72.8777, 19.076],
+              [72.5714, 23.0225],
+              [75.8577, 26.9124],
+              [77.209, 28.6139],
+            ],
+            color: '#2563eb',
+          },
+        ],
+        scenes: [
+          {
+            id: 'flat_overview',
+            title: '2D Freight Corridor Overview',
+            timestamp: '2026',
+            narration:
+              'Equal-area 2D corridor view from Mumbai (JNPT) through Gujarat ports to Delhi.',
+            durationMs: 3000,
+            transition: 'ease',
+            camera: { longitude: 74.5, latitude: 23.5, zoom: 4.8, pitch: 0, bearing: 0 },
+            projection: 'equal_earth',
+            activeLayerIds: ['corridor-states'],
+          },
+        ],
+        annotations: [
+          {
+            id: 'jnpt_pin',
+            coordinates: [72.8777, 19.076],
+            label: 'JNPT Mumbai',
+            value: 'Origin',
+            color: '#2563eb',
+          },
+          {
+            id: 'mundra_pin',
+            coordinates: [69.7, 22.84],
+            label: 'Mundra Port',
+            value: '420k TEU',
+            color: '#0ea5e9',
+          },
+        ],
+        sourceAttribution: '2D Cartography Atlas',
       },
     },
   ],

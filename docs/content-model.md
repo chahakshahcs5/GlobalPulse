@@ -1,6 +1,6 @@
 # Structured Content Model & Block System
 
-This document outlines the structured block content model, discriminant union architecture, and full catalog of all 66 supported block types in **GlobalPulse**.
+This document outlines the structured block content model, discriminant union architecture, and full catalog of all 68 supported block types in **GlobalPulse**.
 
 ---
 
@@ -16,7 +16,7 @@ Traditional CMS platforms store monolithic HTML or raw Markdown blobs. In contra
 
 ---
 
-## 2. Complete Catalog of 66 Supported Block Types
+## 2. Complete Catalog of 68 Supported Block Types
 
 Every block contains common envelope metadata:
 
@@ -316,13 +316,14 @@ values rather than an image, the annotations travel with the values they refer t
 
 <!-- BEGIN GENERATED BLOCK CATALOG: map -->
 
-### 2.4 Map, timeline & diagram blocks (5)
+### 2.4 Map, timeline & diagram blocks (6)
 
 38. **`animated_map`**: Map that moves through time. The reader scrubs through the frames, so the story shows how a situation spread rather than only its end state. Marker size and colour follow the value, on a scale fixed across every frame so the markers do not jump as the reader scrubs.
 39. **`map`**: Map with point, choropleth, heatmap, route, or comparison layers. Markers and GeoJSON layers are structured data, not screenshots.
 40. **`timeline`**: Chronological milestones; each item can carry entities, sources, and media.
 41. **`diagram`**: Mermaid, declarative SVG, flowchart, or sequence diagram.
 42. **`flow`**: Process / explainer steps with optional branches and citations.
+43. **`geo_story`**: Programmable geospatial visualization and storytelling engine: 2D-to-3D globe camera flights, terrain, extruded districts, animated routes, heatmaps, and editable annotations.
 
 <!-- END GENERATED BLOCK CATALOG: map -->
 
@@ -330,14 +331,14 @@ values rather than an image, the annotations travel with the values they refer t
 
 ### 2.5 Interactive blocks (8)
 
-43. **`quiz`**: Knowledge check. Each question has options, one correct answer, and an explanation revealed once the reader has answered — so the block teaches rather than only scoring. The reader's answers stay in their own browser.
-44. **`what_if`**: Interactive scenario explorer. The reader moves sliders over a range for each input and the outcome recomputes live from the block's own expressions, with an optional breakdown of the outcome into components and a baseline for comparison.
-45. **`live_comments`**: Reader comments inside the article body. The thread is loaded on mount and kept live over the story's realtime channel, so a comment posted while the reader is mid-article appears without a refresh.
-46. **`live_ticker`**: Market and numerical ticker with per-item sparklines. Binds to a live feed key to refresh in place over the realtime channel.
-47. **`live_data`**: Named live datasets with provider, refresh interval, timestamp, license, and methodology. Binds to a live feed key to refresh in place over the realtime channel.
-48. **`calculator`**: Generic calculator with structured inputs, safe formula expressions, outputs, units, assumptions, and sources.
-49. **`poll`**: Reader poll. Votes are counted on the server — one vote per reader, shared live across everyone reading the story.
-50. **`document_viewer`**: Paginated document viewer with sourced highlights.
+44. **`quiz`**: Knowledge check. Each question has options, one correct answer, and an explanation revealed once the reader has answered — so the block teaches rather than only scoring. The reader's answers stay in their own browser.
+45. **`what_if`**: Interactive scenario explorer. The reader moves sliders over a range for each input and the outcome recomputes live from the block's own expressions, with an optional breakdown of the outcome into components and a baseline for comparison.
+46. **`live_comments`**: Reader comments inside the article body. The thread is loaded on mount and kept live over the story's realtime channel, so a comment posted while the reader is mid-article appears without a refresh.
+47. **`live_ticker`**: Market and numerical ticker with per-item sparklines. Binds to a live feed key to refresh in place over the realtime channel.
+48. **`live_data`**: Named live datasets with provider, refresh interval, timestamp, license, and methodology. Binds to a live feed key to refresh in place over the realtime channel.
+49. **`calculator`**: Generic calculator with structured inputs, safe formula expressions, outputs, units, assumptions, and sources.
+50. **`poll`**: Reader poll. Votes are counted on the server — one vote per reader, shared live across everyone reading the story.
+51. **`document_viewer`**: Paginated document viewer with sourced highlights.
 
 <!-- END GENERATED BLOCK CATALOG: interactive -->
 
@@ -345,11 +346,11 @@ values rather than an image, the annotations travel with the values they refer t
 
 ### 2.6 Immersive & motion blocks (5)
 
-51. **`scrolly`**: A scroll-driven narrative: a sticky scene that changes as the reader moves through each step of the story.
-52. **`motion_chart`**: A chart that draws itself in — bars growing, lines drawing on, figures counting up — honouring reduced-motion.
-53. **`sandbox`**: Custom HTML, CSS and JavaScript drawn in a sandboxed frame, with the block’s own data handed to it.
-54. **`scene_3d`**: A three-dimensional scene — a globe, a point cloud, a bar chart or a model — drawn in WebGL and explorable.
-55. **`map_3d`**: A map in three dimensions: the land raised and shaded, the story’s own shapes lifted off it, or the round earth.
+52. **`scrolly`**: A scroll-driven narrative: a sticky scene that changes as the reader moves through each step of the story.
+53. **`motion_chart`**: A chart that draws itself in — bars growing, lines drawing on, figures counting up — honouring reduced-motion.
+54. **`sandbox`**: Custom HTML, CSS and JavaScript drawn in a sandboxed frame, with the block’s own data handed to it.
+55. **`scene_3d`**: A three-dimensional scene — a globe, a point cloud, a bar chart or a model — drawn in WebGL and explorable.
+56. **`map_3d`**: A map in three dimensions: the land raised and shaded, the story’s own shapes lifted off it, or the round earth.
 
 <!-- END GENERATED BLOCK CATALOG: immersive -->
 
@@ -435,19 +436,20 @@ Two interactive blocks that need no authoring effort beyond their own data:
 
 <!-- BEGIN GENERATED BLOCK CATALOG: context -->
 
-### 2.7 Evidence, source & context blocks (11)
+### 2.7 Evidence, source & context blocks (12)
 
-56. **`knowledge_graph`**: Knowledge graph over the entities, sources and events in a story. Nodes are typed, edges carry a named relationship, and the layout is a deterministic radial one — the focus node in the centre, its relationships in the first ring — so the picture does not shuffle between renders and two stories can be compared.
-57. **`source`**: Registered source citation card. Carries the kind of document it is, the passage the story leans on, and its place in a reference list, so it draws as a card, a line, a badge, a quote or a reference.
-58. **`entity`**: Person, organization, company, country, location, or product card. Carries the organisation and the role, and links out, so it draws as a card, a line, a chip, a profile or a directory entry.
-59. **`related_stories`**: Related story references resolved by the frontend. Where the stories are named, they are drawn from the name rather than the id, and the block draws as a grid, a list, a carousel, a featured story or a compact run of titles.
-60. **`what_changed`**: Structured change summary between two story versions.
-61. **`comparison`**: Two-option comparison card. Carries a score for each side, a verdict and the criteria both are judged against, so it draws as two columns, a table, a head-to-head, a scorecard, the verdict alone, or two bars.
-62. **`citation`**: A claim coupled to one or more registered source IDs. Carries its place in a reference list and the page it is taken from, so it draws inline, as a footnote, as a bibliography entry or as a bare marker.
-63. **`evidence`**: Claim/evidence summary: claims with status and methodology, plus supporting, contradicting, or contextual evidence.
-64. **`perspective`**: Documented perspectives anchored to their sources. Not a forced two-sides frame.
-65. **`fact_check`**: Claim-level fact-check result with confidence methodology and review metadata.
-66. **`interview`**: Structured Q&A interview with optional audio/video media and per-segment sources.
+57. **`knowledge_graph`**: Knowledge graph over the entities, sources and events in a story. Nodes are typed, edges carry a named relationship, and the layout is a deterministic radial one — the focus node in the centre, its relationships in the first ring — so the picture does not shuffle between renders and two stories can be compared.
+58. **`source`**: Registered source citation card. Carries the kind of document it is, the passage the story leans on, and its place in a reference list, so it draws as a card, a line, a badge, a quote or a reference.
+59. **`entity`**: Person, organization, company, country, location, or product card. Carries the organisation and the role, and links out, so it draws as a card, a line, a chip, a profile or a directory entry.
+60. **`related_stories`**: Related story references resolved by the frontend. Where the stories are named, they are drawn from the name rather than the id, and the block draws as a grid, a list, a carousel, a featured story or a compact run of titles.
+61. **`what_changed`**: Structured change summary between two story versions.
+62. **`comparison`**: Two-option comparison card. Carries a score for each side, a verdict and the criteria both are judged against, so it draws as two columns, a table, a head-to-head, a scorecard, the verdict alone, or two bars.
+63. **`citation`**: A claim coupled to one or more registered source IDs. Carries its place in a reference list and the page it is taken from, so it draws inline, as a footnote, as a bibliography entry or as a bare marker.
+64. **`evidence`**: Claim/evidence summary: claims with status and methodology, plus supporting, contradicting, or contextual evidence.
+65. **`perspective`**: Documented perspectives anchored to their sources. Not a forced two-sides frame.
+66. **`fact_check`**: Claim-level fact-check result with confidence methodology and review metadata.
+67. **`interview`**: Structured Q&A interview with optional audio/video media and per-segment sources.
+68. **`custom_block`**: A user-specific reusable custom block defined by an external app, AI agent, or Block Studio author via declarative HTML templates, sandboxed scripts, or composite sub-blocks.
 
 <!-- END GENERATED BLOCK CATALOG: context -->
 

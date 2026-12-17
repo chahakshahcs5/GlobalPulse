@@ -1,15 +1,27 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, Layers, Moon, PanelLeft, Search, Sun } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronRight,
+  Layers,
+  Moon,
+  PanelLeft,
+  Pencil,
+  Plus,
+  Search,
+  Sun,
+  Trash2,
+} from 'lucide-react';
 import type { StudioCategoryGroup } from '@ai-news/block-studio';
-import type { StoryBlock } from '@ai-news/schemas';
+import type { CustomBlockDefinition, StoryBlock } from '@ai-news/schemas';
 import type { ChromeTheme } from './StudioShell';
 import type { StoryContext } from './story-context';
 import { StoryPanel } from './StoryPanel';
 
 interface BlockSidebarProps {
   categories: StudioCategoryGroup[];
+  customBlocks?: CustomBlockDefinition[];
   selectedType: string;
   query: string;
   chromeTheme: ChromeTheme;
@@ -28,6 +40,9 @@ interface BlockSidebarProps {
   onToggleChromeTheme: () => void;
   onToggleOpen: () => void;
   onSwitchToTemplateStudio?: () => void;
+  onNewCustomBlock?: () => void;
+  onEditCustomBlock?: (def: CustomBlockDefinition) => void;
+  onDeleteCustomBlock?: (idOrType: string) => void;
 }
 
 /**
@@ -121,6 +136,7 @@ function CategoryGroup({
  */
 export function BlockSidebar({
   categories,
+  customBlocks = [],
   selectedType,
   query,
   chromeTheme,
@@ -135,8 +151,22 @@ export function BlockSidebar({
   onToggleChromeTheme,
   onToggleOpen,
   onSwitchToTemplateStudio,
+  onNewCustomBlock,
+  onEditCustomBlock,
+  onDeleteCustomBlock,
 }: BlockSidebarProps) {
-  const total = categories.reduce((count, group) => count + group.blocks.length, 0);
+  const normalizedQuery = query.trim().toLowerCase();
+  const visibleCustomBlocks = normalizedQuery
+    ? customBlocks.filter(
+        (cb) =>
+          cb.blockType.toLowerCase().includes(normalizedQuery) ||
+          cb.name.toLowerCase().includes(normalizedQuery) ||
+          cb.description.toLowerCase().includes(normalizedQuery)
+      )
+    : customBlocks;
+  const total =
+    categories.reduce((count, group) => count + group.blocks.length, 0) +
+    visibleCustomBlocks.length;
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
 
   const isGroupOpen = (category: string, index: number) => openGroups[category] ?? index === 0;
@@ -251,7 +281,75 @@ export function BlockSidebar({
       />
 
       <nav className="flex-1 overflow-y-auto px-2 py-3">
-        {categories.length === 0 && (
+        {(onNewCustomBlock || visibleCustomBlocks.length > 0) && (
+          <section className="mb-3 border-b border-slate-200 pb-2.5 dark:border-slate-800">
+            <div className="mb-1 flex items-center justify-between px-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+                My Custom Blocks ({visibleCustomBlocks.length})
+              </span>
+              {onNewCustomBlock && (
+                <button
+                  type="button"
+                  onClick={onNewCustomBlock}
+                  className="flex items-center gap-0.5 rounded border border-violet-300 bg-violet-50 px-1.5 py-0.5 text-[10px] font-bold text-violet-700 hover:bg-violet-100 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-300"
+                >
+                  <Plus className="h-3 w-3" />
+                  New
+                </button>
+              )}
+            </div>
+            {visibleCustomBlocks.length > 0 && (
+              <ul className="space-y-px">
+                {visibleCustomBlocks.map((cb) => {
+                  const isSelected = cb.blockType === selectedType;
+                  return (
+                    <li key={cb.id} className="group flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => onSelectType(cb.blockType)}
+                        aria-current={isSelected ? 'true' : undefined}
+                        className={`flex min-w-0 flex-1 items-center justify-between gap-2 rounded-md py-1.5 pl-2.5 pr-2 text-left text-[12px] transition-colors ${
+                          isSelected
+                            ? 'bg-violet-50 font-semibold text-violet-700 ring-1 ring-violet-500/30 dark:bg-violet-600/20 dark:text-violet-200 dark:ring-violet-500/40'
+                            : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70'
+                        }`}
+                      >
+                        <span className="truncate font-mono">{cb.blockType}</span>
+                        <span className="shrink-0 rounded bg-slate-200/80 px-1 py-0.5 text-[9px] uppercase text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                          {cb.visibility === 'organization' ? 'org' : cb.visibility}
+                        </span>
+                      </button>
+                      {onEditCustomBlock && (
+                        <button
+                          type="button"
+                          onClick={() => onEditCustomBlock(cb)}
+                          title={`Edit ${cb.name}`}
+                          aria-label={`Edit ${cb.name}`}
+                          className="hidden rounded p-1 text-slate-400 hover:text-blue-500 group-hover:block"
+                        >
+                          <Pencil className="h-3 w-3" />
+                        </button>
+                      )}
+                      {onDeleteCustomBlock && (
+                        <button
+                          type="button"
+                          onClick={() => onDeleteCustomBlock(cb.id)}
+                          title={`Delete ${cb.name}`}
+                          aria-label={`Delete ${cb.name}`}
+                          className="hidden rounded p-1 text-slate-400 hover:text-rose-500 group-hover:block"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        )}
+
+        {categories.length === 0 && visibleCustomBlocks.length === 0 && (
           <p className="px-2 py-6 text-center text-[13px] text-slate-500 dark:text-slate-400">
             No block type matches “{query}”.
           </p>

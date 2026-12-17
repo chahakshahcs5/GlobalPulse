@@ -17,6 +17,7 @@ export * from './registry';
 export * from './samples/index';
 export * from './templates';
 export * from './template-presets';
+export * from './custom-blocks';
 export * from './validation';
 export * from './components/BlockForm';
 export * from './components/FormEditor';

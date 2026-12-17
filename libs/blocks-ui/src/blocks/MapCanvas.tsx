@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import type { MapConfig, LayerSpec, MarkerSpec } from '@ai-news/media';
+import type { MapConfig, LayerSpec, MarkerSpec, RouteSpec } from '@ai-news/media';
 import { buildRasterStyle } from '@ai-news/media';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
@@ -24,6 +24,12 @@ export interface MapCanvasProps {
   layers?: LayerSpec[];
   /** The marks to place on the map. */
   markers?: MarkerSpec[];
+  /** Polyline routes to draw over the basemap. */
+  routes?: RouteSpec[];
+  /** Whether to extrude OpenMapTiles vector buildings when zoomed in. */
+  buildings3d?: boolean;
+  /** Vector SVG shown cleanly until WebGL / MapLibre finishes mounting. */
+  fallbackSvg?: string;
   /**
    * Points the map owns, which change as the block runs.
    *
@@ -110,6 +116,9 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
   config,
   layers,
   markers,
+  routes,
+  buildings3d,
+  fallbackSvg,
   points,
   fitTo,
   maxFitZoom = 12,
@@ -150,6 +159,7 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
     interactive,
     showControls,
     projection,
+    flat2d,
   } = config;
 
   React.useEffect(() => {
@@ -199,8 +209,10 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
           maxZoom,
           interactive,
           attributionControl: false,
-          dragRotate: interactive,
+          dragRotate: interactive && !flat2d,
+          touchPitch: interactive && !flat2d,
           touchZoomRotate: interactive,
+          canvasContextAttributes: { preserveDrawingBuffer: true, antialias: true },
         });
       } catch {
         if (!cancelled) onFallbackRef.current?.('The map could not be started.');
@@ -262,6 +274,7 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
     interactive,
     showControls,
     projection,
+    flat2d,
   ]);
 
   /** The story's own layers, drawn over the basemap. */
@@ -291,6 +304,79 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
       }
     }
   }, [ready, layers]);
+
+  /** Polyline routes and optional 3D vector buildings. */
+  React.useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+
+    if (routes && routes.length > 0) {
+      const fc = {
+        type: 'FeatureCollection',
+        features: routes.map((r) => ({
+          type: 'Feature',
+          properties: { id: r.id, name: r.name, color: r.color },
+          geometry: (r.data as { geometry?: unknown }).geometry ?? {
+            type: 'LineString',
+            coordinates: [],
+          },
+        })),
+      };
+      try {
+        const existing = map.getSource('block-routes') as
+          { setData?: (d: unknown) => void } | undefined;
+        if (existing?.setData) {
+          existing.setData(fc);
+        } else {
+          map.addSource('block-routes', { type: 'geojson', data: fc as never });
+          map.addLayer({
+            id: 'block-routes',
+            type: 'line',
+            source: 'block-routes',
+            paint: {
+              'line-color': ['coalesce', ['get', 'color'], '#f59e0b'],
+              'line-width': 3,
+              'line-dasharray': [2, 1.5],
+              'line-opacity': 0.9,
+            },
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+          });
+        }
+      } catch {
+        // Ignore if style does not support route overlay
+      }
+    }
+
+    if (buildings3d) {
+      try {
+        if (!map.getLayer('block-3d-buildings')) {
+          const sources = map.getStyle()?.sources ?? {};
+          const vecKey = Object.keys(sources).find(
+            (k) => (sources[k] as { type?: string } | undefined)?.type === 'vector'
+          );
+          if (vecKey) {
+            map.addLayer({
+              id: 'block-3d-buildings',
+              source: vecKey,
+              'source-layer': 'building',
+              type: 'fill-extrusion',
+              minzoom: 12,
+              paint: {
+                'fill-extrusion-color': '#334155',
+                'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12],
+                'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+                'fill-extrusion-opacity': 0.72,
+              },
+            });
+          }
+        } else {
+          map.setLayoutProperty('block-3d-buildings', 'visibility', 'visible');
+        }
+      } catch {
+        // Basemap does not carry vector buildings
+      }
+    }
+  }, [ready, routes, buildings3d]);
 
   /** The points the block owns, which change as it runs. */
   React.useEffect(() => {
@@ -390,11 +476,17 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
         role="application"
         aria-label="Interactive map"
       />
-      {!ready && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-100/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:bg-slate-900/80 dark:text-slate-400">
-          Loading map…
-        </div>
-      )}
+      {!ready &&
+        (fallbackSvg ? (
+          <div
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+            dangerouslySetInnerHTML={{ __html: fallbackSvg }}
+          />
+        ) : (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-100/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:bg-slate-900/80 dark:text-slate-400">
+            Loading map…
+          </div>
+        ))}
     </div>
   );
 };

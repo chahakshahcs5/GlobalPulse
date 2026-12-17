@@ -9,6 +9,7 @@ import {
   type BlockTemplateCreateInput,
   type BlockTemplateInput,
   type BlockTemplateSlot,
+  type CustomBlockDefinition,
   type StoryBlock,
   type TemplateBinding,
   type TemplateBindingTransform,
@@ -16,6 +17,7 @@ import {
   type TemplateVariable,
   type TemplateVariableType,
 } from '@ai-news/schemas';
+import { buildCustomBlockLookup, hydrateCustomBlockInstance } from './custom-blocks';
 import { getAtPath, setAtPath } from './path';
 import { blockOf } from './payload';
 import type { StudioPayload } from './types';
@@ -354,6 +356,7 @@ export interface HydrateTemplateOptions {
   height?: number | null;
   deviceScaleFactor?: number;
   brand?: Partial<BlockTemplateBrand>;
+  customBlocks?: CustomBlockDefinition[] | Record<string, CustomBlockDefinition>;
 }
 
 export function hydrateTemplate(
@@ -398,7 +401,116 @@ export function hydrateTemplate(
     })),
   }));
   const orderedSlots = [...normalizedBlocks].sort((a, b) => a.sortOrder - b.sortOrder);
+  const customBlockMap = buildCustomBlockLookup(options.customBlocks);
   const hydratedSlots: HydratedTemplateSlot[] = [];
+
+  const hydrateBuiltinSlot = (
+    slot: BlockTemplateSlot,
+    orderIndex: number,
+    scopeVars: Record<string, unknown>
+  ): { slotEntry?: HydratedTemplateSlot; slotIssues: ValidationIssue[] } => {
+    const slotIssues: ValidationIssue[] = [];
+    const interpolatedPayload = interpolateTemplateValue(slot.payload, scopeVars) as StudioPayload;
+    const boundPayload = applySlotBindings(interpolatedPayload, slot.bindings, scopeVars);
+
+    if (getBlockDefinition(slot.blockType)) {
+      if (slot.blockType === 'custom_block') {
+        const innerData = (boundPayload.data ?? {}) as Record<string, unknown>;
+        const lookupKey =
+          (typeof innerData.customBlockId === 'string' && innerData.customBlockId) ||
+          (typeof innerData.customBlockType === 'string' && innerData.customBlockType) ||
+          '';
+        const customDef = customBlockMap.get(lookupKey);
+        if (customDef && !innerData.renderedHtml) {
+          const innerPayload: StudioPayload = {
+            ...boundPayload,
+            data: (innerData.payload as Record<string, unknown> | undefined) ?? innerData,
+          };
+          const hydratedCustom = hydrateCustomBlockInstance(
+            customDef,
+            slot.id,
+            orderIndex,
+            innerPayload,
+            (child, cIdx, cVars) => {
+              const childRes = hydrateBuiltinSlot(child, cIdx, cVars);
+              return { block: childRes.slotEntry?.block, issues: childRes.slotIssues };
+            }
+          );
+          slotIssues.push(...hydratedCustom.issues);
+          return {
+            slotEntry: {
+              id: slot.id,
+              blockType: 'custom_block',
+              sortOrder: orderIndex,
+              colSpan: slot.colSpan,
+              pageBreakAfter: slot.pageBreakAfter,
+              payload: boundPayload,
+              block: hydratedCustom.block,
+            },
+            slotIssues,
+          };
+        }
+      }
+
+      const blockValidation = validateBlockPayload(slot.blockType, boundPayload);
+      if (!blockValidation.ok) {
+        for (const issue of blockValidation.issues) {
+          slotIssues.push({
+            path: issue.path ? `blocks.${slot.id}.${issue.path}` : `blocks.${slot.id}`,
+            message: `[${slot.id} / ${slot.blockType}] ${issue.message}`,
+            value: issue.value,
+          });
+        }
+      }
+      const block = blockOf(slot.blockType, slot.id, orderIndex, boundPayload);
+      return {
+        slotEntry: {
+          id: slot.id,
+          blockType: slot.blockType,
+          sortOrder: orderIndex,
+          colSpan: slot.colSpan,
+          pageBreakAfter: slot.pageBreakAfter,
+          payload: boundPayload,
+          block,
+        },
+        slotIssues,
+      };
+    }
+
+    const customDef = customBlockMap.get(slot.blockType);
+    if (!customDef) {
+      slotIssues.push({
+        path: `blocks.${slot.id}.blockType`,
+        message: `Unknown block type "${slot.blockType}".`,
+        value: slot.blockType,
+      });
+      return { slotIssues };
+    }
+
+    const hydratedCustom = hydrateCustomBlockInstance(
+      customDef,
+      slot.id,
+      orderIndex,
+      boundPayload,
+      (child, cIdx, cVars) => {
+        const childRes = hydrateBuiltinSlot(child, cIdx, cVars);
+        return { block: childRes.slotEntry?.block, issues: childRes.slotIssues };
+      }
+    );
+    slotIssues.push(...hydratedCustom.issues);
+    return {
+      slotEntry: {
+        id: slot.id,
+        blockType: 'custom_block',
+        sortOrder: orderIndex,
+        colSpan: slot.colSpan,
+        pageBreakAfter: slot.pageBreakAfter,
+        payload: boundPayload,
+        block: hydratedCustom.block,
+      },
+      slotIssues,
+    };
+  };
 
   for (let i = 0; i < orderedSlots.length; i += 1) {
     const slot = orderedSlots[i];
@@ -406,40 +518,11 @@ export function hydrateTemplate(
       continue;
     }
 
-    if (!getBlockDefinition(slot.blockType)) {
-      issues.push({
-        path: `blocks.${slot.id}.blockType`,
-        message: `Unknown block type "${slot.blockType}".`,
-        value: slot.blockType,
-      });
-      continue;
+    const res = hydrateBuiltinSlot(slot, hydratedSlots.length, resolved);
+    issues.push(...res.slotIssues);
+    if (res.slotEntry) {
+      hydratedSlots.push(res.slotEntry);
     }
-
-    const interpolatedPayload = interpolateTemplateValue(slot.payload, resolved) as StudioPayload;
-    const boundPayload = applySlotBindings(interpolatedPayload, slot.bindings, resolved);
-    const blockValidation = validateBlockPayload(slot.blockType, boundPayload);
-
-    if (!blockValidation.ok) {
-      for (const issue of blockValidation.issues) {
-        issues.push({
-          path: issue.path ? `blocks.${slot.id}.${issue.path}` : `blocks.${slot.id}`,
-          message: `[${slot.id} / ${slot.blockType}] ${issue.message}`,
-          value: issue.value,
-        });
-      }
-    }
-
-    const sortOrder = hydratedSlots.length;
-    const block = blockOf(slot.blockType, slot.id, sortOrder, boundPayload);
-    hydratedSlots.push({
-      id: slot.id,
-      blockType: slot.blockType,
-      sortOrder,
-      colSpan: slot.colSpan,
-      pageBreakAfter: slot.pageBreakAfter,
-      payload: boundPayload,
-      block,
-    });
   }
 
   const slides: HydratedTemplateSlide[] = [];
@@ -485,7 +568,8 @@ export function hydrateTemplate(
  */
 export function validateBlockTemplate(
   input: BlockTemplateInput | BlockTemplateCreateInput | BlockTemplate,
-  sampleData?: Record<string, unknown>
+  sampleData?: Record<string, unknown>,
+  options: { customBlocks?: CustomBlockDefinition[] | Record<string, CustomBlockDefinition> } = {}
 ): TemplateValidationResult {
   const parsed = BlockTemplateInputSchema.safeParse(input);
   if (!parsed.success) {
@@ -501,6 +585,7 @@ export function validateBlockTemplate(
   const issues: ValidationIssue[] = [];
   const seenIds = new Set<string>();
   const seenVarKeys = new Set<string>();
+  const customBlockMap = buildCustomBlockLookup(options.customBlocks);
 
   for (const variable of parsed.data.variables) {
     if (seenVarKeys.has(variable.key)) {
@@ -521,7 +606,7 @@ export function validateBlockTemplate(
     }
     seenIds.add(slot.id);
 
-    if (!getBlockDefinition(slot.blockType)) {
+    if (!getBlockDefinition(slot.blockType) && !customBlockMap.has(slot.blockType)) {
       issues.push({
         path: `blocks.${slot.id}.blockType`,
         message: `Unknown block type "${slot.blockType}".`,
@@ -536,6 +621,7 @@ export function validateBlockTemplate(
 
   const hydrated = hydrateTemplate(parsed.data, sampleData ?? {}, {
     useExamples: !sampleData,
+    customBlocks: options.customBlocks,
   });
 
   return {

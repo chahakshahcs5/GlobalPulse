@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { getBlockDefinition } from './block-registry';
+import { ResourceVisibilitySchema, type ResourceVisibility } from './custom-block';
 
 /**
  * A saved variant of a block type.
@@ -22,6 +23,7 @@ export interface BlockVariant {
   /** The block's content. */
   data: Record<string, unknown>;
   /** Whether the variant is offered to everyone in the organisation. */
+  visibility?: ResourceVisibility;
   shared: boolean;
   organizationId?: string;
   createdBy?: string;
@@ -34,7 +36,8 @@ export const BlockVariantInputSchema = z.object({
   label: z.string().min(1).max(200),
   description: z.string().max(2000).optional(),
   data: z.record(z.string(), z.unknown()).default({}),
-  shared: z.boolean().default(true),
+  visibility: ResourceVisibilitySchema.optional(),
+  shared: z.boolean().optional(),
 });
 export type BlockVariantInput = z.infer<typeof BlockVariantInputSchema>;
 
@@ -42,6 +45,7 @@ export const BlockVariantUpdateSchema = z.object({
   label: z.string().min(1).max(200).optional(),
   description: z.string().max(2000).optional(),
   data: z.record(z.string(), z.unknown()).optional(),
+  visibility: ResourceVisibilitySchema.optional(),
   shared: z.boolean().optional(),
 });
 export type BlockVariantUpdate = z.infer<typeof BlockVariantUpdateSchema>;

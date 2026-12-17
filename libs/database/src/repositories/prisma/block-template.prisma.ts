@@ -2,8 +2,14 @@ import type {
   BlockTemplateCanvas,
   BlockTemplateCategory,
   BlockTemplateSlot,
+  ResourceVisibility,
   TemplateVariable,
 } from '@ai-news/schemas';
+import {
+  normalizeRecordVisibility,
+  prismaVisibilityWhere,
+  type ResourceAccessScope,
+} from '../../interfaces/resource-scope';
 import type {
   BlockTemplateRecord,
   IBlockTemplateRepository,
@@ -16,6 +22,7 @@ interface PrismaBlockTemplateRow {
   description: string;
   category: string;
   version: number;
+  visibility?: string | null;
   shared: boolean;
   organizationId?: string | null;
   createdBy?: string | null;
@@ -54,6 +61,11 @@ export class PrismaBlockTemplateRepository implements IBlockTemplateRepository {
   }
 
   private mapTemplate(row: PrismaBlockTemplateRow): BlockTemplateRecord {
+    const vis = normalizeRecordVisibility(
+      row.visibility as ResourceVisibility | undefined,
+      row.shared,
+      'private'
+    );
     return {
       id: row.id,
       slug: row.slug,
@@ -61,7 +73,8 @@ export class PrismaBlockTemplateRepository implements IBlockTemplateRepository {
       description: row.description ?? '',
       category: (row.category as BlockTemplateCategory) ?? 'custom',
       version: row.version ?? 1,
-      shared: row.shared ?? true,
+      visibility: vis,
+      shared: vis !== 'private' ? (row.shared ?? vis === 'public') : false,
       organizationId: row.organizationId ?? undefined,
       createdBy: row.createdBy ?? undefined,
       canvas: row.canvas as BlockTemplateCanvas,
@@ -74,20 +87,16 @@ export class PrismaBlockTemplateRepository implements IBlockTemplateRepository {
     };
   }
 
-  private visibleWhere(organizationId?: string): Record<string, unknown> {
-    if (!organizationId) return {};
-    return {
-      OR: [{ shared: true }, { organizationId }],
-    };
-  }
-
-  async list(category?: string, organizationId?: string): Promise<BlockTemplateRecord[]> {
+  async list(
+    category?: string,
+    scope?: string | ResourceAccessScope
+  ): Promise<BlockTemplateRecord[]> {
     if (!this.templateClient) return [];
     try {
       const rows = await this.templateClient.findMany({
         where: {
           ...(category ? { category } : {}),
-          ...this.visibleWhere(organizationId),
+          ...prismaVisibilityWhere(scope),
         },
         orderBy: [{ name: 'asc' }],
       });
@@ -97,12 +106,15 @@ export class PrismaBlockTemplateRepository implements IBlockTemplateRepository {
     }
   }
 
-  async findById(idOrSlug: string, organizationId?: string): Promise<BlockTemplateRecord | null> {
+  async findById(
+    idOrSlug: string,
+    scope?: string | ResourceAccessScope
+  ): Promise<BlockTemplateRecord | null> {
     if (!this.templateClient) return null;
     try {
       const row = await this.templateClient.findFirst({
         where: {
-          AND: [{ OR: [{ id: idOrSlug }, { slug: idOrSlug }] }, this.visibleWhere(organizationId)],
+          AND: [{ OR: [{ id: idOrSlug }, { slug: idOrSlug }] }, prismaVisibilityWhere(scope)],
         },
       });
       return row ? this.mapTemplate(row) : null;
@@ -122,6 +134,7 @@ export class PrismaBlockTemplateRepository implements IBlockTemplateRepository {
           description: template.description,
           category: template.category,
           version: template.version,
+          visibility: template.visibility,
           shared: template.shared,
           organizationId: template.organizationId ?? null,
           createdBy: template.createdBy ?? null,
@@ -149,6 +162,7 @@ export class PrismaBlockTemplateRepository implements IBlockTemplateRepository {
           description: template.description,
           category: template.category,
           version: template.version,
+          visibility: template.visibility,
           shared: template.shared,
           canvas: template.canvas,
           variables: template.variables,
@@ -162,11 +176,11 @@ export class PrismaBlockTemplateRepository implements IBlockTemplateRepository {
     }
   }
 
-  async delete(id: string, organizationId?: string): Promise<boolean> {
+  async delete(id: string, scope?: string | ResourceAccessScope): Promise<boolean> {
     if (!this.templateClient) return false;
     try {
       const existing = await this.templateClient.findFirst({
-        where: { id, ...this.visibleWhere(organizationId) },
+        where: { AND: [{ id }, prismaVisibilityWhere(scope)] },
       });
       if (!existing) return false;
       await this.templateClient.delete({ where: { id } });
