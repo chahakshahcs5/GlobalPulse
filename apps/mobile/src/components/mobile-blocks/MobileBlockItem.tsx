@@ -69,16 +69,25 @@ import {
   LiveCommentsBlockItem,
 } from './MobileContextBlocks';
 import {
-  SankeyBlockItem,
-  TreemapBlockItem,
-  NetworkGraphBlockItem,
-  RegressionBlockItem,
+  AnimatedComparisonBlockItem,
+  AnimatedProcessBlockItem,
   AnomalyBlockItem,
-  SurveyResultsBlockItem,
-  ScrollyBlockItem,
+  BarChartRaceBlockItem,
+  CardFlipDeckBlockItem,
+  CountdownMilestoneBlockItem,
+  KineticMetricsBlockItem,
+  KineticTypographyBlockItem,
+  LivePulseFeedBlockItem,
   MotionChartBlockItem,
+  NetworkGraphBlockItem,
+  OrbitalConstellationBlockItem,
+  RegressionBlockItem,
   SandboxBlockItem,
+  SankeyBlockItem,
   Scene3DBlockItem,
+  ScrollyBlockItem,
+  SurveyResultsBlockItem,
+  TreemapBlockItem,
 } from './MobileAdvancedBlocks';
 
 export interface MobileBlockItemProps {
@@ -219,6 +228,24 @@ export function MobileBlockItem({ block, storyId }: MobileBlockItemProps) {
       return <ScrollyBlockItem block={block} />;
     case 'motion_chart':
       return <MotionChartBlockItem block={block} />;
+    case 'bar_chart_race':
+      return <BarChartRaceBlockItem block={block} />;
+    case 'kinetic_metrics':
+      return <KineticMetricsBlockItem block={block} />;
+    case 'kinetic_typography':
+      return <KineticTypographyBlockItem block={block} />;
+    case 'animated_process':
+      return <AnimatedProcessBlockItem block={block} />;
+    case 'animated_comparison':
+      return <AnimatedComparisonBlockItem block={block} />;
+    case 'live_pulse_feed':
+      return <LivePulseFeedBlockItem block={block} />;
+    case 'countdown_milestone':
+      return <CountdownMilestoneBlockItem block={block} />;
+    case 'card_flip_deck':
+      return <CardFlipDeckBlockItem block={block} />;
+    case 'orbital_constellation':
+      return <OrbitalConstellationBlockItem block={block} />;
     case 'sandbox':
       return <SandboxBlockItem block={block} />;
     case 'custom_block':

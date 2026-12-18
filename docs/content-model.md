@@ -1,6 +1,6 @@
 # Structured Content Model & Block System
 
-This document outlines the structured block content model, discriminant union architecture, and full catalog of all 68 supported block types in **GlobalPulse**.
+This document outlines the structured block content model, discriminant union architecture, and full catalog of all 77 supported block types in **GlobalPulse**.
 
 ---
 
@@ -16,7 +16,7 @@ Traditional CMS platforms store monolithic HTML or raw Markdown blobs. In contra
 
 ---
 
-## 2. Complete Catalog of 68 Supported Block Types
+## 2. Complete Catalog of 77 Supported Block Types
 
 Every block contains common envelope metadata:
 
@@ -344,13 +344,22 @@ values rather than an image, the annotations travel with the values they refer t
 
 <!-- BEGIN GENERATED BLOCK CATALOG: immersive -->
 
-### 2.6 Immersive & motion blocks (5)
+### 2.6 Immersive & motion blocks (14)
 
 52. **`scrolly`**: A scroll-driven narrative: a sticky scene that changes as the reader moves through each step of the story.
 53. **`motion_chart`**: A chart that draws itself in — bars growing, lines drawing on, figures counting up — honouring reduced-motion.
-54. **`sandbox`**: Custom HTML, CSS and JavaScript drawn in a sandboxed frame, with the block’s own data handed to it.
-55. **`scene_3d`**: A three-dimensional scene — a globe, a point cloud, a bar chart or a model — drawn in WebGL and explorable.
-56. **`map_3d`**: A map in three dimensions: the land raised and shaded, the story’s own shapes lifted off it, or the round earth.
+54. **`bar_chart_race`**: Animated ranked bar-chart race across time keyframes with smooth overtaking bar transitions, speed controls, and a timeline scrubber.
+55. **`kinetic_metrics`**: Animated KPI telemetry wall featuring radial SVG progress rings, ease-out odometer number counters, sparklines, and staggered entrance reveals.
+56. **`kinetic_typography`**: Expressive animated statement choreography with sweeping gradient highlights, word-by-word staggers, typewriter mode, and clickable story beats.
+57. **`animated_process`**: Interactive multi-stage pipeline and orbital cycle visualizer with traveling SVG signal particles, pulsing active nodes, and step metrics.
+58. **`animated_comparison`**: Animated side-by-side contender duel bars, velocity drag-race tracks, and sweep comparison meters with winner callouts.
+59. **`live_pulse_feed`**: Continuous infinite scrolling marquee ribbon, terminal event stream, and pulsing waveform wall with severity beacons.
+60. **`countdown_milestone`**: Split-flap launch countdown clock, shimmering campaign milestone meter with checkpoints, and rotating orbital target rings.
+61. **`card_flip_deck`**: Interactive 3D perspective card-flip showcase and layered card deck revealing evidence and deep metrics on the reverse side.
+62. **`orbital_constellation`**: Conic sonar radar sweep scanner, concentric rotating orbital constellation, and pulsing neural hub connecting surrounding nodes.
+63. **`sandbox`**: Custom HTML, CSS and JavaScript drawn in a sandboxed frame, with the block’s own data handed to it.
+64. **`scene_3d`**: A three-dimensional scene — a globe, a point cloud, a bar chart or a model — drawn in WebGL and explorable.
+65. **`map_3d`**: A map in three dimensions: the land raised and shaded, the story’s own shapes lifted off it, or the round earth.
 
 <!-- END GENERATED BLOCK CATALOG: immersive -->
 
@@ -438,18 +447,18 @@ Two interactive blocks that need no authoring effort beyond their own data:
 
 ### 2.7 Evidence, source & context blocks (12)
 
-57. **`knowledge_graph`**: Knowledge graph over the entities, sources and events in a story. Nodes are typed, edges carry a named relationship, and the layout is a deterministic radial one — the focus node in the centre, its relationships in the first ring — so the picture does not shuffle between renders and two stories can be compared.
-58. **`source`**: Registered source citation card. Carries the kind of document it is, the passage the story leans on, and its place in a reference list, so it draws as a card, a line, a badge, a quote or a reference.
-59. **`entity`**: Person, organization, company, country, location, or product card. Carries the organisation and the role, and links out, so it draws as a card, a line, a chip, a profile or a directory entry.
-60. **`related_stories`**: Related story references resolved by the frontend. Where the stories are named, they are drawn from the name rather than the id, and the block draws as a grid, a list, a carousel, a featured story or a compact run of titles.
-61. **`what_changed`**: Structured change summary between two story versions.
-62. **`comparison`**: Two-option comparison card. Carries a score for each side, a verdict and the criteria both are judged against, so it draws as two columns, a table, a head-to-head, a scorecard, the verdict alone, or two bars.
-63. **`citation`**: A claim coupled to one or more registered source IDs. Carries its place in a reference list and the page it is taken from, so it draws inline, as a footnote, as a bibliography entry or as a bare marker.
-64. **`evidence`**: Claim/evidence summary: claims with status and methodology, plus supporting, contradicting, or contextual evidence.
-65. **`perspective`**: Documented perspectives anchored to their sources. Not a forced two-sides frame.
-66. **`fact_check`**: Claim-level fact-check result with confidence methodology and review metadata.
-67. **`interview`**: Structured Q&A interview with optional audio/video media and per-segment sources.
-68. **`custom_block`**: A user-specific reusable custom block defined by an external app, AI agent, or Block Studio author via declarative HTML templates, sandboxed scripts, or composite sub-blocks.
+66. **`knowledge_graph`**: Knowledge graph over the entities, sources and events in a story. Nodes are typed, edges carry a named relationship, and the layout is a deterministic radial one — the focus node in the centre, its relationships in the first ring — so the picture does not shuffle between renders and two stories can be compared.
+67. **`source`**: Registered source citation card. Carries the kind of document it is, the passage the story leans on, and its place in a reference list, so it draws as a card, a line, a badge, a quote or a reference.
+68. **`entity`**: Person, organization, company, country, location, or product card. Carries the organisation and the role, and links out, so it draws as a card, a line, a chip, a profile or a directory entry.
+69. **`related_stories`**: Related story references resolved by the frontend. Where the stories are named, they are drawn from the name rather than the id, and the block draws as a grid, a list, a carousel, a featured story or a compact run of titles.
+70. **`what_changed`**: Structured change summary between two story versions.
+71. **`comparison`**: Two-option comparison card. Carries a score for each side, a verdict and the criteria both are judged against, so it draws as two columns, a table, a head-to-head, a scorecard, the verdict alone, or two bars.
+72. **`citation`**: A claim coupled to one or more registered source IDs. Carries its place in a reference list and the page it is taken from, so it draws inline, as a footnote, as a bibliography entry or as a bare marker.
+73. **`evidence`**: Claim/evidence summary: claims with status and methodology, plus supporting, contradicting, or contextual evidence.
+74. **`perspective`**: Documented perspectives anchored to their sources. Not a forced two-sides frame.
+75. **`fact_check`**: Claim-level fact-check result with confidence methodology and review metadata.
+76. **`interview`**: Structured Q&A interview with optional audio/video media and per-segment sources.
+77. **`custom_block`**: A user-specific reusable custom block defined by an external app, AI agent, or Block Studio author via declarative HTML templates, sandboxed scripts, or composite sub-blocks.
 
 <!-- END GENERATED BLOCK CATALOG: context -->
 

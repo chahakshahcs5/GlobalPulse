@@ -70,6 +70,19 @@ import {
 } from './AdvancedBlockViews';
 import { ScrollyBlockView } from './ScrollyBlockView';
 import { MotionChartBlockView } from './MotionChartBlockView';
+import {
+  BarChartRaceBlockView,
+  KineticMetricsBlockView,
+  KineticTypographyBlockView,
+  AnimatedProcessBlockView,
+} from './AnimatedMediaBlocks';
+import {
+  AnimatedComparisonBlockView,
+  LivePulseFeedBlockView,
+  CountdownMilestoneBlockView,
+  CardFlipDeckBlockView,
+  OrbitalConstellationBlockView,
+} from './AnimatedShowcaseBlocks';
 import { SandboxBlockView } from './SandboxBlockView';
 import { CustomBlockView } from './CustomBlockView';
 import { Scene3DBlockView } from './Scene3DBlockView';
@@ -971,6 +984,42 @@ function renderBlock(
 
     case 'motion_chart': {
       return <MotionChartBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'bar_chart_race': {
+      return <BarChartRaceBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'kinetic_metrics': {
+      return <KineticMetricsBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'kinetic_typography': {
+      return <KineticTypographyBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'animated_process': {
+      return <AnimatedProcessBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'animated_comparison': {
+      return <AnimatedComparisonBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'live_pulse_feed': {
+      return <LivePulseFeedBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'countdown_milestone': {
+      return <CountdownMilestoneBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'card_flip_deck': {
+      return <CardFlipDeckBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'orbital_constellation': {
+      return <OrbitalConstellationBlockView data={block.data} theme={theme} />;
     }
 
     case 'sandbox': {

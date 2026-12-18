@@ -20,6 +20,8 @@ export * from './TableBlockView';
 export * from './AdvancedBlockViews';
 export * from './ScrollyBlockView';
 export * from './MotionChartBlockView';
+export * from './AnimatedMediaBlocks';
+export * from './AnimatedShowcaseBlocks';
 export * from './SandboxBlockView';
 export * from './CustomBlockView';
 export * from './Scene3DBlockView';

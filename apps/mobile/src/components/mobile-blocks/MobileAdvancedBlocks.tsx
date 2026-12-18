@@ -1,9 +1,18 @@
 import { NUMBER_LOCALE } from './format';
 import { View, Text, Image } from 'react-native';
 import type {
+  AnimatedComparisonBlock,
+  AnimatedProcessBlock,
   AnomalyBlock,
+  BarChartRaceBlock,
+  CardFlipDeckBlock,
+  CountdownMilestoneBlock,
+  KineticMetricsBlock,
+  KineticTypographyBlock,
+  LivePulseFeedBlock,
   MotionChartBlock,
   NetworkGraphBlock,
+  OrbitalConstellationBlock,
   RegressionBlock,
   SandboxBlock,
   SankeyBlock,
@@ -333,6 +342,203 @@ export function Scene3DBlockItem({ block }: { block: Scene3DBlock }) {
 
       {data.alt ? <Text style={styles.intelText}>{data.alt}</Text> : null}
       {data.caption ? <Text style={styles.intelText}>{data.caption}</Text> : null}
+      {data.sourceAttribution ? (
+        <Text style={styles.sourceFootnote}>Source: {data.sourceAttribution}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+export function BarChartRaceBlockItem({ block }: { block: BarChartRaceBlock }) {
+  const data = block.data;
+  const lastFrame = data.frames[data.frames.length - 1];
+  const entries = [...(lastFrame?.bars ?? [])]
+    .sort((a, b) => b.value - a.value)
+    .slice(0, data.maxBars ?? 6);
+  return (
+    <View style={styles.intelCard}>
+      {data.title ? <Text style={styles.intelTitle}>{data.title}</Text> : null}
+      {data.subtitle ? <Text style={styles.intelText}>{data.subtitle}</Text> : null}
+      {lastFrame ? <Text style={styles.intelMeta}>Peak Frame: {lastFrame.period}</Text> : null}
+      {entries.map((entry, idx) => (
+        <View key={entry.id} style={styles.intelListItem}>
+          <Text style={styles.intelMeta}>
+            #{idx + 1} {entry.label}
+          </Text>
+          <Text style={styles.intelText}>
+            {data.valuePrefix ?? ''}
+            {entry.value.toLocaleString(NUMBER_LOCALE)}
+            {data.unit ? ` ${data.unit}` : ''}
+          </Text>
+        </View>
+      ))}
+      {data.sourceAttribution ? (
+        <Text style={styles.sourceFootnote}>Source: {data.sourceAttribution}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+export function KineticMetricsBlockItem({ block }: { block: KineticMetricsBlock }) {
+  const data = block.data;
+  return (
+    <View style={styles.intelCard}>
+      {data.title ? <Text style={styles.intelTitle}>{data.title}</Text> : null}
+      {data.subtitle ? <Text style={styles.intelText}>{data.subtitle}</Text> : null}
+      {(data.items ?? []).map((item) => (
+        <View key={item.id} style={styles.intelListItem}>
+          <Text style={styles.intelMeta}>{item.label}</Text>
+          <Text style={styles.statValue}>
+            {item.prefix ?? ''}
+            {item.value.toLocaleString(NUMBER_LOCALE)}
+            {item.suffix ?? ''}
+          </Text>
+          {item.delta ? <Text style={styles.intelText}>{item.delta}</Text> : null}
+        </View>
+      ))}
+      {data.sourceAttribution ? (
+        <Text style={styles.sourceFootnote}>Source: {data.sourceAttribution}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+export function KineticTypographyBlockItem({ block }: { block: KineticTypographyBlock }) {
+  const data = block.data;
+  return (
+    <View style={styles.intelCard}>
+      {data.eyebrow ? <Text style={styles.intelMeta}>{data.eyebrow}</Text> : null}
+      <Text style={styles.intelTitle}>{data.headline}</Text>
+      {data.subheadline ? <Text style={styles.intelText}>{data.subheadline}</Text> : null}
+      {data.attribution ? <Text style={styles.sourceFootnote}>— {data.attribution}</Text> : null}
+    </View>
+  );
+}
+
+export function AnimatedProcessBlockItem({ block }: { block: AnimatedProcessBlock }) {
+  const data = block.data;
+  return (
+    <View style={styles.intelCard}>
+      {data.title ? <Text style={styles.intelTitle}>{data.title}</Text> : null}
+      {data.subtitle ? <Text style={styles.intelText}>{data.subtitle}</Text> : null}
+      {(data.steps ?? []).map((step, idx) => (
+        <View key={step.id} style={styles.intelListItem}>
+          <Text style={styles.intelMeta}>
+            {step.badge || `0${idx + 1}`} · {step.label}
+          </Text>
+          <Text style={styles.intelText}>{step.summary}</Text>
+          {step.metric ? <Text style={styles.intelMeta}>{step.metric}</Text> : null}
+        </View>
+      ))}
+      {data.sourceAttribution ? (
+        <Text style={styles.sourceFootnote}>Source: {data.sourceAttribution}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+export function AnimatedComparisonBlockItem({ block }: { block: AnimatedComparisonBlock }) {
+  const data = block.data;
+  return (
+    <View style={styles.intelCard}>
+      {data.title ? <Text style={styles.intelTitle}>{data.title}</Text> : null}
+      <Text style={styles.intelMeta}>
+        {data.leftTitle} vs {data.rightTitle}
+      </Text>
+      {(data.metrics ?? []).map((m) => (
+        <View key={m.id} style={styles.intelListItem}>
+          <Text style={styles.intelMeta}>{m.label}</Text>
+          <Text style={styles.intelText}>
+            {m.leftDisplay ?? m.leftValue} vs {m.rightDisplay ?? m.rightValue}
+            {m.unit ? ` ${m.unit}` : ''}
+          </Text>
+        </View>
+      ))}
+      {data.verdict ? <Text style={styles.intelText}>Verdict: {data.verdict}</Text> : null}
+      {data.sourceAttribution ? (
+        <Text style={styles.sourceFootnote}>Source: {data.sourceAttribution}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+export function LivePulseFeedBlockItem({ block }: { block: LivePulseFeedBlock }) {
+  const data = block.data;
+  return (
+    <View style={styles.intelCard}>
+      {data.title ? <Text style={styles.intelTitle}>{data.title}</Text> : null}
+      {(data.items ?? []).slice(0, 8).map((item) => (
+        <View key={item.id} style={styles.intelListItem}>
+          <Text style={styles.intelMeta}>
+            [{item.tag}] {item.title}
+          </Text>
+          <Text style={styles.intelText}>
+            {item.value}
+            {item.delta ? ` (${item.delta})` : ''}
+          </Text>
+        </View>
+      ))}
+      {data.sourceAttribution ? (
+        <Text style={styles.sourceFootnote}>Source: {data.sourceAttribution}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+export function CountdownMilestoneBlockItem({ block }: { block: CountdownMilestoneBlock }) {
+  const data = block.data;
+  const pct = Math.round((data.currentValue / data.goalValue) * 100);
+  return (
+    <View style={styles.intelCard}>
+      {data.title ? <Text style={styles.intelTitle}>{data.title}</Text> : null}
+      <Text style={styles.statValue}>
+        {data.valuePrefix ?? ''}
+        {data.currentValue.toLocaleString(NUMBER_LOCALE)} / {data.valuePrefix ?? ''}
+        {data.goalValue.toLocaleString(NUMBER_LOCALE)}
+        {data.unit ? ` ${data.unit}` : ''} ({pct}%)
+      </Text>
+      {data.sourceAttribution ? (
+        <Text style={styles.sourceFootnote}>Source: {data.sourceAttribution}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+export function CardFlipDeckBlockItem({ block }: { block: CardFlipDeckBlock }) {
+  const data = block.data;
+  return (
+    <View style={styles.intelCard}>
+      {data.title ? <Text style={styles.intelTitle}>{data.title}</Text> : null}
+      {(data.cards ?? []).map((card) => (
+        <View key={card.id} style={styles.intelListItem}>
+          <Text style={styles.intelMeta}>
+            {card.frontStat ? `${card.frontStat} · ` : ''}
+            {card.frontTitle}
+          </Text>
+          <Text style={styles.intelText}>{card.backBody}</Text>
+        </View>
+      ))}
+      {data.sourceAttribution ? (
+        <Text style={styles.sourceFootnote}>Source: {data.sourceAttribution}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+export function OrbitalConstellationBlockItem({ block }: { block: OrbitalConstellationBlock }) {
+  const data = block.data;
+  return (
+    <View style={styles.intelCard}>
+      {data.title ? <Text style={styles.intelTitle}>{data.title}</Text> : null}
+      <Text style={styles.intelMeta}>
+        Core: {data.centerLabel} {data.centerValue ? `(${data.centerValue})` : ''}
+      </Text>
+      {(data.nodes ?? []).map((node) => (
+        <View key={node.id} style={styles.intelListItem}>
+          <Text style={styles.intelMeta}>{node.label}</Text>
+          <Text style={styles.intelText}>{node.metric}</Text>
+        </View>
+      ))}
       {data.sourceAttribution ? (
         <Text style={styles.sourceFootnote}>Source: {data.sourceAttribution}</Text>
       ) : null}

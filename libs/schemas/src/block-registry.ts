@@ -67,6 +67,15 @@ import {
   Scene3DBlockSchema,
   Map3DBlockSchema,
   GeoStoryBlockSchema,
+  BarChartRaceBlockSchema,
+  KineticMetricsBlockSchema,
+  KineticTypographyBlockSchema,
+  AnimatedProcessBlockSchema,
+  AnimatedComparisonBlockSchema,
+  LivePulseFeedBlockSchema,
+  CountdownMilestoneBlockSchema,
+  CardFlipDeckBlockSchema,
+  OrbitalConstellationBlockSchema,
   CustomBlockSchema,
 } from './blocks';
 
@@ -754,6 +763,60 @@ define('motion_chart', MotionChartBlockSchema, {
   description:
     'A chart that draws itself in — bars growing, lines drawing on, figures counting up — honouring reduced-motion.',
   recommendedFor: ['explainers', 'social', 'data journalism'],
+});
+define('bar_chart_race', BarChartRaceBlockSchema, {
+  category: 'immersive',
+  description:
+    'Animated ranked bar-chart race across time keyframes with smooth overtaking bar transitions, speed controls, and a timeline scrubber.',
+  recommendedFor: ['rankings', 'benchmarks', 'growth timelines', 'social video'],
+});
+define('kinetic_metrics', KineticMetricsBlockSchema, {
+  category: 'immersive',
+  description:
+    'Animated KPI telemetry wall featuring radial SVG progress rings, ease-out odometer number counters, sparklines, and staggered entrance reveals.',
+  recommendedFor: ['dashboards', 'launch keynotes', 'quarterly briefings', 'social cards'],
+});
+define('kinetic_typography', KineticTypographyBlockSchema, {
+  category: 'immersive',
+  description:
+    'Expressive animated statement choreography with sweeping gradient highlights, word-by-word staggers, typewriter mode, and clickable story beats.',
+  recommendedFor: ['product launches', 'manifestos', 'key quotes', 'short-form social'],
+});
+define('animated_process', AnimatedProcessBlockSchema, {
+  category: 'immersive',
+  description:
+    'Interactive multi-stage pipeline and orbital cycle visualizer with traveling SVG signal particles, pulsing active nodes, and step metrics.',
+  recommendedFor: ['architecture explainers', 'workflows', 'how-it-works', 'research phases'],
+});
+define('animated_comparison', AnimatedComparisonBlockSchema, {
+  category: 'immersive',
+  description:
+    'Animated side-by-side contender duel bars, velocity drag-race tracks, and sweep comparison meters with winner callouts.',
+  recommendedFor: ['benchmarks', 'product showdowns', 'before vs after', 'speed tests'],
+});
+define('live_pulse_feed', LivePulseFeedBlockSchema, {
+  category: 'immersive',
+  description:
+    'Continuous infinite scrolling marquee ribbon, terminal event stream, and pulsing waveform wall with severity beacons.',
+  recommendedFor: ['live telemetry', 'markets ticker', 'monitoring walls', 'security streams'],
+});
+define('countdown_milestone', CountdownMilestoneBlockSchema, {
+  category: 'immersive',
+  description:
+    'Split-flap launch countdown clock, shimmering campaign milestone meter with checkpoints, and rotating orbital target rings.',
+  recommendedFor: ['launch events', 'fundraising trackers', 'policy deadlines', 'sprint goals'],
+});
+define('card_flip_deck', CardFlipDeckBlockSchema, {
+  category: 'immersive',
+  description:
+    'Interactive 3D perspective card-flip showcase and layered card deck revealing evidence and deep metrics on the reverse side.',
+  recommendedFor: ['fact vs myth', 'flashcards', 'feature highlights', 'interactive briefs'],
+});
+define('orbital_constellation', OrbitalConstellationBlockSchema, {
+  category: 'immersive',
+  description:
+    'Conic sonar radar sweep scanner, concentric rotating orbital constellation, and pulsing neural hub connecting surrounding nodes.',
+  recommendedFor: ['threat radars', 'ecosystem maps', 'innovation hubs', 'risk matrices'],
 });
 define('sandbox', SandboxBlockSchema, {
   category: 'immersive',

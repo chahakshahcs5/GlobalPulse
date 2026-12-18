@@ -2803,6 +2803,299 @@ export const Scene3DBlockSchema = BaseBlockSchema.extend({
 });
 export type Scene3DBlock = z.infer<typeof Scene3DBlockSchema>;
 
+export const BarRaceEntrySchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  value: z.number(),
+  category: z.string().optional(),
+  color: BlockColorSchema.optional(),
+});
+export type BarRaceEntry = z.infer<typeof BarRaceEntrySchema>;
+
+export const BarRaceFrameSchema = z.object({
+  period: z.string().min(1),
+  note: z.string().optional(),
+  bars: z.array(BarRaceEntrySchema).min(1).max(30),
+});
+export type BarRaceFrame = z.infer<typeof BarRaceFrameSchema>;
+
+export const BarChartRaceBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('bar_chart_race'),
+  data: z.object({
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    unit: z.string().optional(),
+    valuePrefix: z.string().optional(),
+    maxBars: z.number().int().min(3).max(15).optional(),
+    frameDurationMs: z.number().int().min(300).max(10000).optional(),
+    autoplay: z.boolean().optional(),
+    loop: z.boolean().optional(),
+    respectReducedMotion: z.boolean().optional(),
+    palette: z.array(BlockColorSchema).min(2).max(12).optional(),
+    frames: z.array(BarRaceFrameSchema).min(2).max(60),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+    methodology: z.string().max(4000).optional(),
+  }),
+});
+export type BarChartRaceBlock = z.infer<typeof BarChartRaceBlockSchema>;
+
+export const KineticMetricItemSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  value: z.number(),
+  decimals: z.number().int().min(0).max(4).optional(),
+  prefix: z.string().optional(),
+  suffix: z.string().optional(),
+  targetValue: z.number().positive().optional(),
+  delta: z.string().optional(),
+  trend: z.enum(['up', 'down', 'neutral']).optional(),
+  accentColor: BlockColorSchema.optional(),
+  subtitle: z.string().optional(),
+  sparkline: z.array(z.number()).min(2).max(24).optional(),
+  ringProgress: z.number().min(0).max(100).optional(),
+});
+export type KineticMetricItem = z.infer<typeof KineticMetricItemSchema>;
+
+export const KineticMetricsBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('kinetic_metrics'),
+  data: z.object({
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    layout: z.enum(['bento', 'rings', 'spotlight', 'ticker_cards']).optional(),
+    columns: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional(),
+    durationMs: z.number().int().min(200).max(10000).optional(),
+    staggerMs: z.number().int().min(0).max(1000).optional(),
+    loop: z.boolean().optional(),
+    respectReducedMotion: z.boolean().optional(),
+    items: z.array(KineticMetricItemSchema).min(1).max(12),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type KineticMetricsBlock = z.infer<typeof KineticMetricsBlockSchema>;
+
+export const KineticTypographyBeatSchema = z.object({
+  id: z.string().min(1),
+  eyebrow: z.string().optional(),
+  headline: z.string().min(1),
+  detail: z.string().optional(),
+  accentWord: z.string().optional(),
+});
+export type KineticTypographyBeat = z.infer<typeof KineticTypographyBeatSchema>;
+
+export const KineticTypographyBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('kinetic_typography'),
+  data: z.object({
+    eyebrow: z.string().optional(),
+    headline: z.string().min(1),
+    subheadline: z.string().optional(),
+    highlightPhrase: z.string().optional(),
+    effect: z
+      .enum(['word_reveal', 'highlight_sweep', 'typewriter', 'beat_sequence', 'split_slide'])
+      .optional(),
+    visualStyle: z.enum(['editorial', 'neon', 'gradient', 'paper']).optional(),
+    accentColor: BlockColorSchema.optional(),
+    durationMs: z.number().int().min(300).max(15000).optional(),
+    staggerMs: z.number().int().min(0).max(600).optional(),
+    loop: z.boolean().optional(),
+    respectReducedMotion: z.boolean().optional(),
+    beats: z.array(KineticTypographyBeatSchema).max(10).optional(),
+    ctaLabel: z.string().optional(),
+    attribution: z.string().optional(),
+    caption: z.string().optional(),
+  }),
+});
+export type KineticTypographyBlock = z.infer<typeof KineticTypographyBlockSchema>;
+
+export const AnimatedProcessStepSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  summary: z.string().min(1),
+  metric: z.string().optional(),
+  status: z.enum(['done', 'active', 'pending']).optional(),
+  badge: z.string().optional(),
+  color: BlockColorSchema.optional(),
+});
+export type AnimatedProcessStep = z.infer<typeof AnimatedProcessStepSchema>;
+
+export const AnimatedProcessBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('animated_process'),
+  data: z.object({
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    layout: z.enum(['pipeline', 'vertical', 'cycle']).optional(),
+    flowSpeedMs: z.number().int().min(400).max(10000).optional(),
+    autoplay: z.boolean().optional(),
+    loop: z.boolean().optional(),
+    respectReducedMotion: z.boolean().optional(),
+    accentColor: BlockColorSchema.optional(),
+    particleColor: BlockColorSchema.optional(),
+    steps: z.array(AnimatedProcessStepSchema).min(2).max(10),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type AnimatedProcessBlock = z.infer<typeof AnimatedProcessBlockSchema>;
+
+export const AnimatedComparisonMetricSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  leftValue: z.number(),
+  rightValue: z.number(),
+  leftDisplay: z.string().optional(),
+  rightDisplay: z.string().optional(),
+  unit: z.string().optional(),
+  winner: z.enum(['left', 'right', 'tie']).optional(),
+});
+export type AnimatedComparisonMetric = z.infer<typeof AnimatedComparisonMetricSchema>;
+
+export const AnimatedComparisonBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('animated_comparison'),
+  data: z.object({
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    layout: z.enum(['duel_bars', 'speed_track', 'split_meter']).optional(),
+    leftTitle: z.string().min(1),
+    rightTitle: z.string().min(1),
+    leftBadge: z.string().optional(),
+    rightBadge: z.string().optional(),
+    leftColor: BlockColorSchema.optional(),
+    rightColor: BlockColorSchema.optional(),
+    durationMs: z.number().int().min(300).max(10000).optional(),
+    autoplay: z.boolean().optional(),
+    loop: z.boolean().optional(),
+    respectReducedMotion: z.boolean().optional(),
+    metrics: z.array(AnimatedComparisonMetricSchema).min(1).max(10),
+    verdict: z.string().optional(),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type AnimatedComparisonBlock = z.infer<typeof AnimatedComparisonBlockSchema>;
+
+export const LivePulseItemSchema = z.object({
+  id: z.string().min(1),
+  tag: z.string().min(1),
+  title: z.string().min(1),
+  value: z.string().min(1),
+  delta: z.string().optional(),
+  status: z.enum(['ok', 'warn', 'critical', 'info']).optional(),
+  timestamp: z.string().optional(),
+});
+export type LivePulseItem = z.infer<typeof LivePulseItemSchema>;
+
+export const LivePulseFeedBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('live_pulse_feed'),
+  data: z.object({
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    layout: z.enum(['marquee', 'terminal_stream', 'waveform_wall']).optional(),
+    speedMs: z.number().int().min(2000).max(40000).optional(),
+    pausedByDefault: z.boolean().optional(),
+    respectReducedMotion: z.boolean().optional(),
+    accentColor: BlockColorSchema.optional(),
+    items: z.array(LivePulseItemSchema).min(2).max(20),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type LivePulseFeedBlock = z.infer<typeof LivePulseFeedBlockSchema>;
+
+export const CountdownCheckpointSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  target: z.number(),
+  reached: z.boolean().optional(),
+});
+export type CountdownCheckpoint = z.infer<typeof CountdownCheckpointSchema>;
+
+export const CountdownMilestoneBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('countdown_milestone'),
+  data: z.object({
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    layout: z.enum(['flip_clock', 'launch_progress', 'orbital_rings']).optional(),
+    targetIsoDate: z.string().optional(),
+    eventLabel: z.string().optional(),
+    currentValue: z.number(),
+    goalValue: z.number().positive(),
+    unit: z.string().optional(),
+    valuePrefix: z.string().optional(),
+    accentColor: BlockColorSchema.optional(),
+    animateOnLoad: z.boolean().optional(),
+    respectReducedMotion: z.boolean().optional(),
+    checkpoints: z.array(CountdownCheckpointSchema).max(8).optional(),
+    ctaLabel: z.string().optional(),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type CountdownMilestoneBlock = z.infer<typeof CountdownMilestoneBlockSchema>;
+
+export const FlipDeckCardSchema = z.object({
+  id: z.string().min(1),
+  badge: z.string().optional(),
+  frontTitle: z.string().min(1),
+  frontStat: z.string().optional(),
+  frontSubtitle: z.string().optional(),
+  backTitle: z.string().min(1),
+  backBody: z.string().min(1),
+  backMetric: z.string().optional(),
+  accentColor: BlockColorSchema.optional(),
+});
+export type FlipDeckCard = z.infer<typeof FlipDeckCardSchema>;
+
+export const CardFlipDeckBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('card_flip_deck'),
+  data: z.object({
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    layout: z.enum(['flip_grid', 'stacked_deck', 'spotlight_flip']).optional(),
+    columns: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional(),
+    autoFlipMs: z.number().int().min(1000).max(15000).optional(),
+    autoplay: z.boolean().optional(),
+    respectReducedMotion: z.boolean().optional(),
+    cards: z.array(FlipDeckCardSchema).min(2).max(12),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type CardFlipDeckBlock = z.infer<typeof CardFlipDeckBlockSchema>;
+
+export const OrbitalNodeSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  category: z.string().optional(),
+  metric: z.string().min(1),
+  description: z.string().optional(),
+  ring: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+  angleDeg: z.number().min(0).max(360).optional(),
+  severity: z.enum(['low', 'medium', 'high', 'critical']).optional(),
+  color: BlockColorSchema.optional(),
+});
+export type OrbitalNode = z.infer<typeof OrbitalNodeSchema>;
+
+export const OrbitalConstellationBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('orbital_constellation'),
+  data: z.object({
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    layout: z.enum(['radar_sweep', 'solar_orbit', 'neural_mesh']).optional(),
+    centerLabel: z.string().min(1),
+    centerValue: z.string().optional(),
+    centerSub: z.string().optional(),
+    sweepSpeedMs: z.number().int().min(1500).max(20000).optional(),
+    autoplay: z.boolean().optional(),
+    respectReducedMotion: z.boolean().optional(),
+    accentColor: BlockColorSchema.optional(),
+    nodes: z.array(OrbitalNodeSchema).min(3).max(14),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type OrbitalConstellationBlock = z.infer<typeof OrbitalConstellationBlockSchema>;
+
 /**
  * A hydrated instance of a user-defined reusable block created by an
  * external app, AI agent, or Block Studio author.
@@ -2900,6 +3193,15 @@ export const StoryBlockSchema = z.discriminatedUnion('blockType', [
   Scene3DBlockSchema,
   Map3DBlockSchema,
   GeoStoryBlockSchema,
+  BarChartRaceBlockSchema,
+  KineticMetricsBlockSchema,
+  KineticTypographyBlockSchema,
+  AnimatedProcessBlockSchema,
+  AnimatedComparisonBlockSchema,
+  LivePulseFeedBlockSchema,
+  CountdownMilestoneBlockSchema,
+  CardFlipDeckBlockSchema,
+  OrbitalConstellationBlockSchema,
   CustomBlockSchema,
 ]);
 
@@ -3011,4 +3313,15 @@ export type MotionChartBlockDataInput = BlockDataInput<typeof MotionChartBlockSc
 export type SandboxBlockDataInput = BlockDataInput<typeof SandboxBlockSchema>;
 export type Scene3DBlockDataInput = BlockDataInput<typeof Scene3DBlockSchema>;
 export type Map3DBlockDataInput = BlockDataInput<typeof Map3DBlockSchema>;
+export type BarChartRaceBlockDataInput = BlockDataInput<typeof BarChartRaceBlockSchema>;
+export type KineticMetricsBlockDataInput = BlockDataInput<typeof KineticMetricsBlockSchema>;
+export type KineticTypographyBlockDataInput = BlockDataInput<typeof KineticTypographyBlockSchema>;
+export type AnimatedProcessBlockDataInput = BlockDataInput<typeof AnimatedProcessBlockSchema>;
+export type AnimatedComparisonBlockDataInput = BlockDataInput<typeof AnimatedComparisonBlockSchema>;
+export type LivePulseFeedBlockDataInput = BlockDataInput<typeof LivePulseFeedBlockSchema>;
+export type CountdownMilestoneBlockDataInput = BlockDataInput<typeof CountdownMilestoneBlockSchema>;
+export type CardFlipDeckBlockDataInput = BlockDataInput<typeof CardFlipDeckBlockSchema>;
+export type OrbitalConstellationBlockDataInput = BlockDataInput<
+  typeof OrbitalConstellationBlockSchema
+>;
 export type CustomBlockDataInput = BlockDataInput<typeof CustomBlockSchema>;
