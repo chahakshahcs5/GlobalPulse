@@ -28,6 +28,7 @@ import {
   ValidationError,
   generateId,
 } from '@ai-news/shared';
+import { StudioVersionService } from './studio-platform.service';
 
 export interface BlockTemplateContext {
   organizationId?: string;
@@ -51,7 +52,11 @@ function toScope(ctx?: BlockTemplateContext): ResourceAccessScope | undefined {
  * access checks and custom block resolution.
  */
 export class BlockTemplateService {
-  constructor(private readonly db: DatabaseService) {}
+  private readonly versions: StudioVersionService;
+
+  constructor(private readonly db: DatabaseService) {
+    this.versions = new StudioVersionService(db);
+  }
 
   private async resolveCustomBlocks(ctx?: BlockTemplateContext): Promise<CustomBlockDefinition[]> {
     const records = await this.db.customBlocks.list(undefined, toScope(ctx));
@@ -76,12 +81,25 @@ export class BlockTemplateService {
     return Array.from(byId.values());
   }
 
-  async get(idOrSlug: string, ctx?: BlockTemplateContext): Promise<BlockTemplate | null> {
+  async get(
+    idOrSlug: string,
+    ctx?: BlockTemplateContext,
+    version?: number
+  ): Promise<BlockTemplate | null> {
     const record = await this.db.blockTemplates.findById(idOrSlug, toScope(ctx));
-    if (record) return this.toTemplate(record);
+    if (record) {
+      if (version !== undefined && version !== record.version) {
+        const snap = await this.versions.getVersion('block_template', record.id, version);
+        if (!snap) return null;
+        return structuredClone(snap.snapshot) as unknown as BlockTemplate;
+      }
+      return this.toTemplate(record);
+    }
 
     const builtIn = getCanonicalBlockTemplate(idOrSlug);
-    return builtIn ? structuredClone(builtIn) : null;
+    if (!builtIn) return null;
+    if (version !== undefined && version !== builtIn.version) return null;
+    return structuredClone(builtIn);
   }
 
   async create(input: BlockTemplateInput, ctx?: BlockTemplateContext): Promise<BlockTemplate> {
@@ -146,7 +164,9 @@ export class BlockTemplateService {
       updatedAt: now,
     });
 
-    return this.toTemplate(record);
+    const created = this.toTemplate(record);
+    await this.versions.recordTemplateSnapshot(created, 'Initial template version');
+    return created;
   }
 
   async update(
@@ -215,7 +235,9 @@ export class BlockTemplateService {
       updatedAt: new Date().toISOString(),
     });
 
-    return this.toTemplate(record);
+    const updated = this.toTemplate(record);
+    await this.versions.recordTemplateSnapshot(updated, `Updated to version ${updated.version}`);
+    return updated;
   }
 
   async delete(idOrSlug: string, ctx?: BlockTemplateContext): Promise<boolean> {

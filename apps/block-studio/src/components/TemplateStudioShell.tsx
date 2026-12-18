@@ -22,6 +22,8 @@ import {
 import {
   BlockForm,
   JsonEditor,
+  auditTemplateBlueprint,
+  autoPaginateTemplateSlots,
   buildBlockFormSections,
   buildCustomBlockSampleData,
   buildSampleDataForTemplate,
@@ -39,8 +41,10 @@ import {
   type BlockTemplateCategory,
   type BlockTemplateSlot,
   type ResourceVisibility,
+  type StudioBrandKit,
   type TemplateCanvasPreset,
 } from '@ai-news/schemas';
+import { listBrandKits } from '../lib/newsroom-api';
 import { TemplateExportDialog } from './TemplateExportDialog';
 import { TemplatePreviewFrame } from './TemplatePreviewFrame';
 import { useBlockTemplates } from './useBlockTemplates';
@@ -148,6 +152,27 @@ export function TemplateStudioShell({
   const [notice, setNotice] = React.useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = React.useState<string>('all');
   const [mineOnly, setMineOnly] = React.useState<boolean>(false);
+  const [brandKits, setBrandKits] = React.useState<StudioBrandKit[]>([]);
+  const [selectedBrandKitId, setSelectedBrandKitId] = React.useState<string>('');
+  const [previewLocale, setPreviewLocale] = React.useState<string>('');
+  const [previewRtl, setPreviewRtl] = React.useState<boolean>(false);
+  const [auditReport, setAuditReport] = React.useState<ReturnType<
+    typeof auditTemplateBlueprint
+  > | null>(null);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    listBrandKits()
+      .then((kits) => {
+        if (!cancelled) setBrandKits(kits);
+      })
+      .catch(() => {
+        // Brand kits require auth; ignore gracefully in anonymous mode
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const studioBlocks = React.useMemo(() => listStudioBlocks(), []);
 
@@ -160,8 +185,13 @@ export function TemplateStudioShell({
   }, []);
 
   const hydrated = React.useMemo(
-    () => hydrateTemplate(template, data, { customBlocks }),
-    [template, data, customBlocks]
+    () =>
+      hydrateTemplate(template, data, {
+        customBlocks,
+        locale: previewLocale || undefined,
+        rtl: previewRtl || undefined,
+      }),
+    [template, data, customBlocks, previewLocale, previewRtl]
   );
 
   const selectedSlot =
@@ -1123,6 +1153,122 @@ export function TemplateStudioShell({
                   className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                 />
               </label>
+
+              {brandKits.length > 0 && (
+                <label className="block space-y-1 font-semibold text-slate-700 dark:text-slate-200">
+                  <span>Apply Saved Brand Kit</span>
+                  <select
+                    value={selectedBrandKitId}
+                    onChange={(e) => {
+                      const kitId = e.target.value;
+                      setSelectedBrandKitId(kitId);
+                      const kit = brandKits.find((k) => k.id === kitId);
+                      if (!kit) return;
+                      setTemplate((curr) => ({
+                        ...curr,
+                        canvas: {
+                          ...curr.canvas,
+                          brand: { ...(curr.canvas.brand ?? {}), ...kit.brand },
+                        },
+                      }));
+                      if (kit.locale?.locale) setPreviewLocale(kit.locale.locale);
+                      if (kit.locale?.rtl !== undefined) setPreviewRtl(kit.locale.rtl);
+                      setIsUnsavedDraft(true);
+                    }}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                  >
+                    <option value="">-- Select Brand Kit --</option>
+                    {brandKits.map((kit) => (
+                      <option key={kit.id} value={kit.id}>
+                        {kit.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+
+              <div className="grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 dark:border-slate-800">
+                <label className="space-y-1 font-semibold text-slate-700 dark:text-slate-200">
+                  <span>Preview Locale</span>
+                  <select
+                    value={previewLocale}
+                    onChange={(e) => {
+                      const loc = e.target.value;
+                      setPreviewLocale(loc);
+                      if (loc === 'ar-SA' || loc === 'he-IL') setPreviewRtl(true);
+                    }}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                  >
+                    <option value="">Default (en-US)</option>
+                    <option value="ar-SA">Arabic (ar-SA RTL)</option>
+                    <option value="he-IL">Hebrew (he-IL RTL)</option>
+                    <option value="hi-IN">Hindi (hi-IN)</option>
+                    <option value="fr-FR">French (fr-FR)</option>
+                    <option value="ja-JP">Japanese (ja-JP)</option>
+                  </select>
+                </label>
+
+                <label className="flex items-end gap-2 pb-1.5 font-semibold text-slate-700 dark:text-slate-200">
+                  <input
+                    type="checkbox"
+                    checked={previewRtl}
+                    onChange={(e) => setPreviewRtl(e.target.checked)}
+                  />
+                  <span>RTL Direction</span>
+                </label>
+              </div>
+
+              <div className="flex flex-wrap gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const paginated = autoPaginateTemplateSlots(template);
+                    setTemplate(paginated);
+                    setIsUnsavedDraft(true);
+                    setNotice('Auto-paginated template blocks across page/slide boundaries.');
+                    setTimeout(() => setNotice(null), 2600);
+                  }}
+                  className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                >
+                  Auto-Paginate Slides
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAuditReport(auditTemplateBlueprint(template, { customBlocks }))}
+                  className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                >
+                  Audit Blueprint Quality
+                </button>
+              </div>
+
+              {auditReport && (
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] dark:border-slate-700 dark:bg-slate-900/70">
+                  <div className="flex items-center justify-between font-bold text-slate-800 dark:text-slate-100">
+                    <span>Blueprint Audit Score: {auditReport.score}/100</span>
+                    <button
+                      type="button"
+                      onClick={() => setAuditReport(null)}
+                      className="text-slate-400 hover:text-slate-200"
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                  {auditReport.suggestions.length === 0 ? (
+                    <p className="mt-1 text-emerald-600 dark:text-emerald-400">
+                      No contrast, validation, or pagination issues detected.
+                    </p>
+                  ) : (
+                    <ul className="mt-1.5 space-y-1 text-slate-600 dark:text-slate-300">
+                      {auditReport.suggestions.map((s, idx) => (
+                        <li key={idx}>
+                          <span className="font-mono font-bold uppercase">[{s.severity}]</span>{' '}
+                          {s.message}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>

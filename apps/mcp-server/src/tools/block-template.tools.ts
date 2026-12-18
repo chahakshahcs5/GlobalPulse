@@ -1,19 +1,40 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import type { DatabaseService } from '@ai-news/database';
-import { AuthService, type AuthenticatedPrincipal } from '@ai-news/auth';
-import { BlockTemplateService, CustomBlockService } from '@ai-news/stories';
-import { buildCustomBlockSampleData, buildSampleDataForTemplate } from '@ai-news/block-studio';
+import { AuthService, type AuthenticatedPrincipal, signRenderUrlToken } from '@ai-news/auth';
 import {
+  BlockTemplateService,
+  CustomBlockService,
+  StudioBrandKitService,
+  StudioPackService,
+  StudioRenderJobService,
+} from '@ai-news/stories';
+import {
+  auditTemplateBlueprint,
+  autoPaginateTemplateSlots,
+  buildCustomBlockSampleData,
+  buildSampleDataForTemplate,
+  generateTypedClientSdk,
+  parseHtmlSnippetToCustomBlock,
+} from '@ai-news/block-studio';
+import {
+  buildSignedIframeEmbedHtml,
   exportCustomBlock,
   exportGeoStoryScenes,
   exportTemplate,
   exportTemplateSlots,
   extensionForFormat,
+  inspectTemplateRender,
   uploadExportedAsset,
   type ExportedAsset,
 } from '@ai-news/block-renderer';
-import { analyzeGeoJson, convexHullFeature, createBufferPolygon, s3Storage } from '@ai-news/media';
+import {
+  analyzeGeoJson,
+  convexHullFeature,
+  createBufferPolygon,
+  joinTabularToGeoJson,
+  s3Storage,
+} from '@ai-news/media';
 import {
   BlockTemplateCanvasSchema,
   BlockTemplateCategorySchema,
@@ -23,9 +44,15 @@ import {
   CustomBlockDefinitionInputSchema,
   CustomBlockDefinitionUpdateSchema,
   GeoStoryBlockSchema,
+  MintSignedRenderUrlRequestSchema,
+  ResourceVisibilitySchema,
+  StudioBatchRenderRequestSchema,
+  StudioBrandKitInputSchema,
+  TemplateCanvasPresetSchema,
   TemplateExportFormatSchema,
   customBlockFieldsToJsonSchema,
   listBlockDefinitions,
+  mergeBrandWithKit,
   zodToJsonSchema,
 } from '@ai-news/schemas';
 import { mcpErrorResponse, mcpJsonResponse } from './tool-helpers';
@@ -131,6 +158,9 @@ export function registerBlockTemplateTools(
 ) {
   const service = new BlockTemplateService(db);
   const customBlockService = new CustomBlockService(db);
+  const brandKitService = new StudioBrandKitService(db);
+  const renderJobService = new StudioRenderJobService(db);
+  const packService = new StudioPackService(db);
 
   server.tool(
     'list_block_templates',
@@ -742,6 +772,454 @@ export function registerBlockTemplateTools(
       } catch (err: unknown) {
         return mcpErrorResponse(
           `Failed to render blocks: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'verify_rendered_output',
+    'Run headless Chromium preflight verification on a template or ad-hoc blocks to detect horizontal overflow, clipped elements, broken images, overlapping geo labels, low contrast, and sandbox console/runtime errors before publishing.',
+    {
+      templateId: z.string().min(1).max(140).optional(),
+      version: z.number().int().min(1).optional(),
+      blocks: z.array(BlockTemplateSlotSchema).min(1).optional(),
+      data: z.record(z.string(), z.unknown()).default({}),
+      canvas: BlockTemplateCanvasSchema.partial().optional(),
+      brandId: z.string().min(1).max(120).optional(),
+      locale: z.string().min(2).max(32).optional(),
+      rtl: z.boolean().optional(),
+      interactive: z.boolean().optional(),
+      includePreviewThumbnail: z.boolean().default(false),
+    },
+    async (params) => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(principal, 'news:read');
+        const ctx = accessCtx(principal);
+        const customBlocks = await customBlockService.list(undefined, ctx);
+
+        let targetTemplate: {
+          name: string;
+          canvas: z.infer<typeof BlockTemplateCanvasSchema>;
+          variables: z.infer<typeof BlockTemplateInputSchema>['variables'];
+          blocks: z.infer<typeof BlockTemplateSlotSchema>[];
+        } | null = null;
+
+        if (params.templateId) {
+          const tpl = await service.get(params.templateId, ctx, params.version);
+          if (!tpl) {
+            return mcpErrorResponse(`BlockTemplate "${params.templateId}" was not found.`);
+          }
+          targetTemplate = tpl;
+        } else if (params.blocks?.length) {
+          targetTemplate = {
+            name: 'Ad-hoc Verify Blueprint',
+            canvas: BlockTemplateCanvasSchema.parse(params.canvas ?? {}),
+            variables: [],
+            blocks: params.blocks,
+          };
+        } else {
+          return mcpErrorResponse('Provide either templateId or blocks.');
+        }
+
+        const kit = params.brandId ? await brandKitService.get(params.brandId, ctx) : null;
+        if (params.brandId && !kit) {
+          return mcpErrorResponse(`BrandKit "${params.brandId}" was not found.`);
+        }
+        const mergedBrand = mergeBrandWithKit(targetTemplate.canvas.brand, kit);
+
+        const report = await inspectTemplateRender(targetTemplate, params.data, {
+          brand: mergedBrand,
+          locale: params.locale ?? kit?.locale?.locale,
+          rtl: params.rtl ?? kit?.locale?.rtl,
+          interactive: params.interactive,
+          includePreviewThumbnail: params.includePreviewThumbnail,
+          customBlocks,
+        });
+        return mcpJsonResponse(report);
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Preflight verification failed: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'join_tabular_to_geojson',
+    'Join CSV text or JSON rows (e.g. country/region names, ISO codes, or lat/lng coordinates + metric values) against bundled Natural Earth boundaries to generate a choropleth-ready GeoJSON FeatureCollection, color scale, bbox, and camera framing.',
+    {
+      rows: z.array(z.record(z.string(), z.unknown())).optional(),
+      csv: z.string().optional(),
+      regionKey: z.string().optional(),
+      valueKey: z.string().optional(),
+      latKey: z.string().optional(),
+      lngKey: z.string().optional(),
+      propertyName: z.string().optional(),
+      pointBufferKm: z.number().min(1).max(2000).optional(),
+      colorPalette: z.array(z.string()).min(2).max(12).optional(),
+    },
+    async (params) => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(principal, 'news:read');
+        if (!params.rows?.length && !params.csv?.trim()) {
+          return mcpErrorResponse('Provide either non-empty rows array or csv text.');
+        }
+        const joined = joinTabularToGeoJson(params);
+        return mcpJsonResponse(joined);
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Geo join failed: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'generate_typed_sdk',
+    'Generate copy-pasteable typed client SDK code (TypeScript, Python TypedDicts, or Zod schemas) tailored to the caller’s templates and custom blocks.',
+    {
+      language: z.enum(['typescript', 'python', 'zod']).default('typescript'),
+      templateIds: z.array(z.string()).optional(),
+      customBlockTypes: z.array(z.string()).optional(),
+      baseUrl: z.string().url().optional(),
+    },
+    async (params) => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(principal, 'news:read');
+        const ctx = accessCtx(principal);
+        const [allTemplates, allCustomBlocks] = await Promise.all([
+          service.list(undefined, ctx),
+          customBlockService.list(undefined, ctx),
+        ]);
+        const templates = params.templateIds?.length
+          ? allTemplates.filter(
+              (t) => params.templateIds!.includes(t.id) || params.templateIds!.includes(t.slug)
+            )
+          : allTemplates;
+        const customBlocks = params.customBlockTypes?.length
+          ? allCustomBlocks.filter(
+              (cb) =>
+                params.customBlockTypes!.includes(cb.blockType) ||
+                params.customBlockTypes!.includes(cb.id)
+            )
+          : allCustomBlocks;
+
+        const code = generateTypedClientSdk({
+          templates,
+          customBlocks,
+          language: params.language,
+          baseUrl: params.baseUrl,
+        });
+        return mcpJsonResponse({
+          language: params.language,
+          templateCount: templates.length,
+          customBlockCount: customBlocks.length,
+          code,
+        });
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Failed to generate SDK: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'convert_html_to_custom_block',
+    'Convert an arbitrary HTML/CSS/JS snippet containing {{tokens}} into a typed CustomBlockDefinitionInput, and optionally save it into the caller’s custom block catalog.',
+    {
+      html: z.string().min(1).max(120000),
+      css: z.string().max(60000).optional(),
+      script: z.string().max(80000).optional(),
+      name: z.string().min(1).max(200).optional(),
+      blockType: z.string().min(2).max(64).optional(),
+      description: z.string().max(1000).optional(),
+      category: CustomBlockCategorySchema.optional(),
+      visibility: ResourceVisibilitySchema.default('private'),
+      save: z.boolean().default(false),
+    },
+    async (params) => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(principal, params.save ? 'news:write' : 'news:read');
+        const definition = parseHtmlSnippetToCustomBlock(params);
+        if (params.save) {
+          const saved = await customBlockService.create(definition, accessCtx(principal));
+          return mcpJsonResponse({ saved: true, customBlock: saved });
+        }
+        return mcpJsonResponse({ saved: false, definition });
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Failed to convert HTML snippet: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'auto_paginate_template',
+    'Automatically calculate clean slide/page breaks (pageBreakAfter) between blocks in a multi-block template based on estimated element height vs canvas budget.',
+    {
+      templateId: z.string().min(1).max(140),
+      targetPreset: TemplateCanvasPresetSchema.optional(),
+      apply: z.boolean().default(false),
+    },
+    async (params) => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(principal, params.apply ? 'news:write' : 'news:read');
+        const ctx = accessCtx(principal);
+        const tpl = await service.get(params.templateId, ctx);
+        if (!tpl) {
+          return mcpErrorResponse(`BlockTemplate "${params.templateId}" was not found.`);
+        }
+        const paginated = autoPaginateTemplateSlots(tpl, params.targetPreset);
+        if (params.apply && !tpl.builtIn) {
+          const updated = await service.update(
+            tpl.id,
+            { canvas: paginated.canvas, blocks: paginated.blocks },
+            ctx
+          );
+          if (updated) return mcpJsonResponse(updated);
+        }
+        return mcpJsonResponse(paginated);
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Failed to auto-paginate template: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'audit_template_blueprint',
+    'Audit a saved template or unsaved blueprint for WCAG text/background contrast ratio, missing variable sample defaults, validation issues, and pagination recommendations.',
+    {
+      templateId: z.string().min(1).max(140).optional(),
+      template: BlockTemplateInputSchema.optional(),
+    },
+    async (params) => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(principal, 'news:read');
+        const ctx = accessCtx(principal);
+        const customBlocks = await customBlockService.list(undefined, ctx);
+
+        if (params.templateId) {
+          const tpl = await service.get(params.templateId, ctx);
+          if (!tpl) return mcpErrorResponse(`BlockTemplate "${params.templateId}" was not found.`);
+          return mcpJsonResponse(auditTemplateBlueprint(tpl, { customBlocks }));
+        }
+        if (params.template) {
+          return mcpJsonResponse(auditTemplateBlueprint(params.template, { customBlocks }));
+        }
+        return mcpErrorResponse('Provide either templateId or template.');
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Audit failed: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'list_brand_kits',
+    'List reusable Brand Kits (fonts, accent/surface palettes, logos, watermarks, locale/RTL defaults) visible to the authenticated user.',
+    {},
+    async () => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(principal, 'news:read');
+        const kits = await brandKitService.list(accessCtx(principal));
+        return mcpJsonResponse({ count: kits.length, brandKits: kits });
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Failed to list brand kits: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'create_brand_kit',
+    'Create a reusable user-scoped Brand Kit containing design tokens, logo/watermark SVG, custom webfont URLs, and default locale/RTL preferences.',
+    {
+      input: StudioBrandKitInputSchema,
+    },
+    async ({ input }) => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(principal, 'news:write');
+        const created = await brandKitService.create(input, accessCtx(principal));
+        return mcpJsonResponse(created);
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Failed to create brand kit: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'mint_signed_render_url',
+    'Mint a cryptographic HMAC-SHA256 signed dynamic URL (/api/r/:token, /api/embed/:token, and responsive iframe HTML) for public or CMS embedding without exposing API keys.',
+    {
+      request: MintSignedRenderUrlRequestSchema,
+      baseUrl: z.string().url().optional(),
+    },
+    async ({ request: req, baseUrl }) => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(principal, 'news:read');
+        const ctx = accessCtx(principal);
+
+        let title = req.targetId;
+        if (req.kind === 'custom_block') {
+          const def = await customBlockService.get(req.targetId, ctx, req.version);
+          if (!def) return mcpErrorResponse(`CustomBlock "${req.targetId}" was not found.`);
+          title = def.name;
+        } else {
+          const tpl = await service.get(req.targetId, ctx, req.version);
+          if (!tpl) return mcpErrorResponse(`BlockTemplate "${req.targetId}" was not found.`);
+          title = tpl.name;
+        }
+
+        const token = signRenderUrlToken(
+          {
+            kind: req.kind,
+            targetId: req.targetId,
+            organizationId: principal.organizationId,
+            createdBy: principal.id,
+            version: req.version,
+            data: req.data,
+            format: req.format,
+            theme: req.theme,
+            width: req.width,
+            height: req.height,
+            deviceScaleFactor: req.deviceScaleFactor,
+            brandId: req.brandId,
+            locale: req.locale,
+            flattenClientBlocks: req.flattenClientBlocks,
+            interactive: req.interactive,
+          },
+          req.ttlSeconds
+        );
+
+        const origin = (baseUrl || process.env.API_PUBLIC_URL || 'http://localhost:4000').replace(
+          /\/$/,
+          ''
+        );
+        const publicUrl = `${origin}/api/r/${token}`;
+        const embedUrl = `${origin}/api/embed/${token}`;
+        const oEmbedUrl = `${origin}/api/oembed?url=${encodeURIComponent(publicUrl)}`;
+        return mcpJsonResponse({
+          token,
+          expiresInSeconds: req.ttlSeconds,
+          publicUrl,
+          embedUrl,
+          oEmbedUrl,
+          iframeHtml: buildSignedIframeEmbedHtml({
+            embedUrl,
+            title,
+            width: req.width,
+            height: req.height ?? 620,
+          }),
+        });
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Failed to mint signed URL: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'submit_batch_render_job',
+    'Submit a multi-item batch render job (PNG, PDF, MP4, PPTX, DOCX, etc.) with idempotency key support and optional inline execution.',
+    {
+      request: StudioBatchRenderRequestSchema,
+      inline: z.boolean().default(false),
+    },
+    async ({ request: req, inline }) => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(
+          principal,
+          req.items.some((i) => i.delivery === 'upload') ? 'news:media' : 'news:read'
+        );
+        const job = await renderJobService.submitBatch(req, accessCtx(principal), {
+          runInline: inline,
+        });
+        return mcpJsonResponse(job);
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Failed to submit batch render job: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'get_batch_render_job',
+    'Check the status and outputs of a queued or completed batch render job.',
+    {
+      jobId: z.string().min(1).max(140),
+    },
+    async ({ jobId }) => {
+      try {
+        const principal = getPrincipal();
+        AuthService.requireScope(principal, 'news:read');
+        const job = await renderJobService.get(jobId, accessCtx(principal));
+        if (!job) return mcpErrorResponse(`StudioRenderJob "${jobId}" was not found.`);
+        return mcpJsonResponse(job);
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Failed to load batch render job: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+  );
+
+  server.tool(
+    'import_starter_pack',
+    'List built-in Starter Packs (when packId is omitted) or import a Starter Pack bundle (Brand Kits, Custom Blocks, and Templates) directly into the authenticated user’s workspace.',
+    {
+      packId: z.string().optional().describe('ID of a built-in pack such as "saas_release_pack"'),
+      packJson: z.record(z.string(), z.unknown()).optional(),
+    },
+    async ({ packId, packJson }) => {
+      try {
+        const principal = getPrincipal();
+        const packs = packService.listBuiltinPacks();
+        if (!packId && !packJson) {
+          AuthService.requireScope(principal, 'news:read');
+          return mcpJsonResponse({
+            availablePacks: packs.map((p) => ({
+              id: p.id,
+              name: p.name,
+              category: p.category,
+              description: p.description,
+              brandKits: p.brandKits.length,
+              customBlocks: p.customBlocks.length,
+              templates: p.templates.length,
+            })),
+          });
+        }
+
+        AuthService.requireScope(principal, 'news:write');
+        const target = packJson ?? packs.find((p) => p.id === packId);
+        if (!target) {
+          return mcpErrorResponse(`Starter pack "${packId}" was not found.`);
+        }
+        const summary = await packService.importPack(target, accessCtx(principal));
+        return mcpJsonResponse({ imported: true, ...summary });
+      } catch (err: unknown) {
+        return mcpErrorResponse(
+          `Failed to import starter pack: ${err instanceof Error ? err.message : String(err)}`
         );
       }
     }

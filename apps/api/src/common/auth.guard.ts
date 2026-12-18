@@ -4,11 +4,21 @@ import {
   ExecutionContext,
   UnauthorizedException,
   ForbiddenException,
+  HttpException,
+  HttpStatus,
   SetMetadata,
   createParamDecorator,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { AuthService, NewsScope, UserRole, AuthenticatedPrincipal } from '@ai-news/auth';
+import {
+  AuthService,
+  NewsScope,
+  UserRole,
+  AuthenticatedPrincipal,
+  parseStudioApiKeyPrefix,
+} from '@ai-news/auth';
+import { db } from '@ai-news/database';
+import { StudioApiKeyService } from '@ai-news/stories';
 import { FastifyRequest } from 'fastify';
 
 export const REQUIRE_SCOPES_KEY = 'require_scopes';
@@ -19,6 +29,7 @@ export const Roles = (...roles: UserRole[]) => SetMetadata(ROLES_KEY, roles);
 
 export interface AuthenticatedRequest extends FastifyRequest {
   principal: AuthenticatedPrincipal;
+  studioApiKeyAllowedTemplates?: string[];
 }
 
 export const Principal = createParamDecorator(
@@ -49,6 +60,12 @@ export class NestAuthGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     let authHeader = request.headers.authorization;
+
+    // Accept x-api-key header for external apps using long-lived Studio API keys
+    const xApiKey = request.headers['x-api-key'];
+    if (!authHeader && typeof xApiKey === 'string' && xApiKey.trim().length > 0) {
+      authHeader = `Bearer ${xApiKey.trim()}`;
+    }
 
     // Check cookie fallback if Authorization header not provided
     if (!authHeader && request.headers.cookie) {
@@ -109,8 +126,18 @@ export class NestAuthGuard implements CanActivate {
       throw new UnauthorizedException('Invalid authorization format. Expected Bearer <token>');
     }
 
+    const rawToken = parts[1].trim();
     try {
-      const principal = AuthService.resolveBearerToken(authHeader);
+      let principal: AuthenticatedPrincipal;
+      if (parseStudioApiKeyPrefix(rawToken)) {
+        const verified = await new StudioApiKeyService(db).authenticateKey(rawToken);
+        principal = verified.principal;
+        if (verified.apiKey.allowedTemplates.length > 0) {
+          request.studioApiKeyAllowedTemplates = verified.apiKey.allowedTemplates;
+        }
+      } else {
+        principal = AuthService.resolveBearerToken(authHeader);
+      }
       request.principal = principal;
 
       if (requiredRoles && requiredRoles.length > 0) {
@@ -125,7 +152,10 @@ export class NestAuthGuard implements CanActivate {
 
       return true;
     } catch (err: unknown) {
-      const errorObj = err as Error;
+      const errorObj = err as Error & { statusCode?: number };
+      if (errorObj.statusCode === 429 || errorObj.name === 'ConflictError') {
+        throw new HttpException(errorObj.message, HttpStatus.TOO_MANY_REQUESTS);
+      }
       if (errorObj.name === 'ForbiddenError' || err instanceof ForbiddenException) {
         throw new ForbiddenException(errorObj.message);
       }

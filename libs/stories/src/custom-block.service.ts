@@ -14,6 +14,7 @@ import {
   type CustomBlockDefinitionUpdate,
 } from '@ai-news/schemas';
 import { ConflictError, ForbiddenError, ValidationError, generateId } from '@ai-news/shared';
+import { StudioVersionService } from './studio-platform.service';
 
 export interface CustomBlockContext {
   organizationId?: string;
@@ -39,16 +40,30 @@ function toAccessScope(ctx?: CustomBlockContext): ResourceAccessScope | undefine
  * owning `createdBy` principal, coexisting cleanly with all built-in blocks.
  */
 export class CustomBlockService {
-  constructor(private readonly db: DatabaseService) {}
+  private readonly versions: StudioVersionService;
+
+  constructor(private readonly db: DatabaseService) {
+    this.versions = new StudioVersionService(db);
+  }
 
   async list(category?: string, ctx?: CustomBlockContext): Promise<CustomBlockDefinition[]> {
     const records = await this.db.customBlocks.list(category, toAccessScope(ctx));
     return records.map((r) => this.toDefinition(r));
   }
 
-  async get(idOrType: string, ctx?: CustomBlockContext): Promise<CustomBlockDefinition | null> {
+  async get(
+    idOrType: string,
+    ctx?: CustomBlockContext,
+    version?: number
+  ): Promise<CustomBlockDefinition | null> {
     const record = await this.db.customBlocks.findByIdOrType(idOrType, toAccessScope(ctx));
-    return record ? this.toDefinition(record) : null;
+    if (!record) return null;
+    if (version !== undefined && version !== record.version) {
+      const snap = await this.versions.getVersion('custom_block', record.id, version);
+      if (!snap) return null;
+      return structuredClone(snap.snapshot) as unknown as CustomBlockDefinition;
+    }
+    return this.toDefinition(record);
   }
 
   async create(
@@ -125,7 +140,9 @@ export class CustomBlockService {
       updatedAt: now,
     });
 
-    return this.toDefinition(record);
+    const created = this.toDefinition(record);
+    await this.versions.recordCustomBlockSnapshot(created, 'Initial custom block version');
+    return created;
   }
 
   async update(
@@ -179,7 +196,9 @@ export class CustomBlockService {
       updatedAt: new Date().toISOString(),
     });
 
-    return this.toDefinition(record);
+    const updated = this.toDefinition(record);
+    await this.versions.recordCustomBlockSnapshot(updated, `Updated to version ${updated.version}`);
+    return updated;
   }
 
   async delete(idOrType: string, ctx?: CustomBlockContext): Promise<boolean> {

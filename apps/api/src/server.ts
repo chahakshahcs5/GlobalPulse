@@ -115,7 +115,11 @@ export function buildServer(options: ApiServerOptions = {}): FastifyInstance {
   const trustProxy = process.env.TRUST_PROXY
     ? process.env.TRUST_PROXY !== 'false'
     : process.env.NODE_ENV === 'production' || isTest;
-  const fastify = Fastify({ logger: options.logger ?? false, trustProxy });
+  const fastify = Fastify({
+    logger: options.logger ?? false,
+    trustProxy,
+    routerOptions: { maxParamLength: 4096 },
+  });
 
   fastify.addHook('onRequest', async (request) => {
     /*

@@ -1,8 +1,12 @@
 'use client';
 
 import React from 'react';
-import { Code2, Plus, Sparkles, Trash2, X } from 'lucide-react';
-import { buildCustomBlockSampleData, hydrateCustomBlockInstance } from '@ai-news/block-studio';
+import { Code2, FileCode, Plus, Sparkles, Trash2, X } from 'lucide-react';
+import {
+  buildCustomBlockSampleData,
+  hydrateCustomBlockInstance,
+  parseHtmlSnippetToCustomBlock,
+} from '@ai-news/block-studio';
 import type {
   CustomBlockCategory,
   CustomBlockDefinition,
@@ -169,6 +173,13 @@ export function CustomBlockDesignerDialog({
   );
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [showImportHtml, setShowImportHtml] = React.useState(false);
+  const [importRawHtml, setImportRawHtml] = React.useState(
+    '<div class="kpi"><h3>{{headline | Quarterly Revenue}}</h3><p>{{delta | +18.4% YoY}}</p></div>'
+  );
+  const [importRawCss, setImportRawCss] = React.useState(
+    '.kpi { padding: 18px; border-radius: 12px; background: #0f172a; color: #f8fafc; }'
+  );
 
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -267,6 +278,26 @@ if (root) {
     setHeight(240);
   };
 
+  const applyImportedHtmlSnippet = () => {
+    const parsed = parseHtmlSnippetToCustomBlock({
+      html: importRawHtml,
+      css: importRawCss,
+      name: name.trim() || undefined,
+      category,
+      visibility,
+    });
+    setMode(parsed.renderSpec.mode === 'sandbox' ? 'sandbox' : 'html_template');
+    if (parsed.fields.length > 0) {
+      setFields(parsed.fields);
+    }
+    setHtmlTemplate(parsed.renderSpec.htmlTemplate ?? parsed.renderSpec.html ?? importRawHtml);
+    setCss(parsed.renderSpec.css ?? importRawCss);
+    if (!slugLocked && parsed.blockType) {
+      setBlockType(parsed.blockType);
+    }
+    setShowImportHtml(false);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!/^[a-z][a-z0-9_-]*$/.test(blockType)) {
@@ -322,14 +353,24 @@ if (root) {
           </div>
           <div className="flex items-center gap-2">
             {!isEditing && (
-              <button
-                type="button"
-                onClick={applySandboxStarter}
-                className="flex items-center gap-1 rounded-lg border border-violet-300 bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-700 hover:bg-violet-100 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300"
-              >
-                <Sparkles className="h-3 w-3" />
-                JS Widget Starter
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => setShowImportHtml((curr) => !curr)}
+                  className="flex items-center gap-1 rounded-lg border border-blue-300 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-100 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300"
+                >
+                  <FileCode className="h-3 w-3" />
+                  Import HTML Snippet
+                </button>
+                <button
+                  type="button"
+                  onClick={applySandboxStarter}
+                  className="flex items-center gap-1 rounded-lg border border-violet-300 bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-700 hover:bg-violet-100 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300"
+                >
+                  <Sparkles className="h-3 w-3" />
+                  JS Widget Starter
+                </button>
+              </>
             )}
             <button
               type="button"
@@ -347,6 +388,43 @@ if (root) {
           className="grid flex-1 gap-0 overflow-hidden md:grid-cols-[1.15fr_0.85fr]"
         >
           <div className="space-y-4 overflow-y-auto border-r border-slate-200 p-5 text-xs dark:border-slate-800">
+            {showImportHtml && !isEditing && (
+              <div className="space-y-2 rounded-xl border border-blue-300 bg-blue-50/70 p-3 dark:border-blue-500/30 dark:bg-blue-500/10">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-blue-800 dark:text-blue-300">
+                    Paste HTML + CSS with {'{{tokens}}'} to Auto-Generate Schema
+                  </span>
+                </div>
+                <textarea
+                  rows={3}
+                  value={importRawHtml}
+                  onChange={(e) => setImportRawHtml(e.target.value)}
+                  className="w-full rounded border border-blue-200 bg-white p-2 font-mono text-[11px] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                />
+                <textarea
+                  rows={2}
+                  value={importRawCss}
+                  onChange={(e) => setImportRawCss(e.target.value)}
+                  className="w-full rounded border border-blue-200 bg-white p-2 font-mono text-[11px] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                />
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowImportHtml(false)}
+                    className="rounded px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={applyImportedHtmlSnippet}
+                    className="rounded bg-blue-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-blue-500"
+                  >
+                    Parse Tokens &amp; Populate Block
+                  </button>
+                </div>
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-3">
               <label className="space-y-1 font-semibold text-slate-700 dark:text-slate-200">
                 <span>Display Name</span>

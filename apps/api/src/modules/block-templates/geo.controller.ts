@@ -1,7 +1,14 @@
 import { Controller, Post, Body, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
 import { AuthService, type AuthenticatedPrincipal } from '@ai-news/auth';
 import { exportGeoStoryScenes, extensionForFormat } from '@ai-news/block-renderer';
-import { analyzeGeoJson, convexHullFeature, createBufferPolygon, s3Storage } from '@ai-news/media';
+import {
+  analyzeGeoJson,
+  convexHullFeature,
+  createBufferPolygon,
+  joinTabularToGeoJson,
+  s3Storage,
+} from '@ai-news/media';
+import { z } from 'zod';
 import { GeoAnalyzeRequestSchema, GeoRenderScenesRequestSchema } from '@ai-news/schemas';
 import { ValidationError, generateId } from '@ai-news/shared';
 import { NestAuthGuard, Principal, RequireScope } from '../../common/auth.guard';
@@ -34,6 +41,39 @@ export class GeoController {
       ...(bufferPolygon ? { bufferPolygon } : {}),
       ...(convexHull ? { convexHull } : {}),
     };
+  }
+
+  @Post('join')
+  @HttpCode(HttpStatus.OK)
+  @RequireScope('news:read')
+  joinTabular(@Body() body: unknown) {
+    const schema = z
+      .object({
+        rows: z.array(z.record(z.string(), z.unknown())).optional(),
+        csv: z.string().optional(),
+        regionKey: z.string().optional(),
+        valueKey: z.string().optional(),
+        latKey: z.string().optional(),
+        lngKey: z.string().optional(),
+        propertyName: z.string().optional(),
+        pointBufferKm: z.number().min(1).max(2000).optional(),
+        colorPalette: z.array(z.string()).min(2).max(12).optional(),
+      })
+      .refine((v) => (Array.isArray(v.rows) && v.rows.length > 0) || Boolean(v.csv?.trim()), {
+        message: 'Provide non-empty rows array or csv text.',
+      });
+
+    const parsed = schema.safeParse(body ?? {});
+    if (!parsed.success) {
+      throw new ValidationError(
+        `Invalid geo join request: ${parsed.error.issues
+          .map((e) => `${e.path.join('.')}: ${e.message}`)
+          .join(', ')}`,
+        parsed.error.issues
+      );
+    }
+
+    return joinTabularToGeoJson(parsed.data);
   }
 
   @Post('render-scenes')
