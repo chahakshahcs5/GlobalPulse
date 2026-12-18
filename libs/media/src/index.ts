@@ -24,6 +24,7 @@ export * from './maps/geo-math';
 export * from './maps/geo-visualization';
 export * from './maps/geo-svg-renderer';
 export * from './maps/natural-earth';
+export * from './maps/geo-joiner';
 export * from './timelines/timeline-renderer';
 export * from './diagrams/diagram-renderer';
 export * from './diff/visual-diff-renderer';

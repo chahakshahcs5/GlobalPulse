@@ -202,10 +202,16 @@ export type BlockTemplateBackground = z.infer<typeof BlockTemplateBackgroundSche
 export const BlockTemplateBrandSchema = z.object({
   name: z.string().max(160).optional(),
   logoUrl: z.string().url().optional(),
+  logoSvg: z.string().max(60000).optional(),
   accentColor: z.string().max(40).optional(),
+  primaryColor: z.string().max(40).optional(),
+  surfaceColor: z.string().max(40).optional(),
+  textColor: z.string().max(40).optional(),
   fontFamily: z.string().max(200).optional(),
+  fontUrls: z.array(z.string().url()).max(8).optional(),
   headerText: z.string().max(240).optional(),
   footerText: z.string().max(400).optional(),
+  watermarkText: z.string().max(120).optional(),
 });
 export type BlockTemplateBrand = z.infer<typeof BlockTemplateBrandSchema>;
 
@@ -219,6 +225,10 @@ export const BlockTemplateCanvasSchema = z.object({
   layout: z.enum(['stack', 'grid']).default('stack'),
   columns: z.number().int().min(1).max(6).default(1),
   deviceScaleFactor: z.number().min(1).max(3).default(2),
+  locale: z.string().min(2).max(32).optional(),
+  rtl: z.boolean().optional(),
+  bleedMm: z.number().min(0).max(25).optional(),
+  cropMarks: z.boolean().optional(),
   background: BlockTemplateBackgroundSchema.optional(),
   brand: BlockTemplateBrandSchema.optional(),
 });
@@ -301,6 +311,11 @@ export const TemplateExportFormatSchema = z.enum([
   'pdf',
   'svg',
   'json',
+  'mp4',
+  'webm',
+  'gif',
+  'pptx',
+  'docx',
 ]);
 export type TemplateExportFormat = z.infer<typeof TemplateExportFormatSchema>;
 
@@ -311,6 +326,7 @@ export const TemplateRenderRequestSchema = z.object({
   data: z.record(z.string(), z.unknown()).default({}),
   format: TemplateExportFormatSchema.default('png'),
   delivery: TemplateDeliveryModeSchema.default('binary'),
+  version: z.number().int().min(1).optional(),
   theme: z.enum(['light', 'dark']).optional(),
   width: z.number().int().min(240).max(4096).optional(),
   height: z.number().int().min(200).max(8192).nullable().optional(),
@@ -318,6 +334,14 @@ export const TemplateRenderRequestSchema = z.object({
   flattenClientBlocks: z.boolean().optional(),
   interactive: z.boolean().optional(),
   splitSlides: z.boolean().optional(),
+  brandId: z.string().min(1).max(120).optional(),
+  locale: z.string().min(2).max(32).optional(),
+  rtl: z.boolean().optional(),
+  bleedMm: z.number().min(0).max(25).optional(),
+  cropMarks: z.boolean().optional(),
+  skipCache: z.boolean().optional(),
+  fps: z.number().int().min(6).max(60).optional(),
+  durationMs: z.number().int().min(500).max(120000).optional(),
   filename: z.string().min(1).max(180).optional(),
   brand: BlockTemplateBrandSchema.partial().optional(),
 });
@@ -332,7 +356,16 @@ export const BlocksRenderRequestSchema = z.object({
   flattenClientBlocks: z.boolean().optional(),
   interactive: z.boolean().optional(),
   splitSlides: z.boolean().optional(),
+  brandId: z.string().min(1).max(120).optional(),
+  locale: z.string().min(2).max(32).optional(),
+  rtl: z.boolean().optional(),
+  bleedMm: z.number().min(0).max(25).optional(),
+  cropMarks: z.boolean().optional(),
+  skipCache: z.boolean().optional(),
+  fps: z.number().int().min(6).max(60).optional(),
+  durationMs: z.number().int().min(500).max(120000).optional(),
   filename: z.string().min(1).max(180).optional(),
+  brand: BlockTemplateBrandSchema.partial().optional(),
 });
 export type BlocksRenderRequest = z.infer<typeof BlocksRenderRequestSchema>;
 

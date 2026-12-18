@@ -30,3 +30,4 @@ export * from './custom-block.memory';
 export * from './citizen-tip.memory';
 export * from './story-embedding.memory';
 export * from './story-read.memory';
+export * from './studio-platform.memory';

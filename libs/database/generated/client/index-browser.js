@@ -825,6 +825,91 @@ exports.Prisma.StoryReadScalarFieldEnum = {
   readAt: 'readAt'
 };
 
+exports.Prisma.StudioBrandKitScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  name: 'name',
+  description: 'description',
+  visibility: 'visibility',
+  organizationId: 'organizationId',
+  createdBy: 'createdBy',
+  brand: 'brand',
+  locale: 'locale',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.StudioApiKeyScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  keyPrefix: 'keyPrefix',
+  keyHash: 'keyHash',
+  role: 'role',
+  organizationId: 'organizationId',
+  createdBy: 'createdBy',
+  scopes: 'scopes',
+  allowedTemplates: 'allowedTemplates',
+  rateLimitPerMin: 'rateLimitPerMin',
+  lastUsedAt: 'lastUsedAt',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.StudioVersionSnapshotScalarFieldEnum = {
+  id: 'id',
+  resourceType: 'resourceType',
+  resourceId: 'resourceId',
+  version: 'version',
+  snapshot: 'snapshot',
+  createdBy: 'createdBy',
+  changelog: 'changelog',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.StudioRenderJobScalarFieldEnum = {
+  id: 'id',
+  idempotencyKey: 'idempotencyKey',
+  organizationId: 'organizationId',
+  createdBy: 'createdBy',
+  status: 'status',
+  items: 'items',
+  results: 'results',
+  webhookUrl: 'webhookUrl',
+  webhookSecret: 'webhookSecret',
+  webhookDeliveredAt: 'webhookDeliveredAt',
+  totalCount: 'totalCount',
+  completedCount: 'completedCount',
+  failedCount: 'failedCount',
+  error: 'error',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.StudioDataSourceScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  visibility: 'visibility',
+  organizationId: 'organizationId',
+  createdBy: 'createdBy',
+  sourceType: 'sourceType',
+  url: 'url',
+  headers: 'headers',
+  mapping: 'mapping',
+  ttlSeconds: 'ttlSeconds',
+  scheduleCron: 'scheduleCron',
+  targetTemplateId: 'targetTemplateId',
+  targetFormat: 'targetFormat',
+  webhookUrl: 'webhookUrl',
+  lastFetchedAt: 'lastFetchedAt',
+  lastData: 'lastData',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1382,6 +1467,63 @@ exports.Prisma.StoryReadOrderByRelevanceFieldEnum = {
   storyId: 'storyId',
   monthKey: 'monthKey'
 };
+
+exports.Prisma.StudioBrandKitOrderByRelevanceFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  name: 'name',
+  description: 'description',
+  visibility: 'visibility',
+  organizationId: 'organizationId',
+  createdBy: 'createdBy'
+};
+
+exports.Prisma.StudioApiKeyOrderByRelevanceFieldEnum = {
+  id: 'id',
+  name: 'name',
+  keyPrefix: 'keyPrefix',
+  keyHash: 'keyHash',
+  role: 'role',
+  organizationId: 'organizationId',
+  createdBy: 'createdBy',
+  scopes: 'scopes',
+  allowedTemplates: 'allowedTemplates'
+};
+
+exports.Prisma.StudioVersionSnapshotOrderByRelevanceFieldEnum = {
+  id: 'id',
+  resourceType: 'resourceType',
+  resourceId: 'resourceId',
+  createdBy: 'createdBy',
+  changelog: 'changelog'
+};
+
+exports.Prisma.StudioRenderJobOrderByRelevanceFieldEnum = {
+  id: 'id',
+  idempotencyKey: 'idempotencyKey',
+  organizationId: 'organizationId',
+  createdBy: 'createdBy',
+  status: 'status',
+  webhookUrl: 'webhookUrl',
+  webhookSecret: 'webhookSecret',
+  error: 'error'
+};
+
+exports.Prisma.StudioDataSourceOrderByRelevanceFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  visibility: 'visibility',
+  organizationId: 'organizationId',
+  createdBy: 'createdBy',
+  sourceType: 'sourceType',
+  url: 'url',
+  scheduleCron: 'scheduleCron',
+  targetTemplateId: 'targetTemplateId',
+  targetFormat: 'targetFormat',
+  webhookUrl: 'webhookUrl',
+  lastError: 'lastError'
+};
 exports.StoryStatus = exports.$Enums.StoryStatus = {
   DRAFT: 'DRAFT',
   IN_REVIEW: 'IN_REVIEW',
@@ -1509,7 +1651,12 @@ exports.Prisma.ModelName = {
   SourceCorrection: 'SourceCorrection',
   CitizenTip: 'CitizenTip',
   StoryEmbedding: 'StoryEmbedding',
-  StoryRead: 'StoryRead'
+  StoryRead: 'StoryRead',
+  StudioBrandKit: 'StudioBrandKit',
+  StudioApiKey: 'StudioApiKey',
+  StudioVersionSnapshot: 'StudioVersionSnapshot',
+  StudioRenderJob: 'StudioRenderJob',
+  StudioDataSource: 'StudioDataSource'
 };
 
 /**

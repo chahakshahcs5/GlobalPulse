@@ -274,6 +274,31 @@ export type StoryEmbedding = $Result.DefaultSelection<Prisma.$StoryEmbeddingPayl
  * 
  */
 export type StoryRead = $Result.DefaultSelection<Prisma.$StoryReadPayload>
+/**
+ * Model StudioBrandKit
+ * 
+ */
+export type StudioBrandKit = $Result.DefaultSelection<Prisma.$StudioBrandKitPayload>
+/**
+ * Model StudioApiKey
+ * 
+ */
+export type StudioApiKey = $Result.DefaultSelection<Prisma.$StudioApiKeyPayload>
+/**
+ * Model StudioVersionSnapshot
+ * 
+ */
+export type StudioVersionSnapshot = $Result.DefaultSelection<Prisma.$StudioVersionSnapshotPayload>
+/**
+ * Model StudioRenderJob
+ * 
+ */
+export type StudioRenderJob = $Result.DefaultSelection<Prisma.$StudioRenderJobPayload>
+/**
+ * Model StudioDataSource
+ * 
+ */
+export type StudioDataSource = $Result.DefaultSelection<Prisma.$StudioDataSourcePayload>
 
 /**
  * Enums
@@ -1007,6 +1032,56 @@ export class PrismaClient<
     * ```
     */
   get storyRead(): Prisma.StoryReadDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.studioBrandKit`: Exposes CRUD operations for the **StudioBrandKit** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more StudioBrandKits
+    * const studioBrandKits = await prisma.studioBrandKit.findMany()
+    * ```
+    */
+  get studioBrandKit(): Prisma.StudioBrandKitDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.studioApiKey`: Exposes CRUD operations for the **StudioApiKey** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more StudioApiKeys
+    * const studioApiKeys = await prisma.studioApiKey.findMany()
+    * ```
+    */
+  get studioApiKey(): Prisma.StudioApiKeyDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.studioVersionSnapshot`: Exposes CRUD operations for the **StudioVersionSnapshot** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more StudioVersionSnapshots
+    * const studioVersionSnapshots = await prisma.studioVersionSnapshot.findMany()
+    * ```
+    */
+  get studioVersionSnapshot(): Prisma.StudioVersionSnapshotDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.studioRenderJob`: Exposes CRUD operations for the **StudioRenderJob** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more StudioRenderJobs
+    * const studioRenderJobs = await prisma.studioRenderJob.findMany()
+    * ```
+    */
+  get studioRenderJob(): Prisma.StudioRenderJobDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.studioDataSource`: Exposes CRUD operations for the **StudioDataSource** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more StudioDataSources
+    * const studioDataSources = await prisma.studioDataSource.findMany()
+    * ```
+    */
+  get studioDataSource(): Prisma.StudioDataSourceDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1496,7 +1571,12 @@ export namespace Prisma {
     SourceCorrection: 'SourceCorrection',
     CitizenTip: 'CitizenTip',
     StoryEmbedding: 'StoryEmbedding',
-    StoryRead: 'StoryRead'
+    StoryRead: 'StoryRead',
+    StudioBrandKit: 'StudioBrandKit',
+    StudioApiKey: 'StudioApiKey',
+    StudioVersionSnapshot: 'StudioVersionSnapshot',
+    StudioRenderJob: 'StudioRenderJob',
+    StudioDataSource: 'StudioDataSource'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1515,7 +1595,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "organization" | "user" | "event" | "story" | "storyVersion" | "storyBlock" | "topic" | "entity" | "publisher" | "source" | "citation" | "idempotencyRecord" | "auditLog" | "comment" | "storyReaction" | "bookmark" | "editorialNotification" | "storyCluster" | "liveblogEntry" | "newsletterSubscription" | "newsletterDigest" | "storyCollection" | "webhookSubscription" | "webhookDispatchLog" | "storyProvenance" | "readingProgress" | "followRelationship" | "factCheck" | "storyShare" | "blockVariant" | "customBlock" | "blockTemplate" | "liveFeed" | "pollVote" | "category" | "navTab" | "storyClaim" | "evidence" | "storyTimelineEvent" | "editorialPerspective" | "knowledgeEdge" | "alertRule" | "alertTrigger" | "ingestionFeed" | "ingestionItem" | "sourceCorrection" | "citizenTip" | "storyEmbedding" | "storyRead"
+      modelProps: "organization" | "user" | "event" | "story" | "storyVersion" | "storyBlock" | "topic" | "entity" | "publisher" | "source" | "citation" | "idempotencyRecord" | "auditLog" | "comment" | "storyReaction" | "bookmark" | "editorialNotification" | "storyCluster" | "liveblogEntry" | "newsletterSubscription" | "newsletterDigest" | "storyCollection" | "webhookSubscription" | "webhookDispatchLog" | "storyProvenance" | "readingProgress" | "followRelationship" | "factCheck" | "storyShare" | "blockVariant" | "customBlock" | "blockTemplate" | "liveFeed" | "pollVote" | "category" | "navTab" | "storyClaim" | "evidence" | "storyTimelineEvent" | "editorialPerspective" | "knowledgeEdge" | "alertRule" | "alertTrigger" | "ingestionFeed" | "ingestionItem" | "sourceCorrection" | "citizenTip" | "storyEmbedding" | "storyRead" | "studioBrandKit" | "studioApiKey" | "studioVersionSnapshot" | "studioRenderJob" | "studioDataSource"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -5145,6 +5225,376 @@ export namespace Prisma {
           }
         }
       }
+      StudioBrandKit: {
+        payload: Prisma.$StudioBrandKitPayload<ExtArgs>
+        fields: Prisma.StudioBrandKitFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.StudioBrandKitFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioBrandKitPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.StudioBrandKitFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioBrandKitPayload>
+          }
+          findFirst: {
+            args: Prisma.StudioBrandKitFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioBrandKitPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.StudioBrandKitFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioBrandKitPayload>
+          }
+          findMany: {
+            args: Prisma.StudioBrandKitFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioBrandKitPayload>[]
+          }
+          create: {
+            args: Prisma.StudioBrandKitCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioBrandKitPayload>
+          }
+          createMany: {
+            args: Prisma.StudioBrandKitCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.StudioBrandKitCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioBrandKitPayload>[]
+          }
+          delete: {
+            args: Prisma.StudioBrandKitDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioBrandKitPayload>
+          }
+          update: {
+            args: Prisma.StudioBrandKitUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioBrandKitPayload>
+          }
+          deleteMany: {
+            args: Prisma.StudioBrandKitDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.StudioBrandKitUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.StudioBrandKitUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioBrandKitPayload>[]
+          }
+          upsert: {
+            args: Prisma.StudioBrandKitUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioBrandKitPayload>
+          }
+          aggregate: {
+            args: Prisma.StudioBrandKitAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateStudioBrandKit>
+          }
+          groupBy: {
+            args: Prisma.StudioBrandKitGroupByArgs<ExtArgs>
+            result: $Utils.Optional<StudioBrandKitGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.StudioBrandKitCountArgs<ExtArgs>
+            result: $Utils.Optional<StudioBrandKitCountAggregateOutputType> | number
+          }
+        }
+      }
+      StudioApiKey: {
+        payload: Prisma.$StudioApiKeyPayload<ExtArgs>
+        fields: Prisma.StudioApiKeyFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.StudioApiKeyFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioApiKeyPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.StudioApiKeyFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioApiKeyPayload>
+          }
+          findFirst: {
+            args: Prisma.StudioApiKeyFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioApiKeyPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.StudioApiKeyFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioApiKeyPayload>
+          }
+          findMany: {
+            args: Prisma.StudioApiKeyFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioApiKeyPayload>[]
+          }
+          create: {
+            args: Prisma.StudioApiKeyCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioApiKeyPayload>
+          }
+          createMany: {
+            args: Prisma.StudioApiKeyCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.StudioApiKeyCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioApiKeyPayload>[]
+          }
+          delete: {
+            args: Prisma.StudioApiKeyDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioApiKeyPayload>
+          }
+          update: {
+            args: Prisma.StudioApiKeyUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioApiKeyPayload>
+          }
+          deleteMany: {
+            args: Prisma.StudioApiKeyDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.StudioApiKeyUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.StudioApiKeyUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioApiKeyPayload>[]
+          }
+          upsert: {
+            args: Prisma.StudioApiKeyUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioApiKeyPayload>
+          }
+          aggregate: {
+            args: Prisma.StudioApiKeyAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateStudioApiKey>
+          }
+          groupBy: {
+            args: Prisma.StudioApiKeyGroupByArgs<ExtArgs>
+            result: $Utils.Optional<StudioApiKeyGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.StudioApiKeyCountArgs<ExtArgs>
+            result: $Utils.Optional<StudioApiKeyCountAggregateOutputType> | number
+          }
+        }
+      }
+      StudioVersionSnapshot: {
+        payload: Prisma.$StudioVersionSnapshotPayload<ExtArgs>
+        fields: Prisma.StudioVersionSnapshotFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.StudioVersionSnapshotFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioVersionSnapshotPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.StudioVersionSnapshotFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioVersionSnapshotPayload>
+          }
+          findFirst: {
+            args: Prisma.StudioVersionSnapshotFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioVersionSnapshotPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.StudioVersionSnapshotFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioVersionSnapshotPayload>
+          }
+          findMany: {
+            args: Prisma.StudioVersionSnapshotFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioVersionSnapshotPayload>[]
+          }
+          create: {
+            args: Prisma.StudioVersionSnapshotCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioVersionSnapshotPayload>
+          }
+          createMany: {
+            args: Prisma.StudioVersionSnapshotCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.StudioVersionSnapshotCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioVersionSnapshotPayload>[]
+          }
+          delete: {
+            args: Prisma.StudioVersionSnapshotDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioVersionSnapshotPayload>
+          }
+          update: {
+            args: Prisma.StudioVersionSnapshotUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioVersionSnapshotPayload>
+          }
+          deleteMany: {
+            args: Prisma.StudioVersionSnapshotDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.StudioVersionSnapshotUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.StudioVersionSnapshotUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioVersionSnapshotPayload>[]
+          }
+          upsert: {
+            args: Prisma.StudioVersionSnapshotUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioVersionSnapshotPayload>
+          }
+          aggregate: {
+            args: Prisma.StudioVersionSnapshotAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateStudioVersionSnapshot>
+          }
+          groupBy: {
+            args: Prisma.StudioVersionSnapshotGroupByArgs<ExtArgs>
+            result: $Utils.Optional<StudioVersionSnapshotGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.StudioVersionSnapshotCountArgs<ExtArgs>
+            result: $Utils.Optional<StudioVersionSnapshotCountAggregateOutputType> | number
+          }
+        }
+      }
+      StudioRenderJob: {
+        payload: Prisma.$StudioRenderJobPayload<ExtArgs>
+        fields: Prisma.StudioRenderJobFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.StudioRenderJobFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioRenderJobPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.StudioRenderJobFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioRenderJobPayload>
+          }
+          findFirst: {
+            args: Prisma.StudioRenderJobFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioRenderJobPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.StudioRenderJobFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioRenderJobPayload>
+          }
+          findMany: {
+            args: Prisma.StudioRenderJobFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioRenderJobPayload>[]
+          }
+          create: {
+            args: Prisma.StudioRenderJobCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioRenderJobPayload>
+          }
+          createMany: {
+            args: Prisma.StudioRenderJobCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.StudioRenderJobCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioRenderJobPayload>[]
+          }
+          delete: {
+            args: Prisma.StudioRenderJobDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioRenderJobPayload>
+          }
+          update: {
+            args: Prisma.StudioRenderJobUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioRenderJobPayload>
+          }
+          deleteMany: {
+            args: Prisma.StudioRenderJobDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.StudioRenderJobUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.StudioRenderJobUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioRenderJobPayload>[]
+          }
+          upsert: {
+            args: Prisma.StudioRenderJobUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioRenderJobPayload>
+          }
+          aggregate: {
+            args: Prisma.StudioRenderJobAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateStudioRenderJob>
+          }
+          groupBy: {
+            args: Prisma.StudioRenderJobGroupByArgs<ExtArgs>
+            result: $Utils.Optional<StudioRenderJobGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.StudioRenderJobCountArgs<ExtArgs>
+            result: $Utils.Optional<StudioRenderJobCountAggregateOutputType> | number
+          }
+        }
+      }
+      StudioDataSource: {
+        payload: Prisma.$StudioDataSourcePayload<ExtArgs>
+        fields: Prisma.StudioDataSourceFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.StudioDataSourceFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioDataSourcePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.StudioDataSourceFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioDataSourcePayload>
+          }
+          findFirst: {
+            args: Prisma.StudioDataSourceFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioDataSourcePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.StudioDataSourceFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioDataSourcePayload>
+          }
+          findMany: {
+            args: Prisma.StudioDataSourceFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioDataSourcePayload>[]
+          }
+          create: {
+            args: Prisma.StudioDataSourceCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioDataSourcePayload>
+          }
+          createMany: {
+            args: Prisma.StudioDataSourceCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.StudioDataSourceCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioDataSourcePayload>[]
+          }
+          delete: {
+            args: Prisma.StudioDataSourceDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioDataSourcePayload>
+          }
+          update: {
+            args: Prisma.StudioDataSourceUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioDataSourcePayload>
+          }
+          deleteMany: {
+            args: Prisma.StudioDataSourceDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.StudioDataSourceUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.StudioDataSourceUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioDataSourcePayload>[]
+          }
+          upsert: {
+            args: Prisma.StudioDataSourceUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StudioDataSourcePayload>
+          }
+          aggregate: {
+            args: Prisma.StudioDataSourceAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateStudioDataSource>
+          }
+          groupBy: {
+            args: Prisma.StudioDataSourceGroupByArgs<ExtArgs>
+            result: $Utils.Optional<StudioDataSourceGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.StudioDataSourceCountArgs<ExtArgs>
+            result: $Utils.Optional<StudioDataSourceCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -5290,6 +5740,11 @@ export namespace Prisma {
     citizenTip?: CitizenTipOmit
     storyEmbedding?: StoryEmbeddingOmit
     storyRead?: StoryReadOmit
+    studioBrandKit?: StudioBrandKitOmit
+    studioApiKey?: StudioApiKeyOmit
+    studioVersionSnapshot?: StudioVersionSnapshotOmit
+    studioRenderJob?: StudioRenderJobOmit
+    studioDataSource?: StudioDataSourceOmit
   }
 
   /* Types for Logging */
@@ -61707,6 +62162,5670 @@ export namespace Prisma {
 
 
   /**
+   * Model StudioBrandKit
+   */
+
+  export type AggregateStudioBrandKit = {
+    _count: StudioBrandKitCountAggregateOutputType | null
+    _min: StudioBrandKitMinAggregateOutputType | null
+    _max: StudioBrandKitMaxAggregateOutputType | null
+  }
+
+  export type StudioBrandKitMinAggregateOutputType = {
+    id: string | null
+    slug: string | null
+    name: string | null
+    description: string | null
+    visibility: string | null
+    organizationId: string | null
+    createdBy: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type StudioBrandKitMaxAggregateOutputType = {
+    id: string | null
+    slug: string | null
+    name: string | null
+    description: string | null
+    visibility: string | null
+    organizationId: string | null
+    createdBy: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type StudioBrandKitCountAggregateOutputType = {
+    id: number
+    slug: number
+    name: number
+    description: number
+    visibility: number
+    organizationId: number
+    createdBy: number
+    brand: number
+    locale: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type StudioBrandKitMinAggregateInputType = {
+    id?: true
+    slug?: true
+    name?: true
+    description?: true
+    visibility?: true
+    organizationId?: true
+    createdBy?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type StudioBrandKitMaxAggregateInputType = {
+    id?: true
+    slug?: true
+    name?: true
+    description?: true
+    visibility?: true
+    organizationId?: true
+    createdBy?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type StudioBrandKitCountAggregateInputType = {
+    id?: true
+    slug?: true
+    name?: true
+    description?: true
+    visibility?: true
+    organizationId?: true
+    createdBy?: true
+    brand?: true
+    locale?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type StudioBrandKitAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StudioBrandKit to aggregate.
+     */
+    where?: StudioBrandKitWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioBrandKits to fetch.
+     */
+    orderBy?: StudioBrandKitOrderByWithRelationInput | StudioBrandKitOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: StudioBrandKitWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioBrandKits from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioBrandKits.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned StudioBrandKits
+    **/
+    _count?: true | StudioBrandKitCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: StudioBrandKitMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: StudioBrandKitMaxAggregateInputType
+  }
+
+  export type GetStudioBrandKitAggregateType<T extends StudioBrandKitAggregateArgs> = {
+        [P in keyof T & keyof AggregateStudioBrandKit]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateStudioBrandKit[P]>
+      : GetScalarType<T[P], AggregateStudioBrandKit[P]>
+  }
+
+
+
+
+  export type StudioBrandKitGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StudioBrandKitWhereInput
+    orderBy?: StudioBrandKitOrderByWithAggregationInput | StudioBrandKitOrderByWithAggregationInput[]
+    by: StudioBrandKitScalarFieldEnum[] | StudioBrandKitScalarFieldEnum
+    having?: StudioBrandKitScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: StudioBrandKitCountAggregateInputType | true
+    _min?: StudioBrandKitMinAggregateInputType
+    _max?: StudioBrandKitMaxAggregateInputType
+  }
+
+  export type StudioBrandKitGroupByOutputType = {
+    id: string
+    slug: string
+    name: string
+    description: string
+    visibility: string
+    organizationId: string | null
+    createdBy: string
+    brand: JsonValue
+    locale: JsonValue | null
+    createdAt: Date
+    updatedAt: Date
+    _count: StudioBrandKitCountAggregateOutputType | null
+    _min: StudioBrandKitMinAggregateOutputType | null
+    _max: StudioBrandKitMaxAggregateOutputType | null
+  }
+
+  type GetStudioBrandKitGroupByPayload<T extends StudioBrandKitGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<StudioBrandKitGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof StudioBrandKitGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], StudioBrandKitGroupByOutputType[P]>
+            : GetScalarType<T[P], StudioBrandKitGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type StudioBrandKitSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    slug?: boolean
+    name?: boolean
+    description?: boolean
+    visibility?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    brand?: boolean
+    locale?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["studioBrandKit"]>
+
+  export type StudioBrandKitSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    slug?: boolean
+    name?: boolean
+    description?: boolean
+    visibility?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    brand?: boolean
+    locale?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["studioBrandKit"]>
+
+  export type StudioBrandKitSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    slug?: boolean
+    name?: boolean
+    description?: boolean
+    visibility?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    brand?: boolean
+    locale?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["studioBrandKit"]>
+
+  export type StudioBrandKitSelectScalar = {
+    id?: boolean
+    slug?: boolean
+    name?: boolean
+    description?: boolean
+    visibility?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    brand?: boolean
+    locale?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type StudioBrandKitOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "slug" | "name" | "description" | "visibility" | "organizationId" | "createdBy" | "brand" | "locale" | "createdAt" | "updatedAt", ExtArgs["result"]["studioBrandKit"]>
+
+  export type $StudioBrandKitPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "StudioBrandKit"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      slug: string
+      name: string
+      description: string
+      visibility: string
+      organizationId: string | null
+      createdBy: string
+      brand: Prisma.JsonValue
+      locale: Prisma.JsonValue | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["studioBrandKit"]>
+    composites: {}
+  }
+
+  type StudioBrandKitGetPayload<S extends boolean | null | undefined | StudioBrandKitDefaultArgs> = $Result.GetResult<Prisma.$StudioBrandKitPayload, S>
+
+  type StudioBrandKitCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<StudioBrandKitFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: StudioBrandKitCountAggregateInputType | true
+    }
+
+  export interface StudioBrandKitDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['StudioBrandKit'], meta: { name: 'StudioBrandKit' } }
+    /**
+     * Find zero or one StudioBrandKit that matches the filter.
+     * @param {StudioBrandKitFindUniqueArgs} args - Arguments to find a StudioBrandKit
+     * @example
+     * // Get one StudioBrandKit
+     * const studioBrandKit = await prisma.studioBrandKit.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends StudioBrandKitFindUniqueArgs>(args: SelectSubset<T, StudioBrandKitFindUniqueArgs<ExtArgs>>): Prisma__StudioBrandKitClient<$Result.GetResult<Prisma.$StudioBrandKitPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one StudioBrandKit that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {StudioBrandKitFindUniqueOrThrowArgs} args - Arguments to find a StudioBrandKit
+     * @example
+     * // Get one StudioBrandKit
+     * const studioBrandKit = await prisma.studioBrandKit.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends StudioBrandKitFindUniqueOrThrowArgs>(args: SelectSubset<T, StudioBrandKitFindUniqueOrThrowArgs<ExtArgs>>): Prisma__StudioBrandKitClient<$Result.GetResult<Prisma.$StudioBrandKitPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StudioBrandKit that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioBrandKitFindFirstArgs} args - Arguments to find a StudioBrandKit
+     * @example
+     * // Get one StudioBrandKit
+     * const studioBrandKit = await prisma.studioBrandKit.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends StudioBrandKitFindFirstArgs>(args?: SelectSubset<T, StudioBrandKitFindFirstArgs<ExtArgs>>): Prisma__StudioBrandKitClient<$Result.GetResult<Prisma.$StudioBrandKitPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StudioBrandKit that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioBrandKitFindFirstOrThrowArgs} args - Arguments to find a StudioBrandKit
+     * @example
+     * // Get one StudioBrandKit
+     * const studioBrandKit = await prisma.studioBrandKit.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends StudioBrandKitFindFirstOrThrowArgs>(args?: SelectSubset<T, StudioBrandKitFindFirstOrThrowArgs<ExtArgs>>): Prisma__StudioBrandKitClient<$Result.GetResult<Prisma.$StudioBrandKitPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more StudioBrandKits that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioBrandKitFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all StudioBrandKits
+     * const studioBrandKits = await prisma.studioBrandKit.findMany()
+     * 
+     * // Get first 10 StudioBrandKits
+     * const studioBrandKits = await prisma.studioBrandKit.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const studioBrandKitWithIdOnly = await prisma.studioBrandKit.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends StudioBrandKitFindManyArgs>(args?: SelectSubset<T, StudioBrandKitFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StudioBrandKitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a StudioBrandKit.
+     * @param {StudioBrandKitCreateArgs} args - Arguments to create a StudioBrandKit.
+     * @example
+     * // Create one StudioBrandKit
+     * const StudioBrandKit = await prisma.studioBrandKit.create({
+     *   data: {
+     *     // ... data to create a StudioBrandKit
+     *   }
+     * })
+     * 
+     */
+    create<T extends StudioBrandKitCreateArgs>(args: SelectSubset<T, StudioBrandKitCreateArgs<ExtArgs>>): Prisma__StudioBrandKitClient<$Result.GetResult<Prisma.$StudioBrandKitPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many StudioBrandKits.
+     * @param {StudioBrandKitCreateManyArgs} args - Arguments to create many StudioBrandKits.
+     * @example
+     * // Create many StudioBrandKits
+     * const studioBrandKit = await prisma.studioBrandKit.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends StudioBrandKitCreateManyArgs>(args?: SelectSubset<T, StudioBrandKitCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many StudioBrandKits and returns the data saved in the database.
+     * @param {StudioBrandKitCreateManyAndReturnArgs} args - Arguments to create many StudioBrandKits.
+     * @example
+     * // Create many StudioBrandKits
+     * const studioBrandKit = await prisma.studioBrandKit.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many StudioBrandKits and only return the `id`
+     * const studioBrandKitWithIdOnly = await prisma.studioBrandKit.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends StudioBrandKitCreateManyAndReturnArgs>(args?: SelectSubset<T, StudioBrandKitCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StudioBrandKitPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a StudioBrandKit.
+     * @param {StudioBrandKitDeleteArgs} args - Arguments to delete one StudioBrandKit.
+     * @example
+     * // Delete one StudioBrandKit
+     * const StudioBrandKit = await prisma.studioBrandKit.delete({
+     *   where: {
+     *     // ... filter to delete one StudioBrandKit
+     *   }
+     * })
+     * 
+     */
+    delete<T extends StudioBrandKitDeleteArgs>(args: SelectSubset<T, StudioBrandKitDeleteArgs<ExtArgs>>): Prisma__StudioBrandKitClient<$Result.GetResult<Prisma.$StudioBrandKitPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one StudioBrandKit.
+     * @param {StudioBrandKitUpdateArgs} args - Arguments to update one StudioBrandKit.
+     * @example
+     * // Update one StudioBrandKit
+     * const studioBrandKit = await prisma.studioBrandKit.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends StudioBrandKitUpdateArgs>(args: SelectSubset<T, StudioBrandKitUpdateArgs<ExtArgs>>): Prisma__StudioBrandKitClient<$Result.GetResult<Prisma.$StudioBrandKitPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more StudioBrandKits.
+     * @param {StudioBrandKitDeleteManyArgs} args - Arguments to filter StudioBrandKits to delete.
+     * @example
+     * // Delete a few StudioBrandKits
+     * const { count } = await prisma.studioBrandKit.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends StudioBrandKitDeleteManyArgs>(args?: SelectSubset<T, StudioBrandKitDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StudioBrandKits.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioBrandKitUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many StudioBrandKits
+     * const studioBrandKit = await prisma.studioBrandKit.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends StudioBrandKitUpdateManyArgs>(args: SelectSubset<T, StudioBrandKitUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StudioBrandKits and returns the data updated in the database.
+     * @param {StudioBrandKitUpdateManyAndReturnArgs} args - Arguments to update many StudioBrandKits.
+     * @example
+     * // Update many StudioBrandKits
+     * const studioBrandKit = await prisma.studioBrandKit.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more StudioBrandKits and only return the `id`
+     * const studioBrandKitWithIdOnly = await prisma.studioBrandKit.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends StudioBrandKitUpdateManyAndReturnArgs>(args: SelectSubset<T, StudioBrandKitUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StudioBrandKitPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one StudioBrandKit.
+     * @param {StudioBrandKitUpsertArgs} args - Arguments to update or create a StudioBrandKit.
+     * @example
+     * // Update or create a StudioBrandKit
+     * const studioBrandKit = await prisma.studioBrandKit.upsert({
+     *   create: {
+     *     // ... data to create a StudioBrandKit
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the StudioBrandKit we want to update
+     *   }
+     * })
+     */
+    upsert<T extends StudioBrandKitUpsertArgs>(args: SelectSubset<T, StudioBrandKitUpsertArgs<ExtArgs>>): Prisma__StudioBrandKitClient<$Result.GetResult<Prisma.$StudioBrandKitPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of StudioBrandKits.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioBrandKitCountArgs} args - Arguments to filter StudioBrandKits to count.
+     * @example
+     * // Count the number of StudioBrandKits
+     * const count = await prisma.studioBrandKit.count({
+     *   where: {
+     *     // ... the filter for the StudioBrandKits we want to count
+     *   }
+     * })
+    **/
+    count<T extends StudioBrandKitCountArgs>(
+      args?: Subset<T, StudioBrandKitCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], StudioBrandKitCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a StudioBrandKit.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioBrandKitAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends StudioBrandKitAggregateArgs>(args: Subset<T, StudioBrandKitAggregateArgs>): Prisma.PrismaPromise<GetStudioBrandKitAggregateType<T>>
+
+    /**
+     * Group by StudioBrandKit.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioBrandKitGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends StudioBrandKitGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: StudioBrandKitGroupByArgs['orderBy'] }
+        : { orderBy?: StudioBrandKitGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, StudioBrandKitGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetStudioBrandKitGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the StudioBrandKit model
+   */
+  readonly fields: StudioBrandKitFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for StudioBrandKit.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__StudioBrandKitClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the StudioBrandKit model
+   */
+  interface StudioBrandKitFieldRefs {
+    readonly id: FieldRef<"StudioBrandKit", 'String'>
+    readonly slug: FieldRef<"StudioBrandKit", 'String'>
+    readonly name: FieldRef<"StudioBrandKit", 'String'>
+    readonly description: FieldRef<"StudioBrandKit", 'String'>
+    readonly visibility: FieldRef<"StudioBrandKit", 'String'>
+    readonly organizationId: FieldRef<"StudioBrandKit", 'String'>
+    readonly createdBy: FieldRef<"StudioBrandKit", 'String'>
+    readonly brand: FieldRef<"StudioBrandKit", 'Json'>
+    readonly locale: FieldRef<"StudioBrandKit", 'Json'>
+    readonly createdAt: FieldRef<"StudioBrandKit", 'DateTime'>
+    readonly updatedAt: FieldRef<"StudioBrandKit", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * StudioBrandKit findUnique
+   */
+  export type StudioBrandKitFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioBrandKit
+     */
+    select?: StudioBrandKitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioBrandKit
+     */
+    omit?: StudioBrandKitOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioBrandKit to fetch.
+     */
+    where: StudioBrandKitWhereUniqueInput
+  }
+
+  /**
+   * StudioBrandKit findUniqueOrThrow
+   */
+  export type StudioBrandKitFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioBrandKit
+     */
+    select?: StudioBrandKitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioBrandKit
+     */
+    omit?: StudioBrandKitOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioBrandKit to fetch.
+     */
+    where: StudioBrandKitWhereUniqueInput
+  }
+
+  /**
+   * StudioBrandKit findFirst
+   */
+  export type StudioBrandKitFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioBrandKit
+     */
+    select?: StudioBrandKitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioBrandKit
+     */
+    omit?: StudioBrandKitOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioBrandKit to fetch.
+     */
+    where?: StudioBrandKitWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioBrandKits to fetch.
+     */
+    orderBy?: StudioBrandKitOrderByWithRelationInput | StudioBrandKitOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StudioBrandKits.
+     */
+    cursor?: StudioBrandKitWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioBrandKits from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioBrandKits.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StudioBrandKits.
+     */
+    distinct?: StudioBrandKitScalarFieldEnum | StudioBrandKitScalarFieldEnum[]
+  }
+
+  /**
+   * StudioBrandKit findFirstOrThrow
+   */
+  export type StudioBrandKitFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioBrandKit
+     */
+    select?: StudioBrandKitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioBrandKit
+     */
+    omit?: StudioBrandKitOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioBrandKit to fetch.
+     */
+    where?: StudioBrandKitWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioBrandKits to fetch.
+     */
+    orderBy?: StudioBrandKitOrderByWithRelationInput | StudioBrandKitOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StudioBrandKits.
+     */
+    cursor?: StudioBrandKitWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioBrandKits from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioBrandKits.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StudioBrandKits.
+     */
+    distinct?: StudioBrandKitScalarFieldEnum | StudioBrandKitScalarFieldEnum[]
+  }
+
+  /**
+   * StudioBrandKit findMany
+   */
+  export type StudioBrandKitFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioBrandKit
+     */
+    select?: StudioBrandKitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioBrandKit
+     */
+    omit?: StudioBrandKitOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioBrandKits to fetch.
+     */
+    where?: StudioBrandKitWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioBrandKits to fetch.
+     */
+    orderBy?: StudioBrandKitOrderByWithRelationInput | StudioBrandKitOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing StudioBrandKits.
+     */
+    cursor?: StudioBrandKitWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioBrandKits from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioBrandKits.
+     */
+    skip?: number
+    distinct?: StudioBrandKitScalarFieldEnum | StudioBrandKitScalarFieldEnum[]
+  }
+
+  /**
+   * StudioBrandKit create
+   */
+  export type StudioBrandKitCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioBrandKit
+     */
+    select?: StudioBrandKitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioBrandKit
+     */
+    omit?: StudioBrandKitOmit<ExtArgs> | null
+    /**
+     * The data needed to create a StudioBrandKit.
+     */
+    data: XOR<StudioBrandKitCreateInput, StudioBrandKitUncheckedCreateInput>
+  }
+
+  /**
+   * StudioBrandKit createMany
+   */
+  export type StudioBrandKitCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many StudioBrandKits.
+     */
+    data: StudioBrandKitCreateManyInput | StudioBrandKitCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StudioBrandKit createManyAndReturn
+   */
+  export type StudioBrandKitCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioBrandKit
+     */
+    select?: StudioBrandKitSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioBrandKit
+     */
+    omit?: StudioBrandKitOmit<ExtArgs> | null
+    /**
+     * The data used to create many StudioBrandKits.
+     */
+    data: StudioBrandKitCreateManyInput | StudioBrandKitCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StudioBrandKit update
+   */
+  export type StudioBrandKitUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioBrandKit
+     */
+    select?: StudioBrandKitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioBrandKit
+     */
+    omit?: StudioBrandKitOmit<ExtArgs> | null
+    /**
+     * The data needed to update a StudioBrandKit.
+     */
+    data: XOR<StudioBrandKitUpdateInput, StudioBrandKitUncheckedUpdateInput>
+    /**
+     * Choose, which StudioBrandKit to update.
+     */
+    where: StudioBrandKitWhereUniqueInput
+  }
+
+  /**
+   * StudioBrandKit updateMany
+   */
+  export type StudioBrandKitUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update StudioBrandKits.
+     */
+    data: XOR<StudioBrandKitUpdateManyMutationInput, StudioBrandKitUncheckedUpdateManyInput>
+    /**
+     * Filter which StudioBrandKits to update
+     */
+    where?: StudioBrandKitWhereInput
+    /**
+     * Limit how many StudioBrandKits to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StudioBrandKit updateManyAndReturn
+   */
+  export type StudioBrandKitUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioBrandKit
+     */
+    select?: StudioBrandKitSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioBrandKit
+     */
+    omit?: StudioBrandKitOmit<ExtArgs> | null
+    /**
+     * The data used to update StudioBrandKits.
+     */
+    data: XOR<StudioBrandKitUpdateManyMutationInput, StudioBrandKitUncheckedUpdateManyInput>
+    /**
+     * Filter which StudioBrandKits to update
+     */
+    where?: StudioBrandKitWhereInput
+    /**
+     * Limit how many StudioBrandKits to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StudioBrandKit upsert
+   */
+  export type StudioBrandKitUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioBrandKit
+     */
+    select?: StudioBrandKitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioBrandKit
+     */
+    omit?: StudioBrandKitOmit<ExtArgs> | null
+    /**
+     * The filter to search for the StudioBrandKit to update in case it exists.
+     */
+    where: StudioBrandKitWhereUniqueInput
+    /**
+     * In case the StudioBrandKit found by the `where` argument doesn't exist, create a new StudioBrandKit with this data.
+     */
+    create: XOR<StudioBrandKitCreateInput, StudioBrandKitUncheckedCreateInput>
+    /**
+     * In case the StudioBrandKit was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<StudioBrandKitUpdateInput, StudioBrandKitUncheckedUpdateInput>
+  }
+
+  /**
+   * StudioBrandKit delete
+   */
+  export type StudioBrandKitDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioBrandKit
+     */
+    select?: StudioBrandKitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioBrandKit
+     */
+    omit?: StudioBrandKitOmit<ExtArgs> | null
+    /**
+     * Filter which StudioBrandKit to delete.
+     */
+    where: StudioBrandKitWhereUniqueInput
+  }
+
+  /**
+   * StudioBrandKit deleteMany
+   */
+  export type StudioBrandKitDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StudioBrandKits to delete
+     */
+    where?: StudioBrandKitWhereInput
+    /**
+     * Limit how many StudioBrandKits to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * StudioBrandKit without action
+   */
+  export type StudioBrandKitDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioBrandKit
+     */
+    select?: StudioBrandKitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioBrandKit
+     */
+    omit?: StudioBrandKitOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model StudioApiKey
+   */
+
+  export type AggregateStudioApiKey = {
+    _count: StudioApiKeyCountAggregateOutputType | null
+    _avg: StudioApiKeyAvgAggregateOutputType | null
+    _sum: StudioApiKeySumAggregateOutputType | null
+    _min: StudioApiKeyMinAggregateOutputType | null
+    _max: StudioApiKeyMaxAggregateOutputType | null
+  }
+
+  export type StudioApiKeyAvgAggregateOutputType = {
+    rateLimitPerMin: number | null
+  }
+
+  export type StudioApiKeySumAggregateOutputType = {
+    rateLimitPerMin: number | null
+  }
+
+  export type StudioApiKeyMinAggregateOutputType = {
+    id: string | null
+    name: string | null
+    keyPrefix: string | null
+    keyHash: string | null
+    role: string | null
+    organizationId: string | null
+    createdBy: string | null
+    rateLimitPerMin: number | null
+    lastUsedAt: Date | null
+    expiresAt: Date | null
+    revokedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type StudioApiKeyMaxAggregateOutputType = {
+    id: string | null
+    name: string | null
+    keyPrefix: string | null
+    keyHash: string | null
+    role: string | null
+    organizationId: string | null
+    createdBy: string | null
+    rateLimitPerMin: number | null
+    lastUsedAt: Date | null
+    expiresAt: Date | null
+    revokedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type StudioApiKeyCountAggregateOutputType = {
+    id: number
+    name: number
+    keyPrefix: number
+    keyHash: number
+    role: number
+    organizationId: number
+    createdBy: number
+    scopes: number
+    allowedTemplates: number
+    rateLimitPerMin: number
+    lastUsedAt: number
+    expiresAt: number
+    revokedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type StudioApiKeyAvgAggregateInputType = {
+    rateLimitPerMin?: true
+  }
+
+  export type StudioApiKeySumAggregateInputType = {
+    rateLimitPerMin?: true
+  }
+
+  export type StudioApiKeyMinAggregateInputType = {
+    id?: true
+    name?: true
+    keyPrefix?: true
+    keyHash?: true
+    role?: true
+    organizationId?: true
+    createdBy?: true
+    rateLimitPerMin?: true
+    lastUsedAt?: true
+    expiresAt?: true
+    revokedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type StudioApiKeyMaxAggregateInputType = {
+    id?: true
+    name?: true
+    keyPrefix?: true
+    keyHash?: true
+    role?: true
+    organizationId?: true
+    createdBy?: true
+    rateLimitPerMin?: true
+    lastUsedAt?: true
+    expiresAt?: true
+    revokedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type StudioApiKeyCountAggregateInputType = {
+    id?: true
+    name?: true
+    keyPrefix?: true
+    keyHash?: true
+    role?: true
+    organizationId?: true
+    createdBy?: true
+    scopes?: true
+    allowedTemplates?: true
+    rateLimitPerMin?: true
+    lastUsedAt?: true
+    expiresAt?: true
+    revokedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type StudioApiKeyAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StudioApiKey to aggregate.
+     */
+    where?: StudioApiKeyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioApiKeys to fetch.
+     */
+    orderBy?: StudioApiKeyOrderByWithRelationInput | StudioApiKeyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: StudioApiKeyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioApiKeys from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioApiKeys.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned StudioApiKeys
+    **/
+    _count?: true | StudioApiKeyCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: StudioApiKeyAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: StudioApiKeySumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: StudioApiKeyMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: StudioApiKeyMaxAggregateInputType
+  }
+
+  export type GetStudioApiKeyAggregateType<T extends StudioApiKeyAggregateArgs> = {
+        [P in keyof T & keyof AggregateStudioApiKey]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateStudioApiKey[P]>
+      : GetScalarType<T[P], AggregateStudioApiKey[P]>
+  }
+
+
+
+
+  export type StudioApiKeyGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StudioApiKeyWhereInput
+    orderBy?: StudioApiKeyOrderByWithAggregationInput | StudioApiKeyOrderByWithAggregationInput[]
+    by: StudioApiKeyScalarFieldEnum[] | StudioApiKeyScalarFieldEnum
+    having?: StudioApiKeyScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: StudioApiKeyCountAggregateInputType | true
+    _avg?: StudioApiKeyAvgAggregateInputType
+    _sum?: StudioApiKeySumAggregateInputType
+    _min?: StudioApiKeyMinAggregateInputType
+    _max?: StudioApiKeyMaxAggregateInputType
+  }
+
+  export type StudioApiKeyGroupByOutputType = {
+    id: string
+    name: string
+    keyPrefix: string
+    keyHash: string
+    role: string
+    organizationId: string
+    createdBy: string
+    scopes: string[]
+    allowedTemplates: string[]
+    rateLimitPerMin: number
+    lastUsedAt: Date | null
+    expiresAt: Date | null
+    revokedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: StudioApiKeyCountAggregateOutputType | null
+    _avg: StudioApiKeyAvgAggregateOutputType | null
+    _sum: StudioApiKeySumAggregateOutputType | null
+    _min: StudioApiKeyMinAggregateOutputType | null
+    _max: StudioApiKeyMaxAggregateOutputType | null
+  }
+
+  type GetStudioApiKeyGroupByPayload<T extends StudioApiKeyGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<StudioApiKeyGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof StudioApiKeyGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], StudioApiKeyGroupByOutputType[P]>
+            : GetScalarType<T[P], StudioApiKeyGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type StudioApiKeySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    keyPrefix?: boolean
+    keyHash?: boolean
+    role?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    scopes?: boolean
+    allowedTemplates?: boolean
+    rateLimitPerMin?: boolean
+    lastUsedAt?: boolean
+    expiresAt?: boolean
+    revokedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["studioApiKey"]>
+
+  export type StudioApiKeySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    keyPrefix?: boolean
+    keyHash?: boolean
+    role?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    scopes?: boolean
+    allowedTemplates?: boolean
+    rateLimitPerMin?: boolean
+    lastUsedAt?: boolean
+    expiresAt?: boolean
+    revokedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["studioApiKey"]>
+
+  export type StudioApiKeySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    keyPrefix?: boolean
+    keyHash?: boolean
+    role?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    scopes?: boolean
+    allowedTemplates?: boolean
+    rateLimitPerMin?: boolean
+    lastUsedAt?: boolean
+    expiresAt?: boolean
+    revokedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["studioApiKey"]>
+
+  export type StudioApiKeySelectScalar = {
+    id?: boolean
+    name?: boolean
+    keyPrefix?: boolean
+    keyHash?: boolean
+    role?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    scopes?: boolean
+    allowedTemplates?: boolean
+    rateLimitPerMin?: boolean
+    lastUsedAt?: boolean
+    expiresAt?: boolean
+    revokedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type StudioApiKeyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "keyPrefix" | "keyHash" | "role" | "organizationId" | "createdBy" | "scopes" | "allowedTemplates" | "rateLimitPerMin" | "lastUsedAt" | "expiresAt" | "revokedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["studioApiKey"]>
+
+  export type $StudioApiKeyPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "StudioApiKey"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      keyPrefix: string
+      keyHash: string
+      role: string
+      organizationId: string
+      createdBy: string
+      scopes: string[]
+      allowedTemplates: string[]
+      rateLimitPerMin: number
+      lastUsedAt: Date | null
+      expiresAt: Date | null
+      revokedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["studioApiKey"]>
+    composites: {}
+  }
+
+  type StudioApiKeyGetPayload<S extends boolean | null | undefined | StudioApiKeyDefaultArgs> = $Result.GetResult<Prisma.$StudioApiKeyPayload, S>
+
+  type StudioApiKeyCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<StudioApiKeyFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: StudioApiKeyCountAggregateInputType | true
+    }
+
+  export interface StudioApiKeyDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['StudioApiKey'], meta: { name: 'StudioApiKey' } }
+    /**
+     * Find zero or one StudioApiKey that matches the filter.
+     * @param {StudioApiKeyFindUniqueArgs} args - Arguments to find a StudioApiKey
+     * @example
+     * // Get one StudioApiKey
+     * const studioApiKey = await prisma.studioApiKey.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends StudioApiKeyFindUniqueArgs>(args: SelectSubset<T, StudioApiKeyFindUniqueArgs<ExtArgs>>): Prisma__StudioApiKeyClient<$Result.GetResult<Prisma.$StudioApiKeyPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one StudioApiKey that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {StudioApiKeyFindUniqueOrThrowArgs} args - Arguments to find a StudioApiKey
+     * @example
+     * // Get one StudioApiKey
+     * const studioApiKey = await prisma.studioApiKey.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends StudioApiKeyFindUniqueOrThrowArgs>(args: SelectSubset<T, StudioApiKeyFindUniqueOrThrowArgs<ExtArgs>>): Prisma__StudioApiKeyClient<$Result.GetResult<Prisma.$StudioApiKeyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StudioApiKey that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioApiKeyFindFirstArgs} args - Arguments to find a StudioApiKey
+     * @example
+     * // Get one StudioApiKey
+     * const studioApiKey = await prisma.studioApiKey.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends StudioApiKeyFindFirstArgs>(args?: SelectSubset<T, StudioApiKeyFindFirstArgs<ExtArgs>>): Prisma__StudioApiKeyClient<$Result.GetResult<Prisma.$StudioApiKeyPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StudioApiKey that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioApiKeyFindFirstOrThrowArgs} args - Arguments to find a StudioApiKey
+     * @example
+     * // Get one StudioApiKey
+     * const studioApiKey = await prisma.studioApiKey.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends StudioApiKeyFindFirstOrThrowArgs>(args?: SelectSubset<T, StudioApiKeyFindFirstOrThrowArgs<ExtArgs>>): Prisma__StudioApiKeyClient<$Result.GetResult<Prisma.$StudioApiKeyPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more StudioApiKeys that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioApiKeyFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all StudioApiKeys
+     * const studioApiKeys = await prisma.studioApiKey.findMany()
+     * 
+     * // Get first 10 StudioApiKeys
+     * const studioApiKeys = await prisma.studioApiKey.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const studioApiKeyWithIdOnly = await prisma.studioApiKey.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends StudioApiKeyFindManyArgs>(args?: SelectSubset<T, StudioApiKeyFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StudioApiKeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a StudioApiKey.
+     * @param {StudioApiKeyCreateArgs} args - Arguments to create a StudioApiKey.
+     * @example
+     * // Create one StudioApiKey
+     * const StudioApiKey = await prisma.studioApiKey.create({
+     *   data: {
+     *     // ... data to create a StudioApiKey
+     *   }
+     * })
+     * 
+     */
+    create<T extends StudioApiKeyCreateArgs>(args: SelectSubset<T, StudioApiKeyCreateArgs<ExtArgs>>): Prisma__StudioApiKeyClient<$Result.GetResult<Prisma.$StudioApiKeyPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many StudioApiKeys.
+     * @param {StudioApiKeyCreateManyArgs} args - Arguments to create many StudioApiKeys.
+     * @example
+     * // Create many StudioApiKeys
+     * const studioApiKey = await prisma.studioApiKey.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends StudioApiKeyCreateManyArgs>(args?: SelectSubset<T, StudioApiKeyCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many StudioApiKeys and returns the data saved in the database.
+     * @param {StudioApiKeyCreateManyAndReturnArgs} args - Arguments to create many StudioApiKeys.
+     * @example
+     * // Create many StudioApiKeys
+     * const studioApiKey = await prisma.studioApiKey.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many StudioApiKeys and only return the `id`
+     * const studioApiKeyWithIdOnly = await prisma.studioApiKey.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends StudioApiKeyCreateManyAndReturnArgs>(args?: SelectSubset<T, StudioApiKeyCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StudioApiKeyPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a StudioApiKey.
+     * @param {StudioApiKeyDeleteArgs} args - Arguments to delete one StudioApiKey.
+     * @example
+     * // Delete one StudioApiKey
+     * const StudioApiKey = await prisma.studioApiKey.delete({
+     *   where: {
+     *     // ... filter to delete one StudioApiKey
+     *   }
+     * })
+     * 
+     */
+    delete<T extends StudioApiKeyDeleteArgs>(args: SelectSubset<T, StudioApiKeyDeleteArgs<ExtArgs>>): Prisma__StudioApiKeyClient<$Result.GetResult<Prisma.$StudioApiKeyPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one StudioApiKey.
+     * @param {StudioApiKeyUpdateArgs} args - Arguments to update one StudioApiKey.
+     * @example
+     * // Update one StudioApiKey
+     * const studioApiKey = await prisma.studioApiKey.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends StudioApiKeyUpdateArgs>(args: SelectSubset<T, StudioApiKeyUpdateArgs<ExtArgs>>): Prisma__StudioApiKeyClient<$Result.GetResult<Prisma.$StudioApiKeyPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more StudioApiKeys.
+     * @param {StudioApiKeyDeleteManyArgs} args - Arguments to filter StudioApiKeys to delete.
+     * @example
+     * // Delete a few StudioApiKeys
+     * const { count } = await prisma.studioApiKey.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends StudioApiKeyDeleteManyArgs>(args?: SelectSubset<T, StudioApiKeyDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StudioApiKeys.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioApiKeyUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many StudioApiKeys
+     * const studioApiKey = await prisma.studioApiKey.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends StudioApiKeyUpdateManyArgs>(args: SelectSubset<T, StudioApiKeyUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StudioApiKeys and returns the data updated in the database.
+     * @param {StudioApiKeyUpdateManyAndReturnArgs} args - Arguments to update many StudioApiKeys.
+     * @example
+     * // Update many StudioApiKeys
+     * const studioApiKey = await prisma.studioApiKey.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more StudioApiKeys and only return the `id`
+     * const studioApiKeyWithIdOnly = await prisma.studioApiKey.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends StudioApiKeyUpdateManyAndReturnArgs>(args: SelectSubset<T, StudioApiKeyUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StudioApiKeyPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one StudioApiKey.
+     * @param {StudioApiKeyUpsertArgs} args - Arguments to update or create a StudioApiKey.
+     * @example
+     * // Update or create a StudioApiKey
+     * const studioApiKey = await prisma.studioApiKey.upsert({
+     *   create: {
+     *     // ... data to create a StudioApiKey
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the StudioApiKey we want to update
+     *   }
+     * })
+     */
+    upsert<T extends StudioApiKeyUpsertArgs>(args: SelectSubset<T, StudioApiKeyUpsertArgs<ExtArgs>>): Prisma__StudioApiKeyClient<$Result.GetResult<Prisma.$StudioApiKeyPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of StudioApiKeys.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioApiKeyCountArgs} args - Arguments to filter StudioApiKeys to count.
+     * @example
+     * // Count the number of StudioApiKeys
+     * const count = await prisma.studioApiKey.count({
+     *   where: {
+     *     // ... the filter for the StudioApiKeys we want to count
+     *   }
+     * })
+    **/
+    count<T extends StudioApiKeyCountArgs>(
+      args?: Subset<T, StudioApiKeyCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], StudioApiKeyCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a StudioApiKey.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioApiKeyAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends StudioApiKeyAggregateArgs>(args: Subset<T, StudioApiKeyAggregateArgs>): Prisma.PrismaPromise<GetStudioApiKeyAggregateType<T>>
+
+    /**
+     * Group by StudioApiKey.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioApiKeyGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends StudioApiKeyGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: StudioApiKeyGroupByArgs['orderBy'] }
+        : { orderBy?: StudioApiKeyGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, StudioApiKeyGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetStudioApiKeyGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the StudioApiKey model
+   */
+  readonly fields: StudioApiKeyFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for StudioApiKey.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__StudioApiKeyClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the StudioApiKey model
+   */
+  interface StudioApiKeyFieldRefs {
+    readonly id: FieldRef<"StudioApiKey", 'String'>
+    readonly name: FieldRef<"StudioApiKey", 'String'>
+    readonly keyPrefix: FieldRef<"StudioApiKey", 'String'>
+    readonly keyHash: FieldRef<"StudioApiKey", 'String'>
+    readonly role: FieldRef<"StudioApiKey", 'String'>
+    readonly organizationId: FieldRef<"StudioApiKey", 'String'>
+    readonly createdBy: FieldRef<"StudioApiKey", 'String'>
+    readonly scopes: FieldRef<"StudioApiKey", 'String[]'>
+    readonly allowedTemplates: FieldRef<"StudioApiKey", 'String[]'>
+    readonly rateLimitPerMin: FieldRef<"StudioApiKey", 'Int'>
+    readonly lastUsedAt: FieldRef<"StudioApiKey", 'DateTime'>
+    readonly expiresAt: FieldRef<"StudioApiKey", 'DateTime'>
+    readonly revokedAt: FieldRef<"StudioApiKey", 'DateTime'>
+    readonly createdAt: FieldRef<"StudioApiKey", 'DateTime'>
+    readonly updatedAt: FieldRef<"StudioApiKey", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * StudioApiKey findUnique
+   */
+  export type StudioApiKeyFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioApiKey
+     */
+    select?: StudioApiKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioApiKey
+     */
+    omit?: StudioApiKeyOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioApiKey to fetch.
+     */
+    where: StudioApiKeyWhereUniqueInput
+  }
+
+  /**
+   * StudioApiKey findUniqueOrThrow
+   */
+  export type StudioApiKeyFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioApiKey
+     */
+    select?: StudioApiKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioApiKey
+     */
+    omit?: StudioApiKeyOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioApiKey to fetch.
+     */
+    where: StudioApiKeyWhereUniqueInput
+  }
+
+  /**
+   * StudioApiKey findFirst
+   */
+  export type StudioApiKeyFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioApiKey
+     */
+    select?: StudioApiKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioApiKey
+     */
+    omit?: StudioApiKeyOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioApiKey to fetch.
+     */
+    where?: StudioApiKeyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioApiKeys to fetch.
+     */
+    orderBy?: StudioApiKeyOrderByWithRelationInput | StudioApiKeyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StudioApiKeys.
+     */
+    cursor?: StudioApiKeyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioApiKeys from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioApiKeys.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StudioApiKeys.
+     */
+    distinct?: StudioApiKeyScalarFieldEnum | StudioApiKeyScalarFieldEnum[]
+  }
+
+  /**
+   * StudioApiKey findFirstOrThrow
+   */
+  export type StudioApiKeyFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioApiKey
+     */
+    select?: StudioApiKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioApiKey
+     */
+    omit?: StudioApiKeyOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioApiKey to fetch.
+     */
+    where?: StudioApiKeyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioApiKeys to fetch.
+     */
+    orderBy?: StudioApiKeyOrderByWithRelationInput | StudioApiKeyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StudioApiKeys.
+     */
+    cursor?: StudioApiKeyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioApiKeys from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioApiKeys.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StudioApiKeys.
+     */
+    distinct?: StudioApiKeyScalarFieldEnum | StudioApiKeyScalarFieldEnum[]
+  }
+
+  /**
+   * StudioApiKey findMany
+   */
+  export type StudioApiKeyFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioApiKey
+     */
+    select?: StudioApiKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioApiKey
+     */
+    omit?: StudioApiKeyOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioApiKeys to fetch.
+     */
+    where?: StudioApiKeyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioApiKeys to fetch.
+     */
+    orderBy?: StudioApiKeyOrderByWithRelationInput | StudioApiKeyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing StudioApiKeys.
+     */
+    cursor?: StudioApiKeyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioApiKeys from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioApiKeys.
+     */
+    skip?: number
+    distinct?: StudioApiKeyScalarFieldEnum | StudioApiKeyScalarFieldEnum[]
+  }
+
+  /**
+   * StudioApiKey create
+   */
+  export type StudioApiKeyCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioApiKey
+     */
+    select?: StudioApiKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioApiKey
+     */
+    omit?: StudioApiKeyOmit<ExtArgs> | null
+    /**
+     * The data needed to create a StudioApiKey.
+     */
+    data: XOR<StudioApiKeyCreateInput, StudioApiKeyUncheckedCreateInput>
+  }
+
+  /**
+   * StudioApiKey createMany
+   */
+  export type StudioApiKeyCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many StudioApiKeys.
+     */
+    data: StudioApiKeyCreateManyInput | StudioApiKeyCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StudioApiKey createManyAndReturn
+   */
+  export type StudioApiKeyCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioApiKey
+     */
+    select?: StudioApiKeySelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioApiKey
+     */
+    omit?: StudioApiKeyOmit<ExtArgs> | null
+    /**
+     * The data used to create many StudioApiKeys.
+     */
+    data: StudioApiKeyCreateManyInput | StudioApiKeyCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StudioApiKey update
+   */
+  export type StudioApiKeyUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioApiKey
+     */
+    select?: StudioApiKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioApiKey
+     */
+    omit?: StudioApiKeyOmit<ExtArgs> | null
+    /**
+     * The data needed to update a StudioApiKey.
+     */
+    data: XOR<StudioApiKeyUpdateInput, StudioApiKeyUncheckedUpdateInput>
+    /**
+     * Choose, which StudioApiKey to update.
+     */
+    where: StudioApiKeyWhereUniqueInput
+  }
+
+  /**
+   * StudioApiKey updateMany
+   */
+  export type StudioApiKeyUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update StudioApiKeys.
+     */
+    data: XOR<StudioApiKeyUpdateManyMutationInput, StudioApiKeyUncheckedUpdateManyInput>
+    /**
+     * Filter which StudioApiKeys to update
+     */
+    where?: StudioApiKeyWhereInput
+    /**
+     * Limit how many StudioApiKeys to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StudioApiKey updateManyAndReturn
+   */
+  export type StudioApiKeyUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioApiKey
+     */
+    select?: StudioApiKeySelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioApiKey
+     */
+    omit?: StudioApiKeyOmit<ExtArgs> | null
+    /**
+     * The data used to update StudioApiKeys.
+     */
+    data: XOR<StudioApiKeyUpdateManyMutationInput, StudioApiKeyUncheckedUpdateManyInput>
+    /**
+     * Filter which StudioApiKeys to update
+     */
+    where?: StudioApiKeyWhereInput
+    /**
+     * Limit how many StudioApiKeys to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StudioApiKey upsert
+   */
+  export type StudioApiKeyUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioApiKey
+     */
+    select?: StudioApiKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioApiKey
+     */
+    omit?: StudioApiKeyOmit<ExtArgs> | null
+    /**
+     * The filter to search for the StudioApiKey to update in case it exists.
+     */
+    where: StudioApiKeyWhereUniqueInput
+    /**
+     * In case the StudioApiKey found by the `where` argument doesn't exist, create a new StudioApiKey with this data.
+     */
+    create: XOR<StudioApiKeyCreateInput, StudioApiKeyUncheckedCreateInput>
+    /**
+     * In case the StudioApiKey was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<StudioApiKeyUpdateInput, StudioApiKeyUncheckedUpdateInput>
+  }
+
+  /**
+   * StudioApiKey delete
+   */
+  export type StudioApiKeyDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioApiKey
+     */
+    select?: StudioApiKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioApiKey
+     */
+    omit?: StudioApiKeyOmit<ExtArgs> | null
+    /**
+     * Filter which StudioApiKey to delete.
+     */
+    where: StudioApiKeyWhereUniqueInput
+  }
+
+  /**
+   * StudioApiKey deleteMany
+   */
+  export type StudioApiKeyDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StudioApiKeys to delete
+     */
+    where?: StudioApiKeyWhereInput
+    /**
+     * Limit how many StudioApiKeys to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * StudioApiKey without action
+   */
+  export type StudioApiKeyDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioApiKey
+     */
+    select?: StudioApiKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioApiKey
+     */
+    omit?: StudioApiKeyOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model StudioVersionSnapshot
+   */
+
+  export type AggregateStudioVersionSnapshot = {
+    _count: StudioVersionSnapshotCountAggregateOutputType | null
+    _avg: StudioVersionSnapshotAvgAggregateOutputType | null
+    _sum: StudioVersionSnapshotSumAggregateOutputType | null
+    _min: StudioVersionSnapshotMinAggregateOutputType | null
+    _max: StudioVersionSnapshotMaxAggregateOutputType | null
+  }
+
+  export type StudioVersionSnapshotAvgAggregateOutputType = {
+    version: number | null
+  }
+
+  export type StudioVersionSnapshotSumAggregateOutputType = {
+    version: number | null
+  }
+
+  export type StudioVersionSnapshotMinAggregateOutputType = {
+    id: string | null
+    resourceType: string | null
+    resourceId: string | null
+    version: number | null
+    createdBy: string | null
+    changelog: string | null
+    createdAt: Date | null
+  }
+
+  export type StudioVersionSnapshotMaxAggregateOutputType = {
+    id: string | null
+    resourceType: string | null
+    resourceId: string | null
+    version: number | null
+    createdBy: string | null
+    changelog: string | null
+    createdAt: Date | null
+  }
+
+  export type StudioVersionSnapshotCountAggregateOutputType = {
+    id: number
+    resourceType: number
+    resourceId: number
+    version: number
+    snapshot: number
+    createdBy: number
+    changelog: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type StudioVersionSnapshotAvgAggregateInputType = {
+    version?: true
+  }
+
+  export type StudioVersionSnapshotSumAggregateInputType = {
+    version?: true
+  }
+
+  export type StudioVersionSnapshotMinAggregateInputType = {
+    id?: true
+    resourceType?: true
+    resourceId?: true
+    version?: true
+    createdBy?: true
+    changelog?: true
+    createdAt?: true
+  }
+
+  export type StudioVersionSnapshotMaxAggregateInputType = {
+    id?: true
+    resourceType?: true
+    resourceId?: true
+    version?: true
+    createdBy?: true
+    changelog?: true
+    createdAt?: true
+  }
+
+  export type StudioVersionSnapshotCountAggregateInputType = {
+    id?: true
+    resourceType?: true
+    resourceId?: true
+    version?: true
+    snapshot?: true
+    createdBy?: true
+    changelog?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type StudioVersionSnapshotAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StudioVersionSnapshot to aggregate.
+     */
+    where?: StudioVersionSnapshotWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioVersionSnapshots to fetch.
+     */
+    orderBy?: StudioVersionSnapshotOrderByWithRelationInput | StudioVersionSnapshotOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: StudioVersionSnapshotWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioVersionSnapshots from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioVersionSnapshots.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned StudioVersionSnapshots
+    **/
+    _count?: true | StudioVersionSnapshotCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: StudioVersionSnapshotAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: StudioVersionSnapshotSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: StudioVersionSnapshotMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: StudioVersionSnapshotMaxAggregateInputType
+  }
+
+  export type GetStudioVersionSnapshotAggregateType<T extends StudioVersionSnapshotAggregateArgs> = {
+        [P in keyof T & keyof AggregateStudioVersionSnapshot]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateStudioVersionSnapshot[P]>
+      : GetScalarType<T[P], AggregateStudioVersionSnapshot[P]>
+  }
+
+
+
+
+  export type StudioVersionSnapshotGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StudioVersionSnapshotWhereInput
+    orderBy?: StudioVersionSnapshotOrderByWithAggregationInput | StudioVersionSnapshotOrderByWithAggregationInput[]
+    by: StudioVersionSnapshotScalarFieldEnum[] | StudioVersionSnapshotScalarFieldEnum
+    having?: StudioVersionSnapshotScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: StudioVersionSnapshotCountAggregateInputType | true
+    _avg?: StudioVersionSnapshotAvgAggregateInputType
+    _sum?: StudioVersionSnapshotSumAggregateInputType
+    _min?: StudioVersionSnapshotMinAggregateInputType
+    _max?: StudioVersionSnapshotMaxAggregateInputType
+  }
+
+  export type StudioVersionSnapshotGroupByOutputType = {
+    id: string
+    resourceType: string
+    resourceId: string
+    version: number
+    snapshot: JsonValue
+    createdBy: string
+    changelog: string | null
+    createdAt: Date
+    _count: StudioVersionSnapshotCountAggregateOutputType | null
+    _avg: StudioVersionSnapshotAvgAggregateOutputType | null
+    _sum: StudioVersionSnapshotSumAggregateOutputType | null
+    _min: StudioVersionSnapshotMinAggregateOutputType | null
+    _max: StudioVersionSnapshotMaxAggregateOutputType | null
+  }
+
+  type GetStudioVersionSnapshotGroupByPayload<T extends StudioVersionSnapshotGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<StudioVersionSnapshotGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof StudioVersionSnapshotGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], StudioVersionSnapshotGroupByOutputType[P]>
+            : GetScalarType<T[P], StudioVersionSnapshotGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type StudioVersionSnapshotSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    resourceType?: boolean
+    resourceId?: boolean
+    version?: boolean
+    snapshot?: boolean
+    createdBy?: boolean
+    changelog?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["studioVersionSnapshot"]>
+
+  export type StudioVersionSnapshotSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    resourceType?: boolean
+    resourceId?: boolean
+    version?: boolean
+    snapshot?: boolean
+    createdBy?: boolean
+    changelog?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["studioVersionSnapshot"]>
+
+  export type StudioVersionSnapshotSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    resourceType?: boolean
+    resourceId?: boolean
+    version?: boolean
+    snapshot?: boolean
+    createdBy?: boolean
+    changelog?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["studioVersionSnapshot"]>
+
+  export type StudioVersionSnapshotSelectScalar = {
+    id?: boolean
+    resourceType?: boolean
+    resourceId?: boolean
+    version?: boolean
+    snapshot?: boolean
+    createdBy?: boolean
+    changelog?: boolean
+    createdAt?: boolean
+  }
+
+  export type StudioVersionSnapshotOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "resourceType" | "resourceId" | "version" | "snapshot" | "createdBy" | "changelog" | "createdAt", ExtArgs["result"]["studioVersionSnapshot"]>
+
+  export type $StudioVersionSnapshotPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "StudioVersionSnapshot"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      resourceType: string
+      resourceId: string
+      version: number
+      snapshot: Prisma.JsonValue
+      createdBy: string
+      changelog: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["studioVersionSnapshot"]>
+    composites: {}
+  }
+
+  type StudioVersionSnapshotGetPayload<S extends boolean | null | undefined | StudioVersionSnapshotDefaultArgs> = $Result.GetResult<Prisma.$StudioVersionSnapshotPayload, S>
+
+  type StudioVersionSnapshotCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<StudioVersionSnapshotFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: StudioVersionSnapshotCountAggregateInputType | true
+    }
+
+  export interface StudioVersionSnapshotDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['StudioVersionSnapshot'], meta: { name: 'StudioVersionSnapshot' } }
+    /**
+     * Find zero or one StudioVersionSnapshot that matches the filter.
+     * @param {StudioVersionSnapshotFindUniqueArgs} args - Arguments to find a StudioVersionSnapshot
+     * @example
+     * // Get one StudioVersionSnapshot
+     * const studioVersionSnapshot = await prisma.studioVersionSnapshot.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends StudioVersionSnapshotFindUniqueArgs>(args: SelectSubset<T, StudioVersionSnapshotFindUniqueArgs<ExtArgs>>): Prisma__StudioVersionSnapshotClient<$Result.GetResult<Prisma.$StudioVersionSnapshotPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one StudioVersionSnapshot that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {StudioVersionSnapshotFindUniqueOrThrowArgs} args - Arguments to find a StudioVersionSnapshot
+     * @example
+     * // Get one StudioVersionSnapshot
+     * const studioVersionSnapshot = await prisma.studioVersionSnapshot.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends StudioVersionSnapshotFindUniqueOrThrowArgs>(args: SelectSubset<T, StudioVersionSnapshotFindUniqueOrThrowArgs<ExtArgs>>): Prisma__StudioVersionSnapshotClient<$Result.GetResult<Prisma.$StudioVersionSnapshotPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StudioVersionSnapshot that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioVersionSnapshotFindFirstArgs} args - Arguments to find a StudioVersionSnapshot
+     * @example
+     * // Get one StudioVersionSnapshot
+     * const studioVersionSnapshot = await prisma.studioVersionSnapshot.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends StudioVersionSnapshotFindFirstArgs>(args?: SelectSubset<T, StudioVersionSnapshotFindFirstArgs<ExtArgs>>): Prisma__StudioVersionSnapshotClient<$Result.GetResult<Prisma.$StudioVersionSnapshotPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StudioVersionSnapshot that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioVersionSnapshotFindFirstOrThrowArgs} args - Arguments to find a StudioVersionSnapshot
+     * @example
+     * // Get one StudioVersionSnapshot
+     * const studioVersionSnapshot = await prisma.studioVersionSnapshot.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends StudioVersionSnapshotFindFirstOrThrowArgs>(args?: SelectSubset<T, StudioVersionSnapshotFindFirstOrThrowArgs<ExtArgs>>): Prisma__StudioVersionSnapshotClient<$Result.GetResult<Prisma.$StudioVersionSnapshotPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more StudioVersionSnapshots that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioVersionSnapshotFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all StudioVersionSnapshots
+     * const studioVersionSnapshots = await prisma.studioVersionSnapshot.findMany()
+     * 
+     * // Get first 10 StudioVersionSnapshots
+     * const studioVersionSnapshots = await prisma.studioVersionSnapshot.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const studioVersionSnapshotWithIdOnly = await prisma.studioVersionSnapshot.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends StudioVersionSnapshotFindManyArgs>(args?: SelectSubset<T, StudioVersionSnapshotFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StudioVersionSnapshotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a StudioVersionSnapshot.
+     * @param {StudioVersionSnapshotCreateArgs} args - Arguments to create a StudioVersionSnapshot.
+     * @example
+     * // Create one StudioVersionSnapshot
+     * const StudioVersionSnapshot = await prisma.studioVersionSnapshot.create({
+     *   data: {
+     *     // ... data to create a StudioVersionSnapshot
+     *   }
+     * })
+     * 
+     */
+    create<T extends StudioVersionSnapshotCreateArgs>(args: SelectSubset<T, StudioVersionSnapshotCreateArgs<ExtArgs>>): Prisma__StudioVersionSnapshotClient<$Result.GetResult<Prisma.$StudioVersionSnapshotPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many StudioVersionSnapshots.
+     * @param {StudioVersionSnapshotCreateManyArgs} args - Arguments to create many StudioVersionSnapshots.
+     * @example
+     * // Create many StudioVersionSnapshots
+     * const studioVersionSnapshot = await prisma.studioVersionSnapshot.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends StudioVersionSnapshotCreateManyArgs>(args?: SelectSubset<T, StudioVersionSnapshotCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many StudioVersionSnapshots and returns the data saved in the database.
+     * @param {StudioVersionSnapshotCreateManyAndReturnArgs} args - Arguments to create many StudioVersionSnapshots.
+     * @example
+     * // Create many StudioVersionSnapshots
+     * const studioVersionSnapshot = await prisma.studioVersionSnapshot.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many StudioVersionSnapshots and only return the `id`
+     * const studioVersionSnapshotWithIdOnly = await prisma.studioVersionSnapshot.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends StudioVersionSnapshotCreateManyAndReturnArgs>(args?: SelectSubset<T, StudioVersionSnapshotCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StudioVersionSnapshotPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a StudioVersionSnapshot.
+     * @param {StudioVersionSnapshotDeleteArgs} args - Arguments to delete one StudioVersionSnapshot.
+     * @example
+     * // Delete one StudioVersionSnapshot
+     * const StudioVersionSnapshot = await prisma.studioVersionSnapshot.delete({
+     *   where: {
+     *     // ... filter to delete one StudioVersionSnapshot
+     *   }
+     * })
+     * 
+     */
+    delete<T extends StudioVersionSnapshotDeleteArgs>(args: SelectSubset<T, StudioVersionSnapshotDeleteArgs<ExtArgs>>): Prisma__StudioVersionSnapshotClient<$Result.GetResult<Prisma.$StudioVersionSnapshotPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one StudioVersionSnapshot.
+     * @param {StudioVersionSnapshotUpdateArgs} args - Arguments to update one StudioVersionSnapshot.
+     * @example
+     * // Update one StudioVersionSnapshot
+     * const studioVersionSnapshot = await prisma.studioVersionSnapshot.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends StudioVersionSnapshotUpdateArgs>(args: SelectSubset<T, StudioVersionSnapshotUpdateArgs<ExtArgs>>): Prisma__StudioVersionSnapshotClient<$Result.GetResult<Prisma.$StudioVersionSnapshotPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more StudioVersionSnapshots.
+     * @param {StudioVersionSnapshotDeleteManyArgs} args - Arguments to filter StudioVersionSnapshots to delete.
+     * @example
+     * // Delete a few StudioVersionSnapshots
+     * const { count } = await prisma.studioVersionSnapshot.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends StudioVersionSnapshotDeleteManyArgs>(args?: SelectSubset<T, StudioVersionSnapshotDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StudioVersionSnapshots.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioVersionSnapshotUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many StudioVersionSnapshots
+     * const studioVersionSnapshot = await prisma.studioVersionSnapshot.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends StudioVersionSnapshotUpdateManyArgs>(args: SelectSubset<T, StudioVersionSnapshotUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StudioVersionSnapshots and returns the data updated in the database.
+     * @param {StudioVersionSnapshotUpdateManyAndReturnArgs} args - Arguments to update many StudioVersionSnapshots.
+     * @example
+     * // Update many StudioVersionSnapshots
+     * const studioVersionSnapshot = await prisma.studioVersionSnapshot.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more StudioVersionSnapshots and only return the `id`
+     * const studioVersionSnapshotWithIdOnly = await prisma.studioVersionSnapshot.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends StudioVersionSnapshotUpdateManyAndReturnArgs>(args: SelectSubset<T, StudioVersionSnapshotUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StudioVersionSnapshotPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one StudioVersionSnapshot.
+     * @param {StudioVersionSnapshotUpsertArgs} args - Arguments to update or create a StudioVersionSnapshot.
+     * @example
+     * // Update or create a StudioVersionSnapshot
+     * const studioVersionSnapshot = await prisma.studioVersionSnapshot.upsert({
+     *   create: {
+     *     // ... data to create a StudioVersionSnapshot
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the StudioVersionSnapshot we want to update
+     *   }
+     * })
+     */
+    upsert<T extends StudioVersionSnapshotUpsertArgs>(args: SelectSubset<T, StudioVersionSnapshotUpsertArgs<ExtArgs>>): Prisma__StudioVersionSnapshotClient<$Result.GetResult<Prisma.$StudioVersionSnapshotPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of StudioVersionSnapshots.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioVersionSnapshotCountArgs} args - Arguments to filter StudioVersionSnapshots to count.
+     * @example
+     * // Count the number of StudioVersionSnapshots
+     * const count = await prisma.studioVersionSnapshot.count({
+     *   where: {
+     *     // ... the filter for the StudioVersionSnapshots we want to count
+     *   }
+     * })
+    **/
+    count<T extends StudioVersionSnapshotCountArgs>(
+      args?: Subset<T, StudioVersionSnapshotCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], StudioVersionSnapshotCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a StudioVersionSnapshot.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioVersionSnapshotAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends StudioVersionSnapshotAggregateArgs>(args: Subset<T, StudioVersionSnapshotAggregateArgs>): Prisma.PrismaPromise<GetStudioVersionSnapshotAggregateType<T>>
+
+    /**
+     * Group by StudioVersionSnapshot.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioVersionSnapshotGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends StudioVersionSnapshotGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: StudioVersionSnapshotGroupByArgs['orderBy'] }
+        : { orderBy?: StudioVersionSnapshotGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, StudioVersionSnapshotGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetStudioVersionSnapshotGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the StudioVersionSnapshot model
+   */
+  readonly fields: StudioVersionSnapshotFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for StudioVersionSnapshot.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__StudioVersionSnapshotClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the StudioVersionSnapshot model
+   */
+  interface StudioVersionSnapshotFieldRefs {
+    readonly id: FieldRef<"StudioVersionSnapshot", 'String'>
+    readonly resourceType: FieldRef<"StudioVersionSnapshot", 'String'>
+    readonly resourceId: FieldRef<"StudioVersionSnapshot", 'String'>
+    readonly version: FieldRef<"StudioVersionSnapshot", 'Int'>
+    readonly snapshot: FieldRef<"StudioVersionSnapshot", 'Json'>
+    readonly createdBy: FieldRef<"StudioVersionSnapshot", 'String'>
+    readonly changelog: FieldRef<"StudioVersionSnapshot", 'String'>
+    readonly createdAt: FieldRef<"StudioVersionSnapshot", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * StudioVersionSnapshot findUnique
+   */
+  export type StudioVersionSnapshotFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioVersionSnapshot
+     */
+    select?: StudioVersionSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioVersionSnapshot
+     */
+    omit?: StudioVersionSnapshotOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioVersionSnapshot to fetch.
+     */
+    where: StudioVersionSnapshotWhereUniqueInput
+  }
+
+  /**
+   * StudioVersionSnapshot findUniqueOrThrow
+   */
+  export type StudioVersionSnapshotFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioVersionSnapshot
+     */
+    select?: StudioVersionSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioVersionSnapshot
+     */
+    omit?: StudioVersionSnapshotOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioVersionSnapshot to fetch.
+     */
+    where: StudioVersionSnapshotWhereUniqueInput
+  }
+
+  /**
+   * StudioVersionSnapshot findFirst
+   */
+  export type StudioVersionSnapshotFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioVersionSnapshot
+     */
+    select?: StudioVersionSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioVersionSnapshot
+     */
+    omit?: StudioVersionSnapshotOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioVersionSnapshot to fetch.
+     */
+    where?: StudioVersionSnapshotWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioVersionSnapshots to fetch.
+     */
+    orderBy?: StudioVersionSnapshotOrderByWithRelationInput | StudioVersionSnapshotOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StudioVersionSnapshots.
+     */
+    cursor?: StudioVersionSnapshotWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioVersionSnapshots from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioVersionSnapshots.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StudioVersionSnapshots.
+     */
+    distinct?: StudioVersionSnapshotScalarFieldEnum | StudioVersionSnapshotScalarFieldEnum[]
+  }
+
+  /**
+   * StudioVersionSnapshot findFirstOrThrow
+   */
+  export type StudioVersionSnapshotFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioVersionSnapshot
+     */
+    select?: StudioVersionSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioVersionSnapshot
+     */
+    omit?: StudioVersionSnapshotOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioVersionSnapshot to fetch.
+     */
+    where?: StudioVersionSnapshotWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioVersionSnapshots to fetch.
+     */
+    orderBy?: StudioVersionSnapshotOrderByWithRelationInput | StudioVersionSnapshotOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StudioVersionSnapshots.
+     */
+    cursor?: StudioVersionSnapshotWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioVersionSnapshots from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioVersionSnapshots.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StudioVersionSnapshots.
+     */
+    distinct?: StudioVersionSnapshotScalarFieldEnum | StudioVersionSnapshotScalarFieldEnum[]
+  }
+
+  /**
+   * StudioVersionSnapshot findMany
+   */
+  export type StudioVersionSnapshotFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioVersionSnapshot
+     */
+    select?: StudioVersionSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioVersionSnapshot
+     */
+    omit?: StudioVersionSnapshotOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioVersionSnapshots to fetch.
+     */
+    where?: StudioVersionSnapshotWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioVersionSnapshots to fetch.
+     */
+    orderBy?: StudioVersionSnapshotOrderByWithRelationInput | StudioVersionSnapshotOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing StudioVersionSnapshots.
+     */
+    cursor?: StudioVersionSnapshotWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioVersionSnapshots from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioVersionSnapshots.
+     */
+    skip?: number
+    distinct?: StudioVersionSnapshotScalarFieldEnum | StudioVersionSnapshotScalarFieldEnum[]
+  }
+
+  /**
+   * StudioVersionSnapshot create
+   */
+  export type StudioVersionSnapshotCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioVersionSnapshot
+     */
+    select?: StudioVersionSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioVersionSnapshot
+     */
+    omit?: StudioVersionSnapshotOmit<ExtArgs> | null
+    /**
+     * The data needed to create a StudioVersionSnapshot.
+     */
+    data: XOR<StudioVersionSnapshotCreateInput, StudioVersionSnapshotUncheckedCreateInput>
+  }
+
+  /**
+   * StudioVersionSnapshot createMany
+   */
+  export type StudioVersionSnapshotCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many StudioVersionSnapshots.
+     */
+    data: StudioVersionSnapshotCreateManyInput | StudioVersionSnapshotCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StudioVersionSnapshot createManyAndReturn
+   */
+  export type StudioVersionSnapshotCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioVersionSnapshot
+     */
+    select?: StudioVersionSnapshotSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioVersionSnapshot
+     */
+    omit?: StudioVersionSnapshotOmit<ExtArgs> | null
+    /**
+     * The data used to create many StudioVersionSnapshots.
+     */
+    data: StudioVersionSnapshotCreateManyInput | StudioVersionSnapshotCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StudioVersionSnapshot update
+   */
+  export type StudioVersionSnapshotUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioVersionSnapshot
+     */
+    select?: StudioVersionSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioVersionSnapshot
+     */
+    omit?: StudioVersionSnapshotOmit<ExtArgs> | null
+    /**
+     * The data needed to update a StudioVersionSnapshot.
+     */
+    data: XOR<StudioVersionSnapshotUpdateInput, StudioVersionSnapshotUncheckedUpdateInput>
+    /**
+     * Choose, which StudioVersionSnapshot to update.
+     */
+    where: StudioVersionSnapshotWhereUniqueInput
+  }
+
+  /**
+   * StudioVersionSnapshot updateMany
+   */
+  export type StudioVersionSnapshotUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update StudioVersionSnapshots.
+     */
+    data: XOR<StudioVersionSnapshotUpdateManyMutationInput, StudioVersionSnapshotUncheckedUpdateManyInput>
+    /**
+     * Filter which StudioVersionSnapshots to update
+     */
+    where?: StudioVersionSnapshotWhereInput
+    /**
+     * Limit how many StudioVersionSnapshots to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StudioVersionSnapshot updateManyAndReturn
+   */
+  export type StudioVersionSnapshotUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioVersionSnapshot
+     */
+    select?: StudioVersionSnapshotSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioVersionSnapshot
+     */
+    omit?: StudioVersionSnapshotOmit<ExtArgs> | null
+    /**
+     * The data used to update StudioVersionSnapshots.
+     */
+    data: XOR<StudioVersionSnapshotUpdateManyMutationInput, StudioVersionSnapshotUncheckedUpdateManyInput>
+    /**
+     * Filter which StudioVersionSnapshots to update
+     */
+    where?: StudioVersionSnapshotWhereInput
+    /**
+     * Limit how many StudioVersionSnapshots to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StudioVersionSnapshot upsert
+   */
+  export type StudioVersionSnapshotUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioVersionSnapshot
+     */
+    select?: StudioVersionSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioVersionSnapshot
+     */
+    omit?: StudioVersionSnapshotOmit<ExtArgs> | null
+    /**
+     * The filter to search for the StudioVersionSnapshot to update in case it exists.
+     */
+    where: StudioVersionSnapshotWhereUniqueInput
+    /**
+     * In case the StudioVersionSnapshot found by the `where` argument doesn't exist, create a new StudioVersionSnapshot with this data.
+     */
+    create: XOR<StudioVersionSnapshotCreateInput, StudioVersionSnapshotUncheckedCreateInput>
+    /**
+     * In case the StudioVersionSnapshot was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<StudioVersionSnapshotUpdateInput, StudioVersionSnapshotUncheckedUpdateInput>
+  }
+
+  /**
+   * StudioVersionSnapshot delete
+   */
+  export type StudioVersionSnapshotDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioVersionSnapshot
+     */
+    select?: StudioVersionSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioVersionSnapshot
+     */
+    omit?: StudioVersionSnapshotOmit<ExtArgs> | null
+    /**
+     * Filter which StudioVersionSnapshot to delete.
+     */
+    where: StudioVersionSnapshotWhereUniqueInput
+  }
+
+  /**
+   * StudioVersionSnapshot deleteMany
+   */
+  export type StudioVersionSnapshotDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StudioVersionSnapshots to delete
+     */
+    where?: StudioVersionSnapshotWhereInput
+    /**
+     * Limit how many StudioVersionSnapshots to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * StudioVersionSnapshot without action
+   */
+  export type StudioVersionSnapshotDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioVersionSnapshot
+     */
+    select?: StudioVersionSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioVersionSnapshot
+     */
+    omit?: StudioVersionSnapshotOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model StudioRenderJob
+   */
+
+  export type AggregateStudioRenderJob = {
+    _count: StudioRenderJobCountAggregateOutputType | null
+    _avg: StudioRenderJobAvgAggregateOutputType | null
+    _sum: StudioRenderJobSumAggregateOutputType | null
+    _min: StudioRenderJobMinAggregateOutputType | null
+    _max: StudioRenderJobMaxAggregateOutputType | null
+  }
+
+  export type StudioRenderJobAvgAggregateOutputType = {
+    totalCount: number | null
+    completedCount: number | null
+    failedCount: number | null
+  }
+
+  export type StudioRenderJobSumAggregateOutputType = {
+    totalCount: number | null
+    completedCount: number | null
+    failedCount: number | null
+  }
+
+  export type StudioRenderJobMinAggregateOutputType = {
+    id: string | null
+    idempotencyKey: string | null
+    organizationId: string | null
+    createdBy: string | null
+    status: string | null
+    webhookUrl: string | null
+    webhookSecret: string | null
+    webhookDeliveredAt: Date | null
+    totalCount: number | null
+    completedCount: number | null
+    failedCount: number | null
+    error: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type StudioRenderJobMaxAggregateOutputType = {
+    id: string | null
+    idempotencyKey: string | null
+    organizationId: string | null
+    createdBy: string | null
+    status: string | null
+    webhookUrl: string | null
+    webhookSecret: string | null
+    webhookDeliveredAt: Date | null
+    totalCount: number | null
+    completedCount: number | null
+    failedCount: number | null
+    error: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type StudioRenderJobCountAggregateOutputType = {
+    id: number
+    idempotencyKey: number
+    organizationId: number
+    createdBy: number
+    status: number
+    items: number
+    results: number
+    webhookUrl: number
+    webhookSecret: number
+    webhookDeliveredAt: number
+    totalCount: number
+    completedCount: number
+    failedCount: number
+    error: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type StudioRenderJobAvgAggregateInputType = {
+    totalCount?: true
+    completedCount?: true
+    failedCount?: true
+  }
+
+  export type StudioRenderJobSumAggregateInputType = {
+    totalCount?: true
+    completedCount?: true
+    failedCount?: true
+  }
+
+  export type StudioRenderJobMinAggregateInputType = {
+    id?: true
+    idempotencyKey?: true
+    organizationId?: true
+    createdBy?: true
+    status?: true
+    webhookUrl?: true
+    webhookSecret?: true
+    webhookDeliveredAt?: true
+    totalCount?: true
+    completedCount?: true
+    failedCount?: true
+    error?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type StudioRenderJobMaxAggregateInputType = {
+    id?: true
+    idempotencyKey?: true
+    organizationId?: true
+    createdBy?: true
+    status?: true
+    webhookUrl?: true
+    webhookSecret?: true
+    webhookDeliveredAt?: true
+    totalCount?: true
+    completedCount?: true
+    failedCount?: true
+    error?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type StudioRenderJobCountAggregateInputType = {
+    id?: true
+    idempotencyKey?: true
+    organizationId?: true
+    createdBy?: true
+    status?: true
+    items?: true
+    results?: true
+    webhookUrl?: true
+    webhookSecret?: true
+    webhookDeliveredAt?: true
+    totalCount?: true
+    completedCount?: true
+    failedCount?: true
+    error?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type StudioRenderJobAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StudioRenderJob to aggregate.
+     */
+    where?: StudioRenderJobWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioRenderJobs to fetch.
+     */
+    orderBy?: StudioRenderJobOrderByWithRelationInput | StudioRenderJobOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: StudioRenderJobWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioRenderJobs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioRenderJobs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned StudioRenderJobs
+    **/
+    _count?: true | StudioRenderJobCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: StudioRenderJobAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: StudioRenderJobSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: StudioRenderJobMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: StudioRenderJobMaxAggregateInputType
+  }
+
+  export type GetStudioRenderJobAggregateType<T extends StudioRenderJobAggregateArgs> = {
+        [P in keyof T & keyof AggregateStudioRenderJob]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateStudioRenderJob[P]>
+      : GetScalarType<T[P], AggregateStudioRenderJob[P]>
+  }
+
+
+
+
+  export type StudioRenderJobGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StudioRenderJobWhereInput
+    orderBy?: StudioRenderJobOrderByWithAggregationInput | StudioRenderJobOrderByWithAggregationInput[]
+    by: StudioRenderJobScalarFieldEnum[] | StudioRenderJobScalarFieldEnum
+    having?: StudioRenderJobScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: StudioRenderJobCountAggregateInputType | true
+    _avg?: StudioRenderJobAvgAggregateInputType
+    _sum?: StudioRenderJobSumAggregateInputType
+    _min?: StudioRenderJobMinAggregateInputType
+    _max?: StudioRenderJobMaxAggregateInputType
+  }
+
+  export type StudioRenderJobGroupByOutputType = {
+    id: string
+    idempotencyKey: string | null
+    organizationId: string
+    createdBy: string
+    status: string
+    items: JsonValue
+    results: JsonValue
+    webhookUrl: string | null
+    webhookSecret: string | null
+    webhookDeliveredAt: Date | null
+    totalCount: number
+    completedCount: number
+    failedCount: number
+    error: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: StudioRenderJobCountAggregateOutputType | null
+    _avg: StudioRenderJobAvgAggregateOutputType | null
+    _sum: StudioRenderJobSumAggregateOutputType | null
+    _min: StudioRenderJobMinAggregateOutputType | null
+    _max: StudioRenderJobMaxAggregateOutputType | null
+  }
+
+  type GetStudioRenderJobGroupByPayload<T extends StudioRenderJobGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<StudioRenderJobGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof StudioRenderJobGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], StudioRenderJobGroupByOutputType[P]>
+            : GetScalarType<T[P], StudioRenderJobGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type StudioRenderJobSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    idempotencyKey?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    status?: boolean
+    items?: boolean
+    results?: boolean
+    webhookUrl?: boolean
+    webhookSecret?: boolean
+    webhookDeliveredAt?: boolean
+    totalCount?: boolean
+    completedCount?: boolean
+    failedCount?: boolean
+    error?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["studioRenderJob"]>
+
+  export type StudioRenderJobSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    idempotencyKey?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    status?: boolean
+    items?: boolean
+    results?: boolean
+    webhookUrl?: boolean
+    webhookSecret?: boolean
+    webhookDeliveredAt?: boolean
+    totalCount?: boolean
+    completedCount?: boolean
+    failedCount?: boolean
+    error?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["studioRenderJob"]>
+
+  export type StudioRenderJobSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    idempotencyKey?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    status?: boolean
+    items?: boolean
+    results?: boolean
+    webhookUrl?: boolean
+    webhookSecret?: boolean
+    webhookDeliveredAt?: boolean
+    totalCount?: boolean
+    completedCount?: boolean
+    failedCount?: boolean
+    error?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["studioRenderJob"]>
+
+  export type StudioRenderJobSelectScalar = {
+    id?: boolean
+    idempotencyKey?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    status?: boolean
+    items?: boolean
+    results?: boolean
+    webhookUrl?: boolean
+    webhookSecret?: boolean
+    webhookDeliveredAt?: boolean
+    totalCount?: boolean
+    completedCount?: boolean
+    failedCount?: boolean
+    error?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type StudioRenderJobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "idempotencyKey" | "organizationId" | "createdBy" | "status" | "items" | "results" | "webhookUrl" | "webhookSecret" | "webhookDeliveredAt" | "totalCount" | "completedCount" | "failedCount" | "error" | "createdAt" | "updatedAt", ExtArgs["result"]["studioRenderJob"]>
+
+  export type $StudioRenderJobPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "StudioRenderJob"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      idempotencyKey: string | null
+      organizationId: string
+      createdBy: string
+      status: string
+      items: Prisma.JsonValue
+      results: Prisma.JsonValue
+      webhookUrl: string | null
+      webhookSecret: string | null
+      webhookDeliveredAt: Date | null
+      totalCount: number
+      completedCount: number
+      failedCount: number
+      error: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["studioRenderJob"]>
+    composites: {}
+  }
+
+  type StudioRenderJobGetPayload<S extends boolean | null | undefined | StudioRenderJobDefaultArgs> = $Result.GetResult<Prisma.$StudioRenderJobPayload, S>
+
+  type StudioRenderJobCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<StudioRenderJobFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: StudioRenderJobCountAggregateInputType | true
+    }
+
+  export interface StudioRenderJobDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['StudioRenderJob'], meta: { name: 'StudioRenderJob' } }
+    /**
+     * Find zero or one StudioRenderJob that matches the filter.
+     * @param {StudioRenderJobFindUniqueArgs} args - Arguments to find a StudioRenderJob
+     * @example
+     * // Get one StudioRenderJob
+     * const studioRenderJob = await prisma.studioRenderJob.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends StudioRenderJobFindUniqueArgs>(args: SelectSubset<T, StudioRenderJobFindUniqueArgs<ExtArgs>>): Prisma__StudioRenderJobClient<$Result.GetResult<Prisma.$StudioRenderJobPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one StudioRenderJob that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {StudioRenderJobFindUniqueOrThrowArgs} args - Arguments to find a StudioRenderJob
+     * @example
+     * // Get one StudioRenderJob
+     * const studioRenderJob = await prisma.studioRenderJob.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends StudioRenderJobFindUniqueOrThrowArgs>(args: SelectSubset<T, StudioRenderJobFindUniqueOrThrowArgs<ExtArgs>>): Prisma__StudioRenderJobClient<$Result.GetResult<Prisma.$StudioRenderJobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StudioRenderJob that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioRenderJobFindFirstArgs} args - Arguments to find a StudioRenderJob
+     * @example
+     * // Get one StudioRenderJob
+     * const studioRenderJob = await prisma.studioRenderJob.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends StudioRenderJobFindFirstArgs>(args?: SelectSubset<T, StudioRenderJobFindFirstArgs<ExtArgs>>): Prisma__StudioRenderJobClient<$Result.GetResult<Prisma.$StudioRenderJobPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StudioRenderJob that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioRenderJobFindFirstOrThrowArgs} args - Arguments to find a StudioRenderJob
+     * @example
+     * // Get one StudioRenderJob
+     * const studioRenderJob = await prisma.studioRenderJob.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends StudioRenderJobFindFirstOrThrowArgs>(args?: SelectSubset<T, StudioRenderJobFindFirstOrThrowArgs<ExtArgs>>): Prisma__StudioRenderJobClient<$Result.GetResult<Prisma.$StudioRenderJobPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more StudioRenderJobs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioRenderJobFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all StudioRenderJobs
+     * const studioRenderJobs = await prisma.studioRenderJob.findMany()
+     * 
+     * // Get first 10 StudioRenderJobs
+     * const studioRenderJobs = await prisma.studioRenderJob.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const studioRenderJobWithIdOnly = await prisma.studioRenderJob.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends StudioRenderJobFindManyArgs>(args?: SelectSubset<T, StudioRenderJobFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StudioRenderJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a StudioRenderJob.
+     * @param {StudioRenderJobCreateArgs} args - Arguments to create a StudioRenderJob.
+     * @example
+     * // Create one StudioRenderJob
+     * const StudioRenderJob = await prisma.studioRenderJob.create({
+     *   data: {
+     *     // ... data to create a StudioRenderJob
+     *   }
+     * })
+     * 
+     */
+    create<T extends StudioRenderJobCreateArgs>(args: SelectSubset<T, StudioRenderJobCreateArgs<ExtArgs>>): Prisma__StudioRenderJobClient<$Result.GetResult<Prisma.$StudioRenderJobPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many StudioRenderJobs.
+     * @param {StudioRenderJobCreateManyArgs} args - Arguments to create many StudioRenderJobs.
+     * @example
+     * // Create many StudioRenderJobs
+     * const studioRenderJob = await prisma.studioRenderJob.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends StudioRenderJobCreateManyArgs>(args?: SelectSubset<T, StudioRenderJobCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many StudioRenderJobs and returns the data saved in the database.
+     * @param {StudioRenderJobCreateManyAndReturnArgs} args - Arguments to create many StudioRenderJobs.
+     * @example
+     * // Create many StudioRenderJobs
+     * const studioRenderJob = await prisma.studioRenderJob.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many StudioRenderJobs and only return the `id`
+     * const studioRenderJobWithIdOnly = await prisma.studioRenderJob.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends StudioRenderJobCreateManyAndReturnArgs>(args?: SelectSubset<T, StudioRenderJobCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StudioRenderJobPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a StudioRenderJob.
+     * @param {StudioRenderJobDeleteArgs} args - Arguments to delete one StudioRenderJob.
+     * @example
+     * // Delete one StudioRenderJob
+     * const StudioRenderJob = await prisma.studioRenderJob.delete({
+     *   where: {
+     *     // ... filter to delete one StudioRenderJob
+     *   }
+     * })
+     * 
+     */
+    delete<T extends StudioRenderJobDeleteArgs>(args: SelectSubset<T, StudioRenderJobDeleteArgs<ExtArgs>>): Prisma__StudioRenderJobClient<$Result.GetResult<Prisma.$StudioRenderJobPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one StudioRenderJob.
+     * @param {StudioRenderJobUpdateArgs} args - Arguments to update one StudioRenderJob.
+     * @example
+     * // Update one StudioRenderJob
+     * const studioRenderJob = await prisma.studioRenderJob.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends StudioRenderJobUpdateArgs>(args: SelectSubset<T, StudioRenderJobUpdateArgs<ExtArgs>>): Prisma__StudioRenderJobClient<$Result.GetResult<Prisma.$StudioRenderJobPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more StudioRenderJobs.
+     * @param {StudioRenderJobDeleteManyArgs} args - Arguments to filter StudioRenderJobs to delete.
+     * @example
+     * // Delete a few StudioRenderJobs
+     * const { count } = await prisma.studioRenderJob.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends StudioRenderJobDeleteManyArgs>(args?: SelectSubset<T, StudioRenderJobDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StudioRenderJobs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioRenderJobUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many StudioRenderJobs
+     * const studioRenderJob = await prisma.studioRenderJob.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends StudioRenderJobUpdateManyArgs>(args: SelectSubset<T, StudioRenderJobUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StudioRenderJobs and returns the data updated in the database.
+     * @param {StudioRenderJobUpdateManyAndReturnArgs} args - Arguments to update many StudioRenderJobs.
+     * @example
+     * // Update many StudioRenderJobs
+     * const studioRenderJob = await prisma.studioRenderJob.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more StudioRenderJobs and only return the `id`
+     * const studioRenderJobWithIdOnly = await prisma.studioRenderJob.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends StudioRenderJobUpdateManyAndReturnArgs>(args: SelectSubset<T, StudioRenderJobUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StudioRenderJobPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one StudioRenderJob.
+     * @param {StudioRenderJobUpsertArgs} args - Arguments to update or create a StudioRenderJob.
+     * @example
+     * // Update or create a StudioRenderJob
+     * const studioRenderJob = await prisma.studioRenderJob.upsert({
+     *   create: {
+     *     // ... data to create a StudioRenderJob
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the StudioRenderJob we want to update
+     *   }
+     * })
+     */
+    upsert<T extends StudioRenderJobUpsertArgs>(args: SelectSubset<T, StudioRenderJobUpsertArgs<ExtArgs>>): Prisma__StudioRenderJobClient<$Result.GetResult<Prisma.$StudioRenderJobPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of StudioRenderJobs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioRenderJobCountArgs} args - Arguments to filter StudioRenderJobs to count.
+     * @example
+     * // Count the number of StudioRenderJobs
+     * const count = await prisma.studioRenderJob.count({
+     *   where: {
+     *     // ... the filter for the StudioRenderJobs we want to count
+     *   }
+     * })
+    **/
+    count<T extends StudioRenderJobCountArgs>(
+      args?: Subset<T, StudioRenderJobCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], StudioRenderJobCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a StudioRenderJob.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioRenderJobAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends StudioRenderJobAggregateArgs>(args: Subset<T, StudioRenderJobAggregateArgs>): Prisma.PrismaPromise<GetStudioRenderJobAggregateType<T>>
+
+    /**
+     * Group by StudioRenderJob.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioRenderJobGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends StudioRenderJobGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: StudioRenderJobGroupByArgs['orderBy'] }
+        : { orderBy?: StudioRenderJobGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, StudioRenderJobGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetStudioRenderJobGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the StudioRenderJob model
+   */
+  readonly fields: StudioRenderJobFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for StudioRenderJob.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__StudioRenderJobClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the StudioRenderJob model
+   */
+  interface StudioRenderJobFieldRefs {
+    readonly id: FieldRef<"StudioRenderJob", 'String'>
+    readonly idempotencyKey: FieldRef<"StudioRenderJob", 'String'>
+    readonly organizationId: FieldRef<"StudioRenderJob", 'String'>
+    readonly createdBy: FieldRef<"StudioRenderJob", 'String'>
+    readonly status: FieldRef<"StudioRenderJob", 'String'>
+    readonly items: FieldRef<"StudioRenderJob", 'Json'>
+    readonly results: FieldRef<"StudioRenderJob", 'Json'>
+    readonly webhookUrl: FieldRef<"StudioRenderJob", 'String'>
+    readonly webhookSecret: FieldRef<"StudioRenderJob", 'String'>
+    readonly webhookDeliveredAt: FieldRef<"StudioRenderJob", 'DateTime'>
+    readonly totalCount: FieldRef<"StudioRenderJob", 'Int'>
+    readonly completedCount: FieldRef<"StudioRenderJob", 'Int'>
+    readonly failedCount: FieldRef<"StudioRenderJob", 'Int'>
+    readonly error: FieldRef<"StudioRenderJob", 'String'>
+    readonly createdAt: FieldRef<"StudioRenderJob", 'DateTime'>
+    readonly updatedAt: FieldRef<"StudioRenderJob", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * StudioRenderJob findUnique
+   */
+  export type StudioRenderJobFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioRenderJob
+     */
+    select?: StudioRenderJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioRenderJob
+     */
+    omit?: StudioRenderJobOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioRenderJob to fetch.
+     */
+    where: StudioRenderJobWhereUniqueInput
+  }
+
+  /**
+   * StudioRenderJob findUniqueOrThrow
+   */
+  export type StudioRenderJobFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioRenderJob
+     */
+    select?: StudioRenderJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioRenderJob
+     */
+    omit?: StudioRenderJobOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioRenderJob to fetch.
+     */
+    where: StudioRenderJobWhereUniqueInput
+  }
+
+  /**
+   * StudioRenderJob findFirst
+   */
+  export type StudioRenderJobFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioRenderJob
+     */
+    select?: StudioRenderJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioRenderJob
+     */
+    omit?: StudioRenderJobOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioRenderJob to fetch.
+     */
+    where?: StudioRenderJobWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioRenderJobs to fetch.
+     */
+    orderBy?: StudioRenderJobOrderByWithRelationInput | StudioRenderJobOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StudioRenderJobs.
+     */
+    cursor?: StudioRenderJobWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioRenderJobs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioRenderJobs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StudioRenderJobs.
+     */
+    distinct?: StudioRenderJobScalarFieldEnum | StudioRenderJobScalarFieldEnum[]
+  }
+
+  /**
+   * StudioRenderJob findFirstOrThrow
+   */
+  export type StudioRenderJobFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioRenderJob
+     */
+    select?: StudioRenderJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioRenderJob
+     */
+    omit?: StudioRenderJobOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioRenderJob to fetch.
+     */
+    where?: StudioRenderJobWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioRenderJobs to fetch.
+     */
+    orderBy?: StudioRenderJobOrderByWithRelationInput | StudioRenderJobOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StudioRenderJobs.
+     */
+    cursor?: StudioRenderJobWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioRenderJobs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioRenderJobs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StudioRenderJobs.
+     */
+    distinct?: StudioRenderJobScalarFieldEnum | StudioRenderJobScalarFieldEnum[]
+  }
+
+  /**
+   * StudioRenderJob findMany
+   */
+  export type StudioRenderJobFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioRenderJob
+     */
+    select?: StudioRenderJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioRenderJob
+     */
+    omit?: StudioRenderJobOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioRenderJobs to fetch.
+     */
+    where?: StudioRenderJobWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioRenderJobs to fetch.
+     */
+    orderBy?: StudioRenderJobOrderByWithRelationInput | StudioRenderJobOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing StudioRenderJobs.
+     */
+    cursor?: StudioRenderJobWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioRenderJobs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioRenderJobs.
+     */
+    skip?: number
+    distinct?: StudioRenderJobScalarFieldEnum | StudioRenderJobScalarFieldEnum[]
+  }
+
+  /**
+   * StudioRenderJob create
+   */
+  export type StudioRenderJobCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioRenderJob
+     */
+    select?: StudioRenderJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioRenderJob
+     */
+    omit?: StudioRenderJobOmit<ExtArgs> | null
+    /**
+     * The data needed to create a StudioRenderJob.
+     */
+    data: XOR<StudioRenderJobCreateInput, StudioRenderJobUncheckedCreateInput>
+  }
+
+  /**
+   * StudioRenderJob createMany
+   */
+  export type StudioRenderJobCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many StudioRenderJobs.
+     */
+    data: StudioRenderJobCreateManyInput | StudioRenderJobCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StudioRenderJob createManyAndReturn
+   */
+  export type StudioRenderJobCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioRenderJob
+     */
+    select?: StudioRenderJobSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioRenderJob
+     */
+    omit?: StudioRenderJobOmit<ExtArgs> | null
+    /**
+     * The data used to create many StudioRenderJobs.
+     */
+    data: StudioRenderJobCreateManyInput | StudioRenderJobCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StudioRenderJob update
+   */
+  export type StudioRenderJobUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioRenderJob
+     */
+    select?: StudioRenderJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioRenderJob
+     */
+    omit?: StudioRenderJobOmit<ExtArgs> | null
+    /**
+     * The data needed to update a StudioRenderJob.
+     */
+    data: XOR<StudioRenderJobUpdateInput, StudioRenderJobUncheckedUpdateInput>
+    /**
+     * Choose, which StudioRenderJob to update.
+     */
+    where: StudioRenderJobWhereUniqueInput
+  }
+
+  /**
+   * StudioRenderJob updateMany
+   */
+  export type StudioRenderJobUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update StudioRenderJobs.
+     */
+    data: XOR<StudioRenderJobUpdateManyMutationInput, StudioRenderJobUncheckedUpdateManyInput>
+    /**
+     * Filter which StudioRenderJobs to update
+     */
+    where?: StudioRenderJobWhereInput
+    /**
+     * Limit how many StudioRenderJobs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StudioRenderJob updateManyAndReturn
+   */
+  export type StudioRenderJobUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioRenderJob
+     */
+    select?: StudioRenderJobSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioRenderJob
+     */
+    omit?: StudioRenderJobOmit<ExtArgs> | null
+    /**
+     * The data used to update StudioRenderJobs.
+     */
+    data: XOR<StudioRenderJobUpdateManyMutationInput, StudioRenderJobUncheckedUpdateManyInput>
+    /**
+     * Filter which StudioRenderJobs to update
+     */
+    where?: StudioRenderJobWhereInput
+    /**
+     * Limit how many StudioRenderJobs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StudioRenderJob upsert
+   */
+  export type StudioRenderJobUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioRenderJob
+     */
+    select?: StudioRenderJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioRenderJob
+     */
+    omit?: StudioRenderJobOmit<ExtArgs> | null
+    /**
+     * The filter to search for the StudioRenderJob to update in case it exists.
+     */
+    where: StudioRenderJobWhereUniqueInput
+    /**
+     * In case the StudioRenderJob found by the `where` argument doesn't exist, create a new StudioRenderJob with this data.
+     */
+    create: XOR<StudioRenderJobCreateInput, StudioRenderJobUncheckedCreateInput>
+    /**
+     * In case the StudioRenderJob was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<StudioRenderJobUpdateInput, StudioRenderJobUncheckedUpdateInput>
+  }
+
+  /**
+   * StudioRenderJob delete
+   */
+  export type StudioRenderJobDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioRenderJob
+     */
+    select?: StudioRenderJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioRenderJob
+     */
+    omit?: StudioRenderJobOmit<ExtArgs> | null
+    /**
+     * Filter which StudioRenderJob to delete.
+     */
+    where: StudioRenderJobWhereUniqueInput
+  }
+
+  /**
+   * StudioRenderJob deleteMany
+   */
+  export type StudioRenderJobDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StudioRenderJobs to delete
+     */
+    where?: StudioRenderJobWhereInput
+    /**
+     * Limit how many StudioRenderJobs to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * StudioRenderJob without action
+   */
+  export type StudioRenderJobDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioRenderJob
+     */
+    select?: StudioRenderJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioRenderJob
+     */
+    omit?: StudioRenderJobOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model StudioDataSource
+   */
+
+  export type AggregateStudioDataSource = {
+    _count: StudioDataSourceCountAggregateOutputType | null
+    _avg: StudioDataSourceAvgAggregateOutputType | null
+    _sum: StudioDataSourceSumAggregateOutputType | null
+    _min: StudioDataSourceMinAggregateOutputType | null
+    _max: StudioDataSourceMaxAggregateOutputType | null
+  }
+
+  export type StudioDataSourceAvgAggregateOutputType = {
+    ttlSeconds: number | null
+  }
+
+  export type StudioDataSourceSumAggregateOutputType = {
+    ttlSeconds: number | null
+  }
+
+  export type StudioDataSourceMinAggregateOutputType = {
+    id: string | null
+    name: string | null
+    description: string | null
+    visibility: string | null
+    organizationId: string | null
+    createdBy: string | null
+    sourceType: string | null
+    url: string | null
+    ttlSeconds: number | null
+    scheduleCron: string | null
+    targetTemplateId: string | null
+    targetFormat: string | null
+    webhookUrl: string | null
+    lastFetchedAt: Date | null
+    lastError: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type StudioDataSourceMaxAggregateOutputType = {
+    id: string | null
+    name: string | null
+    description: string | null
+    visibility: string | null
+    organizationId: string | null
+    createdBy: string | null
+    sourceType: string | null
+    url: string | null
+    ttlSeconds: number | null
+    scheduleCron: string | null
+    targetTemplateId: string | null
+    targetFormat: string | null
+    webhookUrl: string | null
+    lastFetchedAt: Date | null
+    lastError: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type StudioDataSourceCountAggregateOutputType = {
+    id: number
+    name: number
+    description: number
+    visibility: number
+    organizationId: number
+    createdBy: number
+    sourceType: number
+    url: number
+    headers: number
+    mapping: number
+    ttlSeconds: number
+    scheduleCron: number
+    targetTemplateId: number
+    targetFormat: number
+    webhookUrl: number
+    lastFetchedAt: number
+    lastData: number
+    lastError: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type StudioDataSourceAvgAggregateInputType = {
+    ttlSeconds?: true
+  }
+
+  export type StudioDataSourceSumAggregateInputType = {
+    ttlSeconds?: true
+  }
+
+  export type StudioDataSourceMinAggregateInputType = {
+    id?: true
+    name?: true
+    description?: true
+    visibility?: true
+    organizationId?: true
+    createdBy?: true
+    sourceType?: true
+    url?: true
+    ttlSeconds?: true
+    scheduleCron?: true
+    targetTemplateId?: true
+    targetFormat?: true
+    webhookUrl?: true
+    lastFetchedAt?: true
+    lastError?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type StudioDataSourceMaxAggregateInputType = {
+    id?: true
+    name?: true
+    description?: true
+    visibility?: true
+    organizationId?: true
+    createdBy?: true
+    sourceType?: true
+    url?: true
+    ttlSeconds?: true
+    scheduleCron?: true
+    targetTemplateId?: true
+    targetFormat?: true
+    webhookUrl?: true
+    lastFetchedAt?: true
+    lastError?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type StudioDataSourceCountAggregateInputType = {
+    id?: true
+    name?: true
+    description?: true
+    visibility?: true
+    organizationId?: true
+    createdBy?: true
+    sourceType?: true
+    url?: true
+    headers?: true
+    mapping?: true
+    ttlSeconds?: true
+    scheduleCron?: true
+    targetTemplateId?: true
+    targetFormat?: true
+    webhookUrl?: true
+    lastFetchedAt?: true
+    lastData?: true
+    lastError?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type StudioDataSourceAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StudioDataSource to aggregate.
+     */
+    where?: StudioDataSourceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioDataSources to fetch.
+     */
+    orderBy?: StudioDataSourceOrderByWithRelationInput | StudioDataSourceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: StudioDataSourceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioDataSources from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioDataSources.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned StudioDataSources
+    **/
+    _count?: true | StudioDataSourceCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: StudioDataSourceAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: StudioDataSourceSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: StudioDataSourceMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: StudioDataSourceMaxAggregateInputType
+  }
+
+  export type GetStudioDataSourceAggregateType<T extends StudioDataSourceAggregateArgs> = {
+        [P in keyof T & keyof AggregateStudioDataSource]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateStudioDataSource[P]>
+      : GetScalarType<T[P], AggregateStudioDataSource[P]>
+  }
+
+
+
+
+  export type StudioDataSourceGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StudioDataSourceWhereInput
+    orderBy?: StudioDataSourceOrderByWithAggregationInput | StudioDataSourceOrderByWithAggregationInput[]
+    by: StudioDataSourceScalarFieldEnum[] | StudioDataSourceScalarFieldEnum
+    having?: StudioDataSourceScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: StudioDataSourceCountAggregateInputType | true
+    _avg?: StudioDataSourceAvgAggregateInputType
+    _sum?: StudioDataSourceSumAggregateInputType
+    _min?: StudioDataSourceMinAggregateInputType
+    _max?: StudioDataSourceMaxAggregateInputType
+  }
+
+  export type StudioDataSourceGroupByOutputType = {
+    id: string
+    name: string
+    description: string
+    visibility: string
+    organizationId: string | null
+    createdBy: string
+    sourceType: string
+    url: string
+    headers: JsonValue
+    mapping: JsonValue
+    ttlSeconds: number
+    scheduleCron: string | null
+    targetTemplateId: string | null
+    targetFormat: string | null
+    webhookUrl: string | null
+    lastFetchedAt: Date | null
+    lastData: JsonValue | null
+    lastError: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: StudioDataSourceCountAggregateOutputType | null
+    _avg: StudioDataSourceAvgAggregateOutputType | null
+    _sum: StudioDataSourceSumAggregateOutputType | null
+    _min: StudioDataSourceMinAggregateOutputType | null
+    _max: StudioDataSourceMaxAggregateOutputType | null
+  }
+
+  type GetStudioDataSourceGroupByPayload<T extends StudioDataSourceGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<StudioDataSourceGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof StudioDataSourceGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], StudioDataSourceGroupByOutputType[P]>
+            : GetScalarType<T[P], StudioDataSourceGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type StudioDataSourceSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    description?: boolean
+    visibility?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    sourceType?: boolean
+    url?: boolean
+    headers?: boolean
+    mapping?: boolean
+    ttlSeconds?: boolean
+    scheduleCron?: boolean
+    targetTemplateId?: boolean
+    targetFormat?: boolean
+    webhookUrl?: boolean
+    lastFetchedAt?: boolean
+    lastData?: boolean
+    lastError?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["studioDataSource"]>
+
+  export type StudioDataSourceSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    description?: boolean
+    visibility?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    sourceType?: boolean
+    url?: boolean
+    headers?: boolean
+    mapping?: boolean
+    ttlSeconds?: boolean
+    scheduleCron?: boolean
+    targetTemplateId?: boolean
+    targetFormat?: boolean
+    webhookUrl?: boolean
+    lastFetchedAt?: boolean
+    lastData?: boolean
+    lastError?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["studioDataSource"]>
+
+  export type StudioDataSourceSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    description?: boolean
+    visibility?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    sourceType?: boolean
+    url?: boolean
+    headers?: boolean
+    mapping?: boolean
+    ttlSeconds?: boolean
+    scheduleCron?: boolean
+    targetTemplateId?: boolean
+    targetFormat?: boolean
+    webhookUrl?: boolean
+    lastFetchedAt?: boolean
+    lastData?: boolean
+    lastError?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["studioDataSource"]>
+
+  export type StudioDataSourceSelectScalar = {
+    id?: boolean
+    name?: boolean
+    description?: boolean
+    visibility?: boolean
+    organizationId?: boolean
+    createdBy?: boolean
+    sourceType?: boolean
+    url?: boolean
+    headers?: boolean
+    mapping?: boolean
+    ttlSeconds?: boolean
+    scheduleCron?: boolean
+    targetTemplateId?: boolean
+    targetFormat?: boolean
+    webhookUrl?: boolean
+    lastFetchedAt?: boolean
+    lastData?: boolean
+    lastError?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type StudioDataSourceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "description" | "visibility" | "organizationId" | "createdBy" | "sourceType" | "url" | "headers" | "mapping" | "ttlSeconds" | "scheduleCron" | "targetTemplateId" | "targetFormat" | "webhookUrl" | "lastFetchedAt" | "lastData" | "lastError" | "createdAt" | "updatedAt", ExtArgs["result"]["studioDataSource"]>
+
+  export type $StudioDataSourcePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "StudioDataSource"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      description: string
+      visibility: string
+      organizationId: string | null
+      createdBy: string
+      sourceType: string
+      url: string
+      headers: Prisma.JsonValue
+      mapping: Prisma.JsonValue
+      ttlSeconds: number
+      scheduleCron: string | null
+      targetTemplateId: string | null
+      targetFormat: string | null
+      webhookUrl: string | null
+      lastFetchedAt: Date | null
+      lastData: Prisma.JsonValue | null
+      lastError: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["studioDataSource"]>
+    composites: {}
+  }
+
+  type StudioDataSourceGetPayload<S extends boolean | null | undefined | StudioDataSourceDefaultArgs> = $Result.GetResult<Prisma.$StudioDataSourcePayload, S>
+
+  type StudioDataSourceCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<StudioDataSourceFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: StudioDataSourceCountAggregateInputType | true
+    }
+
+  export interface StudioDataSourceDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['StudioDataSource'], meta: { name: 'StudioDataSource' } }
+    /**
+     * Find zero or one StudioDataSource that matches the filter.
+     * @param {StudioDataSourceFindUniqueArgs} args - Arguments to find a StudioDataSource
+     * @example
+     * // Get one StudioDataSource
+     * const studioDataSource = await prisma.studioDataSource.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends StudioDataSourceFindUniqueArgs>(args: SelectSubset<T, StudioDataSourceFindUniqueArgs<ExtArgs>>): Prisma__StudioDataSourceClient<$Result.GetResult<Prisma.$StudioDataSourcePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one StudioDataSource that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {StudioDataSourceFindUniqueOrThrowArgs} args - Arguments to find a StudioDataSource
+     * @example
+     * // Get one StudioDataSource
+     * const studioDataSource = await prisma.studioDataSource.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends StudioDataSourceFindUniqueOrThrowArgs>(args: SelectSubset<T, StudioDataSourceFindUniqueOrThrowArgs<ExtArgs>>): Prisma__StudioDataSourceClient<$Result.GetResult<Prisma.$StudioDataSourcePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StudioDataSource that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioDataSourceFindFirstArgs} args - Arguments to find a StudioDataSource
+     * @example
+     * // Get one StudioDataSource
+     * const studioDataSource = await prisma.studioDataSource.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends StudioDataSourceFindFirstArgs>(args?: SelectSubset<T, StudioDataSourceFindFirstArgs<ExtArgs>>): Prisma__StudioDataSourceClient<$Result.GetResult<Prisma.$StudioDataSourcePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StudioDataSource that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioDataSourceFindFirstOrThrowArgs} args - Arguments to find a StudioDataSource
+     * @example
+     * // Get one StudioDataSource
+     * const studioDataSource = await prisma.studioDataSource.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends StudioDataSourceFindFirstOrThrowArgs>(args?: SelectSubset<T, StudioDataSourceFindFirstOrThrowArgs<ExtArgs>>): Prisma__StudioDataSourceClient<$Result.GetResult<Prisma.$StudioDataSourcePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more StudioDataSources that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioDataSourceFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all StudioDataSources
+     * const studioDataSources = await prisma.studioDataSource.findMany()
+     * 
+     * // Get first 10 StudioDataSources
+     * const studioDataSources = await prisma.studioDataSource.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const studioDataSourceWithIdOnly = await prisma.studioDataSource.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends StudioDataSourceFindManyArgs>(args?: SelectSubset<T, StudioDataSourceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StudioDataSourcePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a StudioDataSource.
+     * @param {StudioDataSourceCreateArgs} args - Arguments to create a StudioDataSource.
+     * @example
+     * // Create one StudioDataSource
+     * const StudioDataSource = await prisma.studioDataSource.create({
+     *   data: {
+     *     // ... data to create a StudioDataSource
+     *   }
+     * })
+     * 
+     */
+    create<T extends StudioDataSourceCreateArgs>(args: SelectSubset<T, StudioDataSourceCreateArgs<ExtArgs>>): Prisma__StudioDataSourceClient<$Result.GetResult<Prisma.$StudioDataSourcePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many StudioDataSources.
+     * @param {StudioDataSourceCreateManyArgs} args - Arguments to create many StudioDataSources.
+     * @example
+     * // Create many StudioDataSources
+     * const studioDataSource = await prisma.studioDataSource.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends StudioDataSourceCreateManyArgs>(args?: SelectSubset<T, StudioDataSourceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many StudioDataSources and returns the data saved in the database.
+     * @param {StudioDataSourceCreateManyAndReturnArgs} args - Arguments to create many StudioDataSources.
+     * @example
+     * // Create many StudioDataSources
+     * const studioDataSource = await prisma.studioDataSource.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many StudioDataSources and only return the `id`
+     * const studioDataSourceWithIdOnly = await prisma.studioDataSource.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends StudioDataSourceCreateManyAndReturnArgs>(args?: SelectSubset<T, StudioDataSourceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StudioDataSourcePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a StudioDataSource.
+     * @param {StudioDataSourceDeleteArgs} args - Arguments to delete one StudioDataSource.
+     * @example
+     * // Delete one StudioDataSource
+     * const StudioDataSource = await prisma.studioDataSource.delete({
+     *   where: {
+     *     // ... filter to delete one StudioDataSource
+     *   }
+     * })
+     * 
+     */
+    delete<T extends StudioDataSourceDeleteArgs>(args: SelectSubset<T, StudioDataSourceDeleteArgs<ExtArgs>>): Prisma__StudioDataSourceClient<$Result.GetResult<Prisma.$StudioDataSourcePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one StudioDataSource.
+     * @param {StudioDataSourceUpdateArgs} args - Arguments to update one StudioDataSource.
+     * @example
+     * // Update one StudioDataSource
+     * const studioDataSource = await prisma.studioDataSource.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends StudioDataSourceUpdateArgs>(args: SelectSubset<T, StudioDataSourceUpdateArgs<ExtArgs>>): Prisma__StudioDataSourceClient<$Result.GetResult<Prisma.$StudioDataSourcePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more StudioDataSources.
+     * @param {StudioDataSourceDeleteManyArgs} args - Arguments to filter StudioDataSources to delete.
+     * @example
+     * // Delete a few StudioDataSources
+     * const { count } = await prisma.studioDataSource.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends StudioDataSourceDeleteManyArgs>(args?: SelectSubset<T, StudioDataSourceDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StudioDataSources.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioDataSourceUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many StudioDataSources
+     * const studioDataSource = await prisma.studioDataSource.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends StudioDataSourceUpdateManyArgs>(args: SelectSubset<T, StudioDataSourceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StudioDataSources and returns the data updated in the database.
+     * @param {StudioDataSourceUpdateManyAndReturnArgs} args - Arguments to update many StudioDataSources.
+     * @example
+     * // Update many StudioDataSources
+     * const studioDataSource = await prisma.studioDataSource.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more StudioDataSources and only return the `id`
+     * const studioDataSourceWithIdOnly = await prisma.studioDataSource.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends StudioDataSourceUpdateManyAndReturnArgs>(args: SelectSubset<T, StudioDataSourceUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StudioDataSourcePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one StudioDataSource.
+     * @param {StudioDataSourceUpsertArgs} args - Arguments to update or create a StudioDataSource.
+     * @example
+     * // Update or create a StudioDataSource
+     * const studioDataSource = await prisma.studioDataSource.upsert({
+     *   create: {
+     *     // ... data to create a StudioDataSource
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the StudioDataSource we want to update
+     *   }
+     * })
+     */
+    upsert<T extends StudioDataSourceUpsertArgs>(args: SelectSubset<T, StudioDataSourceUpsertArgs<ExtArgs>>): Prisma__StudioDataSourceClient<$Result.GetResult<Prisma.$StudioDataSourcePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of StudioDataSources.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioDataSourceCountArgs} args - Arguments to filter StudioDataSources to count.
+     * @example
+     * // Count the number of StudioDataSources
+     * const count = await prisma.studioDataSource.count({
+     *   where: {
+     *     // ... the filter for the StudioDataSources we want to count
+     *   }
+     * })
+    **/
+    count<T extends StudioDataSourceCountArgs>(
+      args?: Subset<T, StudioDataSourceCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], StudioDataSourceCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a StudioDataSource.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioDataSourceAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends StudioDataSourceAggregateArgs>(args: Subset<T, StudioDataSourceAggregateArgs>): Prisma.PrismaPromise<GetStudioDataSourceAggregateType<T>>
+
+    /**
+     * Group by StudioDataSource.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StudioDataSourceGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends StudioDataSourceGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: StudioDataSourceGroupByArgs['orderBy'] }
+        : { orderBy?: StudioDataSourceGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, StudioDataSourceGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetStudioDataSourceGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the StudioDataSource model
+   */
+  readonly fields: StudioDataSourceFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for StudioDataSource.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__StudioDataSourceClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the StudioDataSource model
+   */
+  interface StudioDataSourceFieldRefs {
+    readonly id: FieldRef<"StudioDataSource", 'String'>
+    readonly name: FieldRef<"StudioDataSource", 'String'>
+    readonly description: FieldRef<"StudioDataSource", 'String'>
+    readonly visibility: FieldRef<"StudioDataSource", 'String'>
+    readonly organizationId: FieldRef<"StudioDataSource", 'String'>
+    readonly createdBy: FieldRef<"StudioDataSource", 'String'>
+    readonly sourceType: FieldRef<"StudioDataSource", 'String'>
+    readonly url: FieldRef<"StudioDataSource", 'String'>
+    readonly headers: FieldRef<"StudioDataSource", 'Json'>
+    readonly mapping: FieldRef<"StudioDataSource", 'Json'>
+    readonly ttlSeconds: FieldRef<"StudioDataSource", 'Int'>
+    readonly scheduleCron: FieldRef<"StudioDataSource", 'String'>
+    readonly targetTemplateId: FieldRef<"StudioDataSource", 'String'>
+    readonly targetFormat: FieldRef<"StudioDataSource", 'String'>
+    readonly webhookUrl: FieldRef<"StudioDataSource", 'String'>
+    readonly lastFetchedAt: FieldRef<"StudioDataSource", 'DateTime'>
+    readonly lastData: FieldRef<"StudioDataSource", 'Json'>
+    readonly lastError: FieldRef<"StudioDataSource", 'String'>
+    readonly createdAt: FieldRef<"StudioDataSource", 'DateTime'>
+    readonly updatedAt: FieldRef<"StudioDataSource", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * StudioDataSource findUnique
+   */
+  export type StudioDataSourceFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioDataSource
+     */
+    select?: StudioDataSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioDataSource
+     */
+    omit?: StudioDataSourceOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioDataSource to fetch.
+     */
+    where: StudioDataSourceWhereUniqueInput
+  }
+
+  /**
+   * StudioDataSource findUniqueOrThrow
+   */
+  export type StudioDataSourceFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioDataSource
+     */
+    select?: StudioDataSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioDataSource
+     */
+    omit?: StudioDataSourceOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioDataSource to fetch.
+     */
+    where: StudioDataSourceWhereUniqueInput
+  }
+
+  /**
+   * StudioDataSource findFirst
+   */
+  export type StudioDataSourceFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioDataSource
+     */
+    select?: StudioDataSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioDataSource
+     */
+    omit?: StudioDataSourceOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioDataSource to fetch.
+     */
+    where?: StudioDataSourceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioDataSources to fetch.
+     */
+    orderBy?: StudioDataSourceOrderByWithRelationInput | StudioDataSourceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StudioDataSources.
+     */
+    cursor?: StudioDataSourceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioDataSources from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioDataSources.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StudioDataSources.
+     */
+    distinct?: StudioDataSourceScalarFieldEnum | StudioDataSourceScalarFieldEnum[]
+  }
+
+  /**
+   * StudioDataSource findFirstOrThrow
+   */
+  export type StudioDataSourceFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioDataSource
+     */
+    select?: StudioDataSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioDataSource
+     */
+    omit?: StudioDataSourceOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioDataSource to fetch.
+     */
+    where?: StudioDataSourceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioDataSources to fetch.
+     */
+    orderBy?: StudioDataSourceOrderByWithRelationInput | StudioDataSourceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StudioDataSources.
+     */
+    cursor?: StudioDataSourceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioDataSources from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioDataSources.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StudioDataSources.
+     */
+    distinct?: StudioDataSourceScalarFieldEnum | StudioDataSourceScalarFieldEnum[]
+  }
+
+  /**
+   * StudioDataSource findMany
+   */
+  export type StudioDataSourceFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioDataSource
+     */
+    select?: StudioDataSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioDataSource
+     */
+    omit?: StudioDataSourceOmit<ExtArgs> | null
+    /**
+     * Filter, which StudioDataSources to fetch.
+     */
+    where?: StudioDataSourceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StudioDataSources to fetch.
+     */
+    orderBy?: StudioDataSourceOrderByWithRelationInput | StudioDataSourceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing StudioDataSources.
+     */
+    cursor?: StudioDataSourceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StudioDataSources from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StudioDataSources.
+     */
+    skip?: number
+    distinct?: StudioDataSourceScalarFieldEnum | StudioDataSourceScalarFieldEnum[]
+  }
+
+  /**
+   * StudioDataSource create
+   */
+  export type StudioDataSourceCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioDataSource
+     */
+    select?: StudioDataSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioDataSource
+     */
+    omit?: StudioDataSourceOmit<ExtArgs> | null
+    /**
+     * The data needed to create a StudioDataSource.
+     */
+    data: XOR<StudioDataSourceCreateInput, StudioDataSourceUncheckedCreateInput>
+  }
+
+  /**
+   * StudioDataSource createMany
+   */
+  export type StudioDataSourceCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many StudioDataSources.
+     */
+    data: StudioDataSourceCreateManyInput | StudioDataSourceCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StudioDataSource createManyAndReturn
+   */
+  export type StudioDataSourceCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioDataSource
+     */
+    select?: StudioDataSourceSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioDataSource
+     */
+    omit?: StudioDataSourceOmit<ExtArgs> | null
+    /**
+     * The data used to create many StudioDataSources.
+     */
+    data: StudioDataSourceCreateManyInput | StudioDataSourceCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StudioDataSource update
+   */
+  export type StudioDataSourceUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioDataSource
+     */
+    select?: StudioDataSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioDataSource
+     */
+    omit?: StudioDataSourceOmit<ExtArgs> | null
+    /**
+     * The data needed to update a StudioDataSource.
+     */
+    data: XOR<StudioDataSourceUpdateInput, StudioDataSourceUncheckedUpdateInput>
+    /**
+     * Choose, which StudioDataSource to update.
+     */
+    where: StudioDataSourceWhereUniqueInput
+  }
+
+  /**
+   * StudioDataSource updateMany
+   */
+  export type StudioDataSourceUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update StudioDataSources.
+     */
+    data: XOR<StudioDataSourceUpdateManyMutationInput, StudioDataSourceUncheckedUpdateManyInput>
+    /**
+     * Filter which StudioDataSources to update
+     */
+    where?: StudioDataSourceWhereInput
+    /**
+     * Limit how many StudioDataSources to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StudioDataSource updateManyAndReturn
+   */
+  export type StudioDataSourceUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioDataSource
+     */
+    select?: StudioDataSourceSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioDataSource
+     */
+    omit?: StudioDataSourceOmit<ExtArgs> | null
+    /**
+     * The data used to update StudioDataSources.
+     */
+    data: XOR<StudioDataSourceUpdateManyMutationInput, StudioDataSourceUncheckedUpdateManyInput>
+    /**
+     * Filter which StudioDataSources to update
+     */
+    where?: StudioDataSourceWhereInput
+    /**
+     * Limit how many StudioDataSources to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StudioDataSource upsert
+   */
+  export type StudioDataSourceUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioDataSource
+     */
+    select?: StudioDataSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioDataSource
+     */
+    omit?: StudioDataSourceOmit<ExtArgs> | null
+    /**
+     * The filter to search for the StudioDataSource to update in case it exists.
+     */
+    where: StudioDataSourceWhereUniqueInput
+    /**
+     * In case the StudioDataSource found by the `where` argument doesn't exist, create a new StudioDataSource with this data.
+     */
+    create: XOR<StudioDataSourceCreateInput, StudioDataSourceUncheckedCreateInput>
+    /**
+     * In case the StudioDataSource was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<StudioDataSourceUpdateInput, StudioDataSourceUncheckedUpdateInput>
+  }
+
+  /**
+   * StudioDataSource delete
+   */
+  export type StudioDataSourceDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioDataSource
+     */
+    select?: StudioDataSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioDataSource
+     */
+    omit?: StudioDataSourceOmit<ExtArgs> | null
+    /**
+     * Filter which StudioDataSource to delete.
+     */
+    where: StudioDataSourceWhereUniqueInput
+  }
+
+  /**
+   * StudioDataSource deleteMany
+   */
+  export type StudioDataSourceDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StudioDataSources to delete
+     */
+    where?: StudioDataSourceWhereInput
+    /**
+     * Limit how many StudioDataSources to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * StudioDataSource without action
+   */
+  export type StudioDataSourceDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StudioDataSource
+     */
+    select?: StudioDataSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StudioDataSource
+     */
+    omit?: StudioDataSourceOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -62571,6 +68690,106 @@ export namespace Prisma {
   export type StoryReadScalarFieldEnum = (typeof StoryReadScalarFieldEnum)[keyof typeof StoryReadScalarFieldEnum]
 
 
+  export const StudioBrandKitScalarFieldEnum: {
+    id: 'id',
+    slug: 'slug',
+    name: 'name',
+    description: 'description',
+    visibility: 'visibility',
+    organizationId: 'organizationId',
+    createdBy: 'createdBy',
+    brand: 'brand',
+    locale: 'locale',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type StudioBrandKitScalarFieldEnum = (typeof StudioBrandKitScalarFieldEnum)[keyof typeof StudioBrandKitScalarFieldEnum]
+
+
+  export const StudioApiKeyScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    keyPrefix: 'keyPrefix',
+    keyHash: 'keyHash',
+    role: 'role',
+    organizationId: 'organizationId',
+    createdBy: 'createdBy',
+    scopes: 'scopes',
+    allowedTemplates: 'allowedTemplates',
+    rateLimitPerMin: 'rateLimitPerMin',
+    lastUsedAt: 'lastUsedAt',
+    expiresAt: 'expiresAt',
+    revokedAt: 'revokedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type StudioApiKeyScalarFieldEnum = (typeof StudioApiKeyScalarFieldEnum)[keyof typeof StudioApiKeyScalarFieldEnum]
+
+
+  export const StudioVersionSnapshotScalarFieldEnum: {
+    id: 'id',
+    resourceType: 'resourceType',
+    resourceId: 'resourceId',
+    version: 'version',
+    snapshot: 'snapshot',
+    createdBy: 'createdBy',
+    changelog: 'changelog',
+    createdAt: 'createdAt'
+  };
+
+  export type StudioVersionSnapshotScalarFieldEnum = (typeof StudioVersionSnapshotScalarFieldEnum)[keyof typeof StudioVersionSnapshotScalarFieldEnum]
+
+
+  export const StudioRenderJobScalarFieldEnum: {
+    id: 'id',
+    idempotencyKey: 'idempotencyKey',
+    organizationId: 'organizationId',
+    createdBy: 'createdBy',
+    status: 'status',
+    items: 'items',
+    results: 'results',
+    webhookUrl: 'webhookUrl',
+    webhookSecret: 'webhookSecret',
+    webhookDeliveredAt: 'webhookDeliveredAt',
+    totalCount: 'totalCount',
+    completedCount: 'completedCount',
+    failedCount: 'failedCount',
+    error: 'error',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type StudioRenderJobScalarFieldEnum = (typeof StudioRenderJobScalarFieldEnum)[keyof typeof StudioRenderJobScalarFieldEnum]
+
+
+  export const StudioDataSourceScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    description: 'description',
+    visibility: 'visibility',
+    organizationId: 'organizationId',
+    createdBy: 'createdBy',
+    sourceType: 'sourceType',
+    url: 'url',
+    headers: 'headers',
+    mapping: 'mapping',
+    ttlSeconds: 'ttlSeconds',
+    scheduleCron: 'scheduleCron',
+    targetTemplateId: 'targetTemplateId',
+    targetFormat: 'targetFormat',
+    webhookUrl: 'webhookUrl',
+    lastFetchedAt: 'lastFetchedAt',
+    lastData: 'lastData',
+    lastError: 'lastError',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type StudioDataSourceScalarFieldEnum = (typeof StudioDataSourceScalarFieldEnum)[keyof typeof StudioDataSourceScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -63292,6 +69511,78 @@ export namespace Prisma {
   };
 
   export type StoryReadOrderByRelevanceFieldEnum = (typeof StoryReadOrderByRelevanceFieldEnum)[keyof typeof StoryReadOrderByRelevanceFieldEnum]
+
+
+  export const StudioBrandKitOrderByRelevanceFieldEnum: {
+    id: 'id',
+    slug: 'slug',
+    name: 'name',
+    description: 'description',
+    visibility: 'visibility',
+    organizationId: 'organizationId',
+    createdBy: 'createdBy'
+  };
+
+  export type StudioBrandKitOrderByRelevanceFieldEnum = (typeof StudioBrandKitOrderByRelevanceFieldEnum)[keyof typeof StudioBrandKitOrderByRelevanceFieldEnum]
+
+
+  export const StudioApiKeyOrderByRelevanceFieldEnum: {
+    id: 'id',
+    name: 'name',
+    keyPrefix: 'keyPrefix',
+    keyHash: 'keyHash',
+    role: 'role',
+    organizationId: 'organizationId',
+    createdBy: 'createdBy',
+    scopes: 'scopes',
+    allowedTemplates: 'allowedTemplates'
+  };
+
+  export type StudioApiKeyOrderByRelevanceFieldEnum = (typeof StudioApiKeyOrderByRelevanceFieldEnum)[keyof typeof StudioApiKeyOrderByRelevanceFieldEnum]
+
+
+  export const StudioVersionSnapshotOrderByRelevanceFieldEnum: {
+    id: 'id',
+    resourceType: 'resourceType',
+    resourceId: 'resourceId',
+    createdBy: 'createdBy',
+    changelog: 'changelog'
+  };
+
+  export type StudioVersionSnapshotOrderByRelevanceFieldEnum = (typeof StudioVersionSnapshotOrderByRelevanceFieldEnum)[keyof typeof StudioVersionSnapshotOrderByRelevanceFieldEnum]
+
+
+  export const StudioRenderJobOrderByRelevanceFieldEnum: {
+    id: 'id',
+    idempotencyKey: 'idempotencyKey',
+    organizationId: 'organizationId',
+    createdBy: 'createdBy',
+    status: 'status',
+    webhookUrl: 'webhookUrl',
+    webhookSecret: 'webhookSecret',
+    error: 'error'
+  };
+
+  export type StudioRenderJobOrderByRelevanceFieldEnum = (typeof StudioRenderJobOrderByRelevanceFieldEnum)[keyof typeof StudioRenderJobOrderByRelevanceFieldEnum]
+
+
+  export const StudioDataSourceOrderByRelevanceFieldEnum: {
+    id: 'id',
+    name: 'name',
+    description: 'description',
+    visibility: 'visibility',
+    organizationId: 'organizationId',
+    createdBy: 'createdBy',
+    sourceType: 'sourceType',
+    url: 'url',
+    scheduleCron: 'scheduleCron',
+    targetTemplateId: 'targetTemplateId',
+    targetFormat: 'targetFormat',
+    webhookUrl: 'webhookUrl',
+    lastError: 'lastError'
+  };
+
+  export type StudioDataSourceOrderByRelevanceFieldEnum = (typeof StudioDataSourceOrderByRelevanceFieldEnum)[keyof typeof StudioDataSourceOrderByRelevanceFieldEnum]
 
 
   /**
@@ -67878,6 +74169,507 @@ export namespace Prisma {
     storyId?: StringWithAggregatesFilter<"StoryRead"> | string
     monthKey?: StringWithAggregatesFilter<"StoryRead"> | string
     readAt?: DateTimeWithAggregatesFilter<"StoryRead"> | Date | string
+  }
+
+  export type StudioBrandKitWhereInput = {
+    AND?: StudioBrandKitWhereInput | StudioBrandKitWhereInput[]
+    OR?: StudioBrandKitWhereInput[]
+    NOT?: StudioBrandKitWhereInput | StudioBrandKitWhereInput[]
+    id?: StringFilter<"StudioBrandKit"> | string
+    slug?: StringFilter<"StudioBrandKit"> | string
+    name?: StringFilter<"StudioBrandKit"> | string
+    description?: StringFilter<"StudioBrandKit"> | string
+    visibility?: StringFilter<"StudioBrandKit"> | string
+    organizationId?: StringNullableFilter<"StudioBrandKit"> | string | null
+    createdBy?: StringFilter<"StudioBrandKit"> | string
+    brand?: JsonFilter<"StudioBrandKit">
+    locale?: JsonNullableFilter<"StudioBrandKit">
+    createdAt?: DateTimeFilter<"StudioBrandKit"> | Date | string
+    updatedAt?: DateTimeFilter<"StudioBrandKit"> | Date | string
+  }
+
+  export type StudioBrandKitOrderByWithRelationInput = {
+    id?: SortOrder
+    slug?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    visibility?: SortOrder
+    organizationId?: SortOrderInput | SortOrder
+    createdBy?: SortOrder
+    brand?: SortOrder
+    locale?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _relevance?: StudioBrandKitOrderByRelevanceInput
+  }
+
+  export type StudioBrandKitWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    createdBy_slug?: StudioBrandKitCreatedBySlugCompoundUniqueInput
+    AND?: StudioBrandKitWhereInput | StudioBrandKitWhereInput[]
+    OR?: StudioBrandKitWhereInput[]
+    NOT?: StudioBrandKitWhereInput | StudioBrandKitWhereInput[]
+    slug?: StringFilter<"StudioBrandKit"> | string
+    name?: StringFilter<"StudioBrandKit"> | string
+    description?: StringFilter<"StudioBrandKit"> | string
+    visibility?: StringFilter<"StudioBrandKit"> | string
+    organizationId?: StringNullableFilter<"StudioBrandKit"> | string | null
+    createdBy?: StringFilter<"StudioBrandKit"> | string
+    brand?: JsonFilter<"StudioBrandKit">
+    locale?: JsonNullableFilter<"StudioBrandKit">
+    createdAt?: DateTimeFilter<"StudioBrandKit"> | Date | string
+    updatedAt?: DateTimeFilter<"StudioBrandKit"> | Date | string
+  }, "id" | "createdBy_slug">
+
+  export type StudioBrandKitOrderByWithAggregationInput = {
+    id?: SortOrder
+    slug?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    visibility?: SortOrder
+    organizationId?: SortOrderInput | SortOrder
+    createdBy?: SortOrder
+    brand?: SortOrder
+    locale?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: StudioBrandKitCountOrderByAggregateInput
+    _max?: StudioBrandKitMaxOrderByAggregateInput
+    _min?: StudioBrandKitMinOrderByAggregateInput
+  }
+
+  export type StudioBrandKitScalarWhereWithAggregatesInput = {
+    AND?: StudioBrandKitScalarWhereWithAggregatesInput | StudioBrandKitScalarWhereWithAggregatesInput[]
+    OR?: StudioBrandKitScalarWhereWithAggregatesInput[]
+    NOT?: StudioBrandKitScalarWhereWithAggregatesInput | StudioBrandKitScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"StudioBrandKit"> | string
+    slug?: StringWithAggregatesFilter<"StudioBrandKit"> | string
+    name?: StringWithAggregatesFilter<"StudioBrandKit"> | string
+    description?: StringWithAggregatesFilter<"StudioBrandKit"> | string
+    visibility?: StringWithAggregatesFilter<"StudioBrandKit"> | string
+    organizationId?: StringNullableWithAggregatesFilter<"StudioBrandKit"> | string | null
+    createdBy?: StringWithAggregatesFilter<"StudioBrandKit"> | string
+    brand?: JsonWithAggregatesFilter<"StudioBrandKit">
+    locale?: JsonNullableWithAggregatesFilter<"StudioBrandKit">
+    createdAt?: DateTimeWithAggregatesFilter<"StudioBrandKit"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"StudioBrandKit"> | Date | string
+  }
+
+  export type StudioApiKeyWhereInput = {
+    AND?: StudioApiKeyWhereInput | StudioApiKeyWhereInput[]
+    OR?: StudioApiKeyWhereInput[]
+    NOT?: StudioApiKeyWhereInput | StudioApiKeyWhereInput[]
+    id?: StringFilter<"StudioApiKey"> | string
+    name?: StringFilter<"StudioApiKey"> | string
+    keyPrefix?: StringFilter<"StudioApiKey"> | string
+    keyHash?: StringFilter<"StudioApiKey"> | string
+    role?: StringFilter<"StudioApiKey"> | string
+    organizationId?: StringFilter<"StudioApiKey"> | string
+    createdBy?: StringFilter<"StudioApiKey"> | string
+    scopes?: StringNullableListFilter<"StudioApiKey">
+    allowedTemplates?: StringNullableListFilter<"StudioApiKey">
+    rateLimitPerMin?: IntFilter<"StudioApiKey"> | number
+    lastUsedAt?: DateTimeNullableFilter<"StudioApiKey"> | Date | string | null
+    expiresAt?: DateTimeNullableFilter<"StudioApiKey"> | Date | string | null
+    revokedAt?: DateTimeNullableFilter<"StudioApiKey"> | Date | string | null
+    createdAt?: DateTimeFilter<"StudioApiKey"> | Date | string
+    updatedAt?: DateTimeFilter<"StudioApiKey"> | Date | string
+  }
+
+  export type StudioApiKeyOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    keyPrefix?: SortOrder
+    keyHash?: SortOrder
+    role?: SortOrder
+    organizationId?: SortOrder
+    createdBy?: SortOrder
+    scopes?: SortOrder
+    allowedTemplates?: SortOrder
+    rateLimitPerMin?: SortOrder
+    lastUsedAt?: SortOrderInput | SortOrder
+    expiresAt?: SortOrderInput | SortOrder
+    revokedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _relevance?: StudioApiKeyOrderByRelevanceInput
+  }
+
+  export type StudioApiKeyWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    keyPrefix?: string
+    AND?: StudioApiKeyWhereInput | StudioApiKeyWhereInput[]
+    OR?: StudioApiKeyWhereInput[]
+    NOT?: StudioApiKeyWhereInput | StudioApiKeyWhereInput[]
+    name?: StringFilter<"StudioApiKey"> | string
+    keyHash?: StringFilter<"StudioApiKey"> | string
+    role?: StringFilter<"StudioApiKey"> | string
+    organizationId?: StringFilter<"StudioApiKey"> | string
+    createdBy?: StringFilter<"StudioApiKey"> | string
+    scopes?: StringNullableListFilter<"StudioApiKey">
+    allowedTemplates?: StringNullableListFilter<"StudioApiKey">
+    rateLimitPerMin?: IntFilter<"StudioApiKey"> | number
+    lastUsedAt?: DateTimeNullableFilter<"StudioApiKey"> | Date | string | null
+    expiresAt?: DateTimeNullableFilter<"StudioApiKey"> | Date | string | null
+    revokedAt?: DateTimeNullableFilter<"StudioApiKey"> | Date | string | null
+    createdAt?: DateTimeFilter<"StudioApiKey"> | Date | string
+    updatedAt?: DateTimeFilter<"StudioApiKey"> | Date | string
+  }, "id" | "keyPrefix">
+
+  export type StudioApiKeyOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    keyPrefix?: SortOrder
+    keyHash?: SortOrder
+    role?: SortOrder
+    organizationId?: SortOrder
+    createdBy?: SortOrder
+    scopes?: SortOrder
+    allowedTemplates?: SortOrder
+    rateLimitPerMin?: SortOrder
+    lastUsedAt?: SortOrderInput | SortOrder
+    expiresAt?: SortOrderInput | SortOrder
+    revokedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: StudioApiKeyCountOrderByAggregateInput
+    _avg?: StudioApiKeyAvgOrderByAggregateInput
+    _max?: StudioApiKeyMaxOrderByAggregateInput
+    _min?: StudioApiKeyMinOrderByAggregateInput
+    _sum?: StudioApiKeySumOrderByAggregateInput
+  }
+
+  export type StudioApiKeyScalarWhereWithAggregatesInput = {
+    AND?: StudioApiKeyScalarWhereWithAggregatesInput | StudioApiKeyScalarWhereWithAggregatesInput[]
+    OR?: StudioApiKeyScalarWhereWithAggregatesInput[]
+    NOT?: StudioApiKeyScalarWhereWithAggregatesInput | StudioApiKeyScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"StudioApiKey"> | string
+    name?: StringWithAggregatesFilter<"StudioApiKey"> | string
+    keyPrefix?: StringWithAggregatesFilter<"StudioApiKey"> | string
+    keyHash?: StringWithAggregatesFilter<"StudioApiKey"> | string
+    role?: StringWithAggregatesFilter<"StudioApiKey"> | string
+    organizationId?: StringWithAggregatesFilter<"StudioApiKey"> | string
+    createdBy?: StringWithAggregatesFilter<"StudioApiKey"> | string
+    scopes?: StringNullableListFilter<"StudioApiKey">
+    allowedTemplates?: StringNullableListFilter<"StudioApiKey">
+    rateLimitPerMin?: IntWithAggregatesFilter<"StudioApiKey"> | number
+    lastUsedAt?: DateTimeNullableWithAggregatesFilter<"StudioApiKey"> | Date | string | null
+    expiresAt?: DateTimeNullableWithAggregatesFilter<"StudioApiKey"> | Date | string | null
+    revokedAt?: DateTimeNullableWithAggregatesFilter<"StudioApiKey"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"StudioApiKey"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"StudioApiKey"> | Date | string
+  }
+
+  export type StudioVersionSnapshotWhereInput = {
+    AND?: StudioVersionSnapshotWhereInput | StudioVersionSnapshotWhereInput[]
+    OR?: StudioVersionSnapshotWhereInput[]
+    NOT?: StudioVersionSnapshotWhereInput | StudioVersionSnapshotWhereInput[]
+    id?: StringFilter<"StudioVersionSnapshot"> | string
+    resourceType?: StringFilter<"StudioVersionSnapshot"> | string
+    resourceId?: StringFilter<"StudioVersionSnapshot"> | string
+    version?: IntFilter<"StudioVersionSnapshot"> | number
+    snapshot?: JsonFilter<"StudioVersionSnapshot">
+    createdBy?: StringFilter<"StudioVersionSnapshot"> | string
+    changelog?: StringNullableFilter<"StudioVersionSnapshot"> | string | null
+    createdAt?: DateTimeFilter<"StudioVersionSnapshot"> | Date | string
+  }
+
+  export type StudioVersionSnapshotOrderByWithRelationInput = {
+    id?: SortOrder
+    resourceType?: SortOrder
+    resourceId?: SortOrder
+    version?: SortOrder
+    snapshot?: SortOrder
+    createdBy?: SortOrder
+    changelog?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _relevance?: StudioVersionSnapshotOrderByRelevanceInput
+  }
+
+  export type StudioVersionSnapshotWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    resourceType_resourceId_version?: StudioVersionSnapshotResourceTypeResourceIdVersionCompoundUniqueInput
+    AND?: StudioVersionSnapshotWhereInput | StudioVersionSnapshotWhereInput[]
+    OR?: StudioVersionSnapshotWhereInput[]
+    NOT?: StudioVersionSnapshotWhereInput | StudioVersionSnapshotWhereInput[]
+    resourceType?: StringFilter<"StudioVersionSnapshot"> | string
+    resourceId?: StringFilter<"StudioVersionSnapshot"> | string
+    version?: IntFilter<"StudioVersionSnapshot"> | number
+    snapshot?: JsonFilter<"StudioVersionSnapshot">
+    createdBy?: StringFilter<"StudioVersionSnapshot"> | string
+    changelog?: StringNullableFilter<"StudioVersionSnapshot"> | string | null
+    createdAt?: DateTimeFilter<"StudioVersionSnapshot"> | Date | string
+  }, "id" | "resourceType_resourceId_version">
+
+  export type StudioVersionSnapshotOrderByWithAggregationInput = {
+    id?: SortOrder
+    resourceType?: SortOrder
+    resourceId?: SortOrder
+    version?: SortOrder
+    snapshot?: SortOrder
+    createdBy?: SortOrder
+    changelog?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: StudioVersionSnapshotCountOrderByAggregateInput
+    _avg?: StudioVersionSnapshotAvgOrderByAggregateInput
+    _max?: StudioVersionSnapshotMaxOrderByAggregateInput
+    _min?: StudioVersionSnapshotMinOrderByAggregateInput
+    _sum?: StudioVersionSnapshotSumOrderByAggregateInput
+  }
+
+  export type StudioVersionSnapshotScalarWhereWithAggregatesInput = {
+    AND?: StudioVersionSnapshotScalarWhereWithAggregatesInput | StudioVersionSnapshotScalarWhereWithAggregatesInput[]
+    OR?: StudioVersionSnapshotScalarWhereWithAggregatesInput[]
+    NOT?: StudioVersionSnapshotScalarWhereWithAggregatesInput | StudioVersionSnapshotScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"StudioVersionSnapshot"> | string
+    resourceType?: StringWithAggregatesFilter<"StudioVersionSnapshot"> | string
+    resourceId?: StringWithAggregatesFilter<"StudioVersionSnapshot"> | string
+    version?: IntWithAggregatesFilter<"StudioVersionSnapshot"> | number
+    snapshot?: JsonWithAggregatesFilter<"StudioVersionSnapshot">
+    createdBy?: StringWithAggregatesFilter<"StudioVersionSnapshot"> | string
+    changelog?: StringNullableWithAggregatesFilter<"StudioVersionSnapshot"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"StudioVersionSnapshot"> | Date | string
+  }
+
+  export type StudioRenderJobWhereInput = {
+    AND?: StudioRenderJobWhereInput | StudioRenderJobWhereInput[]
+    OR?: StudioRenderJobWhereInput[]
+    NOT?: StudioRenderJobWhereInput | StudioRenderJobWhereInput[]
+    id?: StringFilter<"StudioRenderJob"> | string
+    idempotencyKey?: StringNullableFilter<"StudioRenderJob"> | string | null
+    organizationId?: StringFilter<"StudioRenderJob"> | string
+    createdBy?: StringFilter<"StudioRenderJob"> | string
+    status?: StringFilter<"StudioRenderJob"> | string
+    items?: JsonFilter<"StudioRenderJob">
+    results?: JsonFilter<"StudioRenderJob">
+    webhookUrl?: StringNullableFilter<"StudioRenderJob"> | string | null
+    webhookSecret?: StringNullableFilter<"StudioRenderJob"> | string | null
+    webhookDeliveredAt?: DateTimeNullableFilter<"StudioRenderJob"> | Date | string | null
+    totalCount?: IntFilter<"StudioRenderJob"> | number
+    completedCount?: IntFilter<"StudioRenderJob"> | number
+    failedCount?: IntFilter<"StudioRenderJob"> | number
+    error?: StringNullableFilter<"StudioRenderJob"> | string | null
+    createdAt?: DateTimeFilter<"StudioRenderJob"> | Date | string
+    updatedAt?: DateTimeFilter<"StudioRenderJob"> | Date | string
+  }
+
+  export type StudioRenderJobOrderByWithRelationInput = {
+    id?: SortOrder
+    idempotencyKey?: SortOrderInput | SortOrder
+    organizationId?: SortOrder
+    createdBy?: SortOrder
+    status?: SortOrder
+    items?: SortOrder
+    results?: SortOrder
+    webhookUrl?: SortOrderInput | SortOrder
+    webhookSecret?: SortOrderInput | SortOrder
+    webhookDeliveredAt?: SortOrderInput | SortOrder
+    totalCount?: SortOrder
+    completedCount?: SortOrder
+    failedCount?: SortOrder
+    error?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _relevance?: StudioRenderJobOrderByRelevanceInput
+  }
+
+  export type StudioRenderJobWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    createdBy_idempotencyKey?: StudioRenderJobCreatedByIdempotencyKeyCompoundUniqueInput
+    AND?: StudioRenderJobWhereInput | StudioRenderJobWhereInput[]
+    OR?: StudioRenderJobWhereInput[]
+    NOT?: StudioRenderJobWhereInput | StudioRenderJobWhereInput[]
+    idempotencyKey?: StringNullableFilter<"StudioRenderJob"> | string | null
+    organizationId?: StringFilter<"StudioRenderJob"> | string
+    createdBy?: StringFilter<"StudioRenderJob"> | string
+    status?: StringFilter<"StudioRenderJob"> | string
+    items?: JsonFilter<"StudioRenderJob">
+    results?: JsonFilter<"StudioRenderJob">
+    webhookUrl?: StringNullableFilter<"StudioRenderJob"> | string | null
+    webhookSecret?: StringNullableFilter<"StudioRenderJob"> | string | null
+    webhookDeliveredAt?: DateTimeNullableFilter<"StudioRenderJob"> | Date | string | null
+    totalCount?: IntFilter<"StudioRenderJob"> | number
+    completedCount?: IntFilter<"StudioRenderJob"> | number
+    failedCount?: IntFilter<"StudioRenderJob"> | number
+    error?: StringNullableFilter<"StudioRenderJob"> | string | null
+    createdAt?: DateTimeFilter<"StudioRenderJob"> | Date | string
+    updatedAt?: DateTimeFilter<"StudioRenderJob"> | Date | string
+  }, "id" | "createdBy_idempotencyKey">
+
+  export type StudioRenderJobOrderByWithAggregationInput = {
+    id?: SortOrder
+    idempotencyKey?: SortOrderInput | SortOrder
+    organizationId?: SortOrder
+    createdBy?: SortOrder
+    status?: SortOrder
+    items?: SortOrder
+    results?: SortOrder
+    webhookUrl?: SortOrderInput | SortOrder
+    webhookSecret?: SortOrderInput | SortOrder
+    webhookDeliveredAt?: SortOrderInput | SortOrder
+    totalCount?: SortOrder
+    completedCount?: SortOrder
+    failedCount?: SortOrder
+    error?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: StudioRenderJobCountOrderByAggregateInput
+    _avg?: StudioRenderJobAvgOrderByAggregateInput
+    _max?: StudioRenderJobMaxOrderByAggregateInput
+    _min?: StudioRenderJobMinOrderByAggregateInput
+    _sum?: StudioRenderJobSumOrderByAggregateInput
+  }
+
+  export type StudioRenderJobScalarWhereWithAggregatesInput = {
+    AND?: StudioRenderJobScalarWhereWithAggregatesInput | StudioRenderJobScalarWhereWithAggregatesInput[]
+    OR?: StudioRenderJobScalarWhereWithAggregatesInput[]
+    NOT?: StudioRenderJobScalarWhereWithAggregatesInput | StudioRenderJobScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"StudioRenderJob"> | string
+    idempotencyKey?: StringNullableWithAggregatesFilter<"StudioRenderJob"> | string | null
+    organizationId?: StringWithAggregatesFilter<"StudioRenderJob"> | string
+    createdBy?: StringWithAggregatesFilter<"StudioRenderJob"> | string
+    status?: StringWithAggregatesFilter<"StudioRenderJob"> | string
+    items?: JsonWithAggregatesFilter<"StudioRenderJob">
+    results?: JsonWithAggregatesFilter<"StudioRenderJob">
+    webhookUrl?: StringNullableWithAggregatesFilter<"StudioRenderJob"> | string | null
+    webhookSecret?: StringNullableWithAggregatesFilter<"StudioRenderJob"> | string | null
+    webhookDeliveredAt?: DateTimeNullableWithAggregatesFilter<"StudioRenderJob"> | Date | string | null
+    totalCount?: IntWithAggregatesFilter<"StudioRenderJob"> | number
+    completedCount?: IntWithAggregatesFilter<"StudioRenderJob"> | number
+    failedCount?: IntWithAggregatesFilter<"StudioRenderJob"> | number
+    error?: StringNullableWithAggregatesFilter<"StudioRenderJob"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"StudioRenderJob"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"StudioRenderJob"> | Date | string
+  }
+
+  export type StudioDataSourceWhereInput = {
+    AND?: StudioDataSourceWhereInput | StudioDataSourceWhereInput[]
+    OR?: StudioDataSourceWhereInput[]
+    NOT?: StudioDataSourceWhereInput | StudioDataSourceWhereInput[]
+    id?: StringFilter<"StudioDataSource"> | string
+    name?: StringFilter<"StudioDataSource"> | string
+    description?: StringFilter<"StudioDataSource"> | string
+    visibility?: StringFilter<"StudioDataSource"> | string
+    organizationId?: StringNullableFilter<"StudioDataSource"> | string | null
+    createdBy?: StringFilter<"StudioDataSource"> | string
+    sourceType?: StringFilter<"StudioDataSource"> | string
+    url?: StringFilter<"StudioDataSource"> | string
+    headers?: JsonFilter<"StudioDataSource">
+    mapping?: JsonFilter<"StudioDataSource">
+    ttlSeconds?: IntFilter<"StudioDataSource"> | number
+    scheduleCron?: StringNullableFilter<"StudioDataSource"> | string | null
+    targetTemplateId?: StringNullableFilter<"StudioDataSource"> | string | null
+    targetFormat?: StringNullableFilter<"StudioDataSource"> | string | null
+    webhookUrl?: StringNullableFilter<"StudioDataSource"> | string | null
+    lastFetchedAt?: DateTimeNullableFilter<"StudioDataSource"> | Date | string | null
+    lastData?: JsonNullableFilter<"StudioDataSource">
+    lastError?: StringNullableFilter<"StudioDataSource"> | string | null
+    createdAt?: DateTimeFilter<"StudioDataSource"> | Date | string
+    updatedAt?: DateTimeFilter<"StudioDataSource"> | Date | string
+  }
+
+  export type StudioDataSourceOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    visibility?: SortOrder
+    organizationId?: SortOrderInput | SortOrder
+    createdBy?: SortOrder
+    sourceType?: SortOrder
+    url?: SortOrder
+    headers?: SortOrder
+    mapping?: SortOrder
+    ttlSeconds?: SortOrder
+    scheduleCron?: SortOrderInput | SortOrder
+    targetTemplateId?: SortOrderInput | SortOrder
+    targetFormat?: SortOrderInput | SortOrder
+    webhookUrl?: SortOrderInput | SortOrder
+    lastFetchedAt?: SortOrderInput | SortOrder
+    lastData?: SortOrderInput | SortOrder
+    lastError?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _relevance?: StudioDataSourceOrderByRelevanceInput
+  }
+
+  export type StudioDataSourceWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: StudioDataSourceWhereInput | StudioDataSourceWhereInput[]
+    OR?: StudioDataSourceWhereInput[]
+    NOT?: StudioDataSourceWhereInput | StudioDataSourceWhereInput[]
+    name?: StringFilter<"StudioDataSource"> | string
+    description?: StringFilter<"StudioDataSource"> | string
+    visibility?: StringFilter<"StudioDataSource"> | string
+    organizationId?: StringNullableFilter<"StudioDataSource"> | string | null
+    createdBy?: StringFilter<"StudioDataSource"> | string
+    sourceType?: StringFilter<"StudioDataSource"> | string
+    url?: StringFilter<"StudioDataSource"> | string
+    headers?: JsonFilter<"StudioDataSource">
+    mapping?: JsonFilter<"StudioDataSource">
+    ttlSeconds?: IntFilter<"StudioDataSource"> | number
+    scheduleCron?: StringNullableFilter<"StudioDataSource"> | string | null
+    targetTemplateId?: StringNullableFilter<"StudioDataSource"> | string | null
+    targetFormat?: StringNullableFilter<"StudioDataSource"> | string | null
+    webhookUrl?: StringNullableFilter<"StudioDataSource"> | string | null
+    lastFetchedAt?: DateTimeNullableFilter<"StudioDataSource"> | Date | string | null
+    lastData?: JsonNullableFilter<"StudioDataSource">
+    lastError?: StringNullableFilter<"StudioDataSource"> | string | null
+    createdAt?: DateTimeFilter<"StudioDataSource"> | Date | string
+    updatedAt?: DateTimeFilter<"StudioDataSource"> | Date | string
+  }, "id">
+
+  export type StudioDataSourceOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    visibility?: SortOrder
+    organizationId?: SortOrderInput | SortOrder
+    createdBy?: SortOrder
+    sourceType?: SortOrder
+    url?: SortOrder
+    headers?: SortOrder
+    mapping?: SortOrder
+    ttlSeconds?: SortOrder
+    scheduleCron?: SortOrderInput | SortOrder
+    targetTemplateId?: SortOrderInput | SortOrder
+    targetFormat?: SortOrderInput | SortOrder
+    webhookUrl?: SortOrderInput | SortOrder
+    lastFetchedAt?: SortOrderInput | SortOrder
+    lastData?: SortOrderInput | SortOrder
+    lastError?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: StudioDataSourceCountOrderByAggregateInput
+    _avg?: StudioDataSourceAvgOrderByAggregateInput
+    _max?: StudioDataSourceMaxOrderByAggregateInput
+    _min?: StudioDataSourceMinOrderByAggregateInput
+    _sum?: StudioDataSourceSumOrderByAggregateInput
+  }
+
+  export type StudioDataSourceScalarWhereWithAggregatesInput = {
+    AND?: StudioDataSourceScalarWhereWithAggregatesInput | StudioDataSourceScalarWhereWithAggregatesInput[]
+    OR?: StudioDataSourceScalarWhereWithAggregatesInput[]
+    NOT?: StudioDataSourceScalarWhereWithAggregatesInput | StudioDataSourceScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"StudioDataSource"> | string
+    name?: StringWithAggregatesFilter<"StudioDataSource"> | string
+    description?: StringWithAggregatesFilter<"StudioDataSource"> | string
+    visibility?: StringWithAggregatesFilter<"StudioDataSource"> | string
+    organizationId?: StringNullableWithAggregatesFilter<"StudioDataSource"> | string | null
+    createdBy?: StringWithAggregatesFilter<"StudioDataSource"> | string
+    sourceType?: StringWithAggregatesFilter<"StudioDataSource"> | string
+    url?: StringWithAggregatesFilter<"StudioDataSource"> | string
+    headers?: JsonWithAggregatesFilter<"StudioDataSource">
+    mapping?: JsonWithAggregatesFilter<"StudioDataSource">
+    ttlSeconds?: IntWithAggregatesFilter<"StudioDataSource"> | number
+    scheduleCron?: StringNullableWithAggregatesFilter<"StudioDataSource"> | string | null
+    targetTemplateId?: StringNullableWithAggregatesFilter<"StudioDataSource"> | string | null
+    targetFormat?: StringNullableWithAggregatesFilter<"StudioDataSource"> | string | null
+    webhookUrl?: StringNullableWithAggregatesFilter<"StudioDataSource"> | string | null
+    lastFetchedAt?: DateTimeNullableWithAggregatesFilter<"StudioDataSource"> | Date | string | null
+    lastData?: JsonNullableWithAggregatesFilter<"StudioDataSource">
+    lastError?: StringNullableWithAggregatesFilter<"StudioDataSource"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"StudioDataSource"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"StudioDataSource"> | Date | string
   }
 
   export type OrganizationCreateInput = {
@@ -72904,6 +79696,601 @@ export namespace Prisma {
     readAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type StudioBrandKitCreateInput = {
+    id: string
+    slug: string
+    name: string
+    description?: string
+    visibility?: string
+    organizationId?: string | null
+    createdBy: string
+    brand?: JsonNullValueInput | InputJsonValue
+    locale?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type StudioBrandKitUncheckedCreateInput = {
+    id: string
+    slug: string
+    name: string
+    description?: string
+    visibility?: string
+    organizationId?: string | null
+    createdBy: string
+    brand?: JsonNullValueInput | InputJsonValue
+    locale?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type StudioBrandKitUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    visibility?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdBy?: StringFieldUpdateOperationsInput | string
+    brand?: JsonNullValueInput | InputJsonValue
+    locale?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StudioBrandKitUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    visibility?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdBy?: StringFieldUpdateOperationsInput | string
+    brand?: JsonNullValueInput | InputJsonValue
+    locale?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StudioBrandKitCreateManyInput = {
+    id: string
+    slug: string
+    name: string
+    description?: string
+    visibility?: string
+    organizationId?: string | null
+    createdBy: string
+    brand?: JsonNullValueInput | InputJsonValue
+    locale?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type StudioBrandKitUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    visibility?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdBy?: StringFieldUpdateOperationsInput | string
+    brand?: JsonNullValueInput | InputJsonValue
+    locale?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StudioBrandKitUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    visibility?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdBy?: StringFieldUpdateOperationsInput | string
+    brand?: JsonNullValueInput | InputJsonValue
+    locale?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StudioApiKeyCreateInput = {
+    id: string
+    name: string
+    keyPrefix: string
+    keyHash: string
+    role?: string
+    organizationId: string
+    createdBy: string
+    scopes?: StudioApiKeyCreatescopesInput | string[]
+    allowedTemplates?: StudioApiKeyCreateallowedTemplatesInput | string[]
+    rateLimitPerMin?: number
+    lastUsedAt?: Date | string | null
+    expiresAt?: Date | string | null
+    revokedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type StudioApiKeyUncheckedCreateInput = {
+    id: string
+    name: string
+    keyPrefix: string
+    keyHash: string
+    role?: string
+    organizationId: string
+    createdBy: string
+    scopes?: StudioApiKeyCreatescopesInput | string[]
+    allowedTemplates?: StudioApiKeyCreateallowedTemplatesInput | string[]
+    rateLimitPerMin?: number
+    lastUsedAt?: Date | string | null
+    expiresAt?: Date | string | null
+    revokedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type StudioApiKeyUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    keyPrefix?: StringFieldUpdateOperationsInput | string
+    keyHash?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    createdBy?: StringFieldUpdateOperationsInput | string
+    scopes?: StudioApiKeyUpdatescopesInput | string[]
+    allowedTemplates?: StudioApiKeyUpdateallowedTemplatesInput | string[]
+    rateLimitPerMin?: IntFieldUpdateOperationsInput | number
+    lastUsedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StudioApiKeyUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    keyPrefix?: StringFieldUpdateOperationsInput | string
+    keyHash?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    createdBy?: StringFieldUpdateOperationsInput | string
+    scopes?: StudioApiKeyUpdatescopesInput | string[]
+    allowedTemplates?: StudioApiKeyUpdateallowedTemplatesInput | string[]
+    rateLimitPerMin?: IntFieldUpdateOperationsInput | number
+    lastUsedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StudioApiKeyCreateManyInput = {
+    id: string
+    name: string
+    keyPrefix: string
+    keyHash: string
+    role?: string
+    organizationId: string
+    createdBy: string
+    scopes?: StudioApiKeyCreatescopesInput | string[]
+    allowedTemplates?: StudioApiKeyCreateallowedTemplatesInput | string[]
+    rateLimitPerMin?: number
+    lastUsedAt?: Date | string | null
+    expiresAt?: Date | string | null
+    revokedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type StudioApiKeyUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    keyPrefix?: StringFieldUpdateOperationsInput | string
+    keyHash?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    createdBy?: StringFieldUpdateOperationsInput | string
+    scopes?: StudioApiKeyUpdatescopesInput | string[]
+    allowedTemplates?: StudioApiKeyUpdateallowedTemplatesInput | string[]
+    rateLimitPerMin?: IntFieldUpdateOperationsInput | number
+    lastUsedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StudioApiKeyUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    keyPrefix?: StringFieldUpdateOperationsInput | string
+    keyHash?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    createdBy?: StringFieldUpdateOperationsInput | string
+    scopes?: StudioApiKeyUpdatescopesInput | string[]
+    allowedTemplates?: StudioApiKeyUpdateallowedTemplatesInput | string[]
+    rateLimitPerMin?: IntFieldUpdateOperationsInput | number
+    lastUsedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StudioVersionSnapshotCreateInput = {
+    id: string
+    resourceType: string
+    resourceId: string
+    version: number
+    snapshot?: JsonNullValueInput | InputJsonValue
+    createdBy: string
+    changelog?: string | null
+    createdAt?: Date | string
+  }
+
+  export type StudioVersionSnapshotUncheckedCreateInput = {
+    id: string
+    resourceType: string
+    resourceId: string
+    version: number
+    snapshot?: JsonNullValueInput | InputJsonValue
+    createdBy: string
+    changelog?: string | null
+    createdAt?: Date | string
+  }
+
+  export type StudioVersionSnapshotUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    resourceType?: StringFieldUpdateOperationsInput | string
+    resourceId?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    snapshot?: JsonNullValueInput | InputJsonValue
+    createdBy?: StringFieldUpdateOperationsInput | string
+    changelog?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StudioVersionSnapshotUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    resourceType?: StringFieldUpdateOperationsInput | string
+    resourceId?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    snapshot?: JsonNullValueInput | InputJsonValue
+    createdBy?: StringFieldUpdateOperationsInput | string
+    changelog?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StudioVersionSnapshotCreateManyInput = {
+    id: string
+    resourceType: string
+    resourceId: string
+    version: number
+    snapshot?: JsonNullValueInput | InputJsonValue
+    createdBy: string
+    changelog?: string | null
+    createdAt?: Date | string
+  }
+
+  export type StudioVersionSnapshotUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    resourceType?: StringFieldUpdateOperationsInput | string
+    resourceId?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    snapshot?: JsonNullValueInput | InputJsonValue
+    createdBy?: StringFieldUpdateOperationsInput | string
+    changelog?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StudioVersionSnapshotUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    resourceType?: StringFieldUpdateOperationsInput | string
+    resourceId?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    snapshot?: JsonNullValueInput | InputJsonValue
+    createdBy?: StringFieldUpdateOperationsInput | string
+    changelog?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StudioRenderJobCreateInput = {
+    id: string
+    idempotencyKey?: string | null
+    organizationId: string
+    createdBy: string
+    status?: string
+    items?: JsonNullValueInput | InputJsonValue
+    results?: JsonNullValueInput | InputJsonValue
+    webhookUrl?: string | null
+    webhookSecret?: string | null
+    webhookDeliveredAt?: Date | string | null
+    totalCount?: number
+    completedCount?: number
+    failedCount?: number
+    error?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type StudioRenderJobUncheckedCreateInput = {
+    id: string
+    idempotencyKey?: string | null
+    organizationId: string
+    createdBy: string
+    status?: string
+    items?: JsonNullValueInput | InputJsonValue
+    results?: JsonNullValueInput | InputJsonValue
+    webhookUrl?: string | null
+    webhookSecret?: string | null
+    webhookDeliveredAt?: Date | string | null
+    totalCount?: number
+    completedCount?: number
+    failedCount?: number
+    error?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type StudioRenderJobUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    organizationId?: StringFieldUpdateOperationsInput | string
+    createdBy?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    items?: JsonNullValueInput | InputJsonValue
+    results?: JsonNullValueInput | InputJsonValue
+    webhookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookDeliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalCount?: IntFieldUpdateOperationsInput | number
+    completedCount?: IntFieldUpdateOperationsInput | number
+    failedCount?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StudioRenderJobUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    organizationId?: StringFieldUpdateOperationsInput | string
+    createdBy?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    items?: JsonNullValueInput | InputJsonValue
+    results?: JsonNullValueInput | InputJsonValue
+    webhookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookDeliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalCount?: IntFieldUpdateOperationsInput | number
+    completedCount?: IntFieldUpdateOperationsInput | number
+    failedCount?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StudioRenderJobCreateManyInput = {
+    id: string
+    idempotencyKey?: string | null
+    organizationId: string
+    createdBy: string
+    status?: string
+    items?: JsonNullValueInput | InputJsonValue
+    results?: JsonNullValueInput | InputJsonValue
+    webhookUrl?: string | null
+    webhookSecret?: string | null
+    webhookDeliveredAt?: Date | string | null
+    totalCount?: number
+    completedCount?: number
+    failedCount?: number
+    error?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type StudioRenderJobUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    organizationId?: StringFieldUpdateOperationsInput | string
+    createdBy?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    items?: JsonNullValueInput | InputJsonValue
+    results?: JsonNullValueInput | InputJsonValue
+    webhookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookDeliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalCount?: IntFieldUpdateOperationsInput | number
+    completedCount?: IntFieldUpdateOperationsInput | number
+    failedCount?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StudioRenderJobUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    organizationId?: StringFieldUpdateOperationsInput | string
+    createdBy?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    items?: JsonNullValueInput | InputJsonValue
+    results?: JsonNullValueInput | InputJsonValue
+    webhookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookDeliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalCount?: IntFieldUpdateOperationsInput | number
+    completedCount?: IntFieldUpdateOperationsInput | number
+    failedCount?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StudioDataSourceCreateInput = {
+    id: string
+    name: string
+    description?: string
+    visibility?: string
+    organizationId?: string | null
+    createdBy: string
+    sourceType?: string
+    url: string
+    headers?: JsonNullValueInput | InputJsonValue
+    mapping?: JsonNullValueInput | InputJsonValue
+    ttlSeconds?: number
+    scheduleCron?: string | null
+    targetTemplateId?: string | null
+    targetFormat?: string | null
+    webhookUrl?: string | null
+    lastFetchedAt?: Date | string | null
+    lastData?: NullableJsonNullValueInput | InputJsonValue
+    lastError?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type StudioDataSourceUncheckedCreateInput = {
+    id: string
+    name: string
+    description?: string
+    visibility?: string
+    organizationId?: string | null
+    createdBy: string
+    sourceType?: string
+    url: string
+    headers?: JsonNullValueInput | InputJsonValue
+    mapping?: JsonNullValueInput | InputJsonValue
+    ttlSeconds?: number
+    scheduleCron?: string | null
+    targetTemplateId?: string | null
+    targetFormat?: string | null
+    webhookUrl?: string | null
+    lastFetchedAt?: Date | string | null
+    lastData?: NullableJsonNullValueInput | InputJsonValue
+    lastError?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type StudioDataSourceUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    visibility?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdBy?: StringFieldUpdateOperationsInput | string
+    sourceType?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    headers?: JsonNullValueInput | InputJsonValue
+    mapping?: JsonNullValueInput | InputJsonValue
+    ttlSeconds?: IntFieldUpdateOperationsInput | number
+    scheduleCron?: NullableStringFieldUpdateOperationsInput | string | null
+    targetTemplateId?: NullableStringFieldUpdateOperationsInput | string | null
+    targetFormat?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    lastFetchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastData?: NullableJsonNullValueInput | InputJsonValue
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StudioDataSourceUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    visibility?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdBy?: StringFieldUpdateOperationsInput | string
+    sourceType?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    headers?: JsonNullValueInput | InputJsonValue
+    mapping?: JsonNullValueInput | InputJsonValue
+    ttlSeconds?: IntFieldUpdateOperationsInput | number
+    scheduleCron?: NullableStringFieldUpdateOperationsInput | string | null
+    targetTemplateId?: NullableStringFieldUpdateOperationsInput | string | null
+    targetFormat?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    lastFetchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastData?: NullableJsonNullValueInput | InputJsonValue
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StudioDataSourceCreateManyInput = {
+    id: string
+    name: string
+    description?: string
+    visibility?: string
+    organizationId?: string | null
+    createdBy: string
+    sourceType?: string
+    url: string
+    headers?: JsonNullValueInput | InputJsonValue
+    mapping?: JsonNullValueInput | InputJsonValue
+    ttlSeconds?: number
+    scheduleCron?: string | null
+    targetTemplateId?: string | null
+    targetFormat?: string | null
+    webhookUrl?: string | null
+    lastFetchedAt?: Date | string | null
+    lastData?: NullableJsonNullValueInput | InputJsonValue
+    lastError?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type StudioDataSourceUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    visibility?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdBy?: StringFieldUpdateOperationsInput | string
+    sourceType?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    headers?: JsonNullValueInput | InputJsonValue
+    mapping?: JsonNullValueInput | InputJsonValue
+    ttlSeconds?: IntFieldUpdateOperationsInput | number
+    scheduleCron?: NullableStringFieldUpdateOperationsInput | string | null
+    targetTemplateId?: NullableStringFieldUpdateOperationsInput | string | null
+    targetFormat?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    lastFetchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastData?: NullableJsonNullValueInput | InputJsonValue
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StudioDataSourceUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    visibility?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdBy?: StringFieldUpdateOperationsInput | string
+    sourceType?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    headers?: JsonNullValueInput | InputJsonValue
+    mapping?: JsonNullValueInput | InputJsonValue
+    ttlSeconds?: IntFieldUpdateOperationsInput | number
+    scheduleCron?: NullableStringFieldUpdateOperationsInput | string | null
+    targetTemplateId?: NullableStringFieldUpdateOperationsInput | string | null
+    targetFormat?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    lastFetchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastData?: NullableJsonNullValueInput | InputJsonValue
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -76215,6 +83602,323 @@ export namespace Prisma {
     readAt?: SortOrder
   }
 
+  export type StudioBrandKitOrderByRelevanceInput = {
+    fields: StudioBrandKitOrderByRelevanceFieldEnum | StudioBrandKitOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type StudioBrandKitCreatedBySlugCompoundUniqueInput = {
+    createdBy: string
+    slug: string
+  }
+
+  export type StudioBrandKitCountOrderByAggregateInput = {
+    id?: SortOrder
+    slug?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    visibility?: SortOrder
+    organizationId?: SortOrder
+    createdBy?: SortOrder
+    brand?: SortOrder
+    locale?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StudioBrandKitMaxOrderByAggregateInput = {
+    id?: SortOrder
+    slug?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    visibility?: SortOrder
+    organizationId?: SortOrder
+    createdBy?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StudioBrandKitMinOrderByAggregateInput = {
+    id?: SortOrder
+    slug?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    visibility?: SortOrder
+    organizationId?: SortOrder
+    createdBy?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StudioApiKeyOrderByRelevanceInput = {
+    fields: StudioApiKeyOrderByRelevanceFieldEnum | StudioApiKeyOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type StudioApiKeyCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    keyPrefix?: SortOrder
+    keyHash?: SortOrder
+    role?: SortOrder
+    organizationId?: SortOrder
+    createdBy?: SortOrder
+    scopes?: SortOrder
+    allowedTemplates?: SortOrder
+    rateLimitPerMin?: SortOrder
+    lastUsedAt?: SortOrder
+    expiresAt?: SortOrder
+    revokedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StudioApiKeyAvgOrderByAggregateInput = {
+    rateLimitPerMin?: SortOrder
+  }
+
+  export type StudioApiKeyMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    keyPrefix?: SortOrder
+    keyHash?: SortOrder
+    role?: SortOrder
+    organizationId?: SortOrder
+    createdBy?: SortOrder
+    rateLimitPerMin?: SortOrder
+    lastUsedAt?: SortOrder
+    expiresAt?: SortOrder
+    revokedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StudioApiKeyMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    keyPrefix?: SortOrder
+    keyHash?: SortOrder
+    role?: SortOrder
+    organizationId?: SortOrder
+    createdBy?: SortOrder
+    rateLimitPerMin?: SortOrder
+    lastUsedAt?: SortOrder
+    expiresAt?: SortOrder
+    revokedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StudioApiKeySumOrderByAggregateInput = {
+    rateLimitPerMin?: SortOrder
+  }
+
+  export type StudioVersionSnapshotOrderByRelevanceInput = {
+    fields: StudioVersionSnapshotOrderByRelevanceFieldEnum | StudioVersionSnapshotOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type StudioVersionSnapshotResourceTypeResourceIdVersionCompoundUniqueInput = {
+    resourceType: string
+    resourceId: string
+    version: number
+  }
+
+  export type StudioVersionSnapshotCountOrderByAggregateInput = {
+    id?: SortOrder
+    resourceType?: SortOrder
+    resourceId?: SortOrder
+    version?: SortOrder
+    snapshot?: SortOrder
+    createdBy?: SortOrder
+    changelog?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type StudioVersionSnapshotAvgOrderByAggregateInput = {
+    version?: SortOrder
+  }
+
+  export type StudioVersionSnapshotMaxOrderByAggregateInput = {
+    id?: SortOrder
+    resourceType?: SortOrder
+    resourceId?: SortOrder
+    version?: SortOrder
+    createdBy?: SortOrder
+    changelog?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type StudioVersionSnapshotMinOrderByAggregateInput = {
+    id?: SortOrder
+    resourceType?: SortOrder
+    resourceId?: SortOrder
+    version?: SortOrder
+    createdBy?: SortOrder
+    changelog?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type StudioVersionSnapshotSumOrderByAggregateInput = {
+    version?: SortOrder
+  }
+
+  export type StudioRenderJobOrderByRelevanceInput = {
+    fields: StudioRenderJobOrderByRelevanceFieldEnum | StudioRenderJobOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type StudioRenderJobCreatedByIdempotencyKeyCompoundUniqueInput = {
+    createdBy: string
+    idempotencyKey: string
+  }
+
+  export type StudioRenderJobCountOrderByAggregateInput = {
+    id?: SortOrder
+    idempotencyKey?: SortOrder
+    organizationId?: SortOrder
+    createdBy?: SortOrder
+    status?: SortOrder
+    items?: SortOrder
+    results?: SortOrder
+    webhookUrl?: SortOrder
+    webhookSecret?: SortOrder
+    webhookDeliveredAt?: SortOrder
+    totalCount?: SortOrder
+    completedCount?: SortOrder
+    failedCount?: SortOrder
+    error?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StudioRenderJobAvgOrderByAggregateInput = {
+    totalCount?: SortOrder
+    completedCount?: SortOrder
+    failedCount?: SortOrder
+  }
+
+  export type StudioRenderJobMaxOrderByAggregateInput = {
+    id?: SortOrder
+    idempotencyKey?: SortOrder
+    organizationId?: SortOrder
+    createdBy?: SortOrder
+    status?: SortOrder
+    webhookUrl?: SortOrder
+    webhookSecret?: SortOrder
+    webhookDeliveredAt?: SortOrder
+    totalCount?: SortOrder
+    completedCount?: SortOrder
+    failedCount?: SortOrder
+    error?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StudioRenderJobMinOrderByAggregateInput = {
+    id?: SortOrder
+    idempotencyKey?: SortOrder
+    organizationId?: SortOrder
+    createdBy?: SortOrder
+    status?: SortOrder
+    webhookUrl?: SortOrder
+    webhookSecret?: SortOrder
+    webhookDeliveredAt?: SortOrder
+    totalCount?: SortOrder
+    completedCount?: SortOrder
+    failedCount?: SortOrder
+    error?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StudioRenderJobSumOrderByAggregateInput = {
+    totalCount?: SortOrder
+    completedCount?: SortOrder
+    failedCount?: SortOrder
+  }
+
+  export type StudioDataSourceOrderByRelevanceInput = {
+    fields: StudioDataSourceOrderByRelevanceFieldEnum | StudioDataSourceOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type StudioDataSourceCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    visibility?: SortOrder
+    organizationId?: SortOrder
+    createdBy?: SortOrder
+    sourceType?: SortOrder
+    url?: SortOrder
+    headers?: SortOrder
+    mapping?: SortOrder
+    ttlSeconds?: SortOrder
+    scheduleCron?: SortOrder
+    targetTemplateId?: SortOrder
+    targetFormat?: SortOrder
+    webhookUrl?: SortOrder
+    lastFetchedAt?: SortOrder
+    lastData?: SortOrder
+    lastError?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StudioDataSourceAvgOrderByAggregateInput = {
+    ttlSeconds?: SortOrder
+  }
+
+  export type StudioDataSourceMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    visibility?: SortOrder
+    organizationId?: SortOrder
+    createdBy?: SortOrder
+    sourceType?: SortOrder
+    url?: SortOrder
+    ttlSeconds?: SortOrder
+    scheduleCron?: SortOrder
+    targetTemplateId?: SortOrder
+    targetFormat?: SortOrder
+    webhookUrl?: SortOrder
+    lastFetchedAt?: SortOrder
+    lastError?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StudioDataSourceMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    visibility?: SortOrder
+    organizationId?: SortOrder
+    createdBy?: SortOrder
+    sourceType?: SortOrder
+    url?: SortOrder
+    ttlSeconds?: SortOrder
+    scheduleCron?: SortOrder
+    targetTemplateId?: SortOrder
+    targetFormat?: SortOrder
+    webhookUrl?: SortOrder
+    lastFetchedAt?: SortOrder
+    lastError?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StudioDataSourceSumOrderByAggregateInput = {
+    ttlSeconds?: SortOrder
+  }
+
   export type UserCreateNestedManyWithoutOrganizationInput = {
     create?: XOR<UserCreateWithoutOrganizationInput, UserUncheckedCreateWithoutOrganizationInput> | UserCreateWithoutOrganizationInput[] | UserUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: UserCreateOrConnectWithoutOrganizationInput | UserCreateOrConnectWithoutOrganizationInput[]
@@ -78381,6 +86085,24 @@ export namespace Prisma {
     upsert?: UserUpsertWithoutStoryReadsInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutStoryReadsInput, UserUpdateWithoutStoryReadsInput>, UserUncheckedUpdateWithoutStoryReadsInput>
+  }
+
+  export type StudioApiKeyCreatescopesInput = {
+    set: string[]
+  }
+
+  export type StudioApiKeyCreateallowedTemplatesInput = {
+    set: string[]
+  }
+
+  export type StudioApiKeyUpdatescopesInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type StudioApiKeyUpdateallowedTemplatesInput = {
+    set?: string[]
+    push?: string | string[]
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {

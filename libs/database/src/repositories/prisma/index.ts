@@ -30,3 +30,4 @@ export * from './custom-block.prisma';
 export * from './citizen-tip.prisma';
 export * from './story-embedding.prisma';
 export * from './story-read.prisma';
+export * from './studio-platform.prisma';

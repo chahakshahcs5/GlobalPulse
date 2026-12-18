@@ -1107,3 +1107,110 @@ model StoryRead {
   @@index([organizationId, userId, monthKey])
   @@map("story_reads")
 }
+
+model StudioBrandKit {
+  id             String   @id
+  slug           String
+  name           String
+  description    String   @default("")
+  visibility     String   @default("private")
+  organizationId String?
+  createdBy      String
+  brand          Json     @default("{}")
+  locale         Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([createdBy, slug])
+  @@index([organizationId])
+  @@index([createdBy])
+  @@map("studio_brand_kits")
+}
+
+model StudioApiKey {
+  id               String    @id
+  name             String
+  keyPrefix        String    @unique
+  keyHash          String
+  role             String    @default("editor")
+  organizationId   String
+  createdBy        String
+  scopes           String[]  @default([])
+  allowedTemplates String[]  @default([])
+  rateLimitPerMin  Int       @default(120)
+  lastUsedAt       DateTime?
+  expiresAt        DateTime?
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([organizationId])
+  @@index([createdBy])
+  @@map("studio_api_keys")
+}
+
+model StudioVersionSnapshot {
+  id           String   @id
+  resourceType String
+  resourceId   String
+  version      Int
+  snapshot     Json     @default("{}")
+  createdBy    String
+  changelog    String?
+  createdAt    DateTime @default(now())
+
+  @@unique([resourceType, resourceId, version])
+  @@index([resourceId])
+  @@map("studio_version_snapshots")
+}
+
+model StudioRenderJob {
+  id                 String    @id
+  idempotencyKey     String?
+  organizationId     String
+  createdBy          String
+  status             String    @default("queued")
+  items              Json      @default("[]")
+  results            Json      @default("[]")
+  webhookUrl         String?
+  webhookSecret      String?
+  webhookDeliveredAt DateTime?
+  totalCount         Int       @default(0)
+  completedCount     Int       @default(0)
+  failedCount        Int       @default(0)
+  error              String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@unique([createdBy, idempotencyKey])
+  @@index([organizationId])
+  @@index([createdBy])
+  @@map("studio_render_jobs")
+}
+
+model StudioDataSource {
+  id               String    @id
+  name             String
+  description      String    @default("")
+  visibility       String    @default("private")
+  organizationId   String?
+  createdBy        String
+  sourceType       String    @default("json_url")
+  url              String
+  headers          Json      @default("{}")
+  mapping          Json      @default("{}")
+  ttlSeconds       Int       @default(300)
+  scheduleCron     String?
+  targetTemplateId String?
+  targetFormat     String?
+  webhookUrl       String?
+  lastFetchedAt    DateTime?
+  lastData         Json?
+  lastError        String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([organizationId])
+  @@index([createdBy])
+  @@map("studio_data_sources")
+}

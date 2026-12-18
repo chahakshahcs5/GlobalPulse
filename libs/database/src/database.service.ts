@@ -31,6 +31,11 @@ import type {
   ICitizenTipRepository,
   IStoryEmbeddingRepository,
   IStoryReadRepository,
+  IStudioBrandKitRepository,
+  IStudioApiKeyRepository,
+  IStudioVersionRepository,
+  IStudioRenderJobRepository,
+  IStudioDataSourceRepository,
 } from './interfaces';
 import {
   MemoryStoryRepository,
@@ -65,6 +70,11 @@ import {
   MemoryCitizenTipRepository,
   MemoryStoryEmbeddingRepository,
   MemoryStoryReadRepository,
+  MemoryStudioBrandKitRepository,
+  MemoryStudioApiKeyRepository,
+  MemoryStudioVersionRepository,
+  MemoryStudioRenderJobRepository,
+  MemoryStudioDataSourceRepository,
 } from './repositories/memory';
 import {
   PrismaStoryRepository,
@@ -99,6 +109,11 @@ import {
   PrismaCitizenTipRepository,
   PrismaStoryEmbeddingRepository,
   PrismaStoryReadRepository,
+  PrismaStudioBrandKitRepository,
+  PrismaStudioApiKeyRepository,
+  PrismaStudioVersionRepository,
+  PrismaStudioRenderJobRepository,
+  PrismaStudioDataSourceRepository,
 } from './repositories/prisma';
 import { prismaManager } from './client/prisma-client';
 import { checkDatabaseHealth, DatabaseHealthStatus } from './client/connection-status';
@@ -143,6 +158,11 @@ export class DatabaseService {
   public citizenTips: ICitizenTipRepository;
   public storyEmbeddings: IStoryEmbeddingRepository;
   public storyReads: IStoryReadRepository;
+  public studioBrandKits: IStudioBrandKitRepository;
+  public studioApiKeys: IStudioApiKeyRepository;
+  public studioVersions: IStudioVersionRepository;
+  public studioRenderJobs: IStudioRenderJobRepository;
+  public studioDataSources: IStudioDataSourceRepository;
 
   private memoryStories = new MemoryStoryRepository();
   private memoryEvents = new MemoryEventRepository();
@@ -176,6 +196,11 @@ export class DatabaseService {
   private memoryCitizenTips = new MemoryCitizenTipRepository();
   private memoryStoryEmbeddings = new MemoryStoryEmbeddingRepository();
   private memoryStoryReads = new MemoryStoryReadRepository();
+  private memoryStudioBrandKits = new MemoryStudioBrandKitRepository();
+  private memoryStudioApiKeys = new MemoryStudioApiKeyRepository();
+  private memoryStudioVersions = new MemoryStudioVersionRepository();
+  private memoryStudioRenderJobs = new MemoryStudioRenderJobRepository();
+  private memoryStudioDataSources = new MemoryStudioDataSourceRepository();
 
   private isPrismaActive = false;
 
@@ -242,6 +267,11 @@ export class DatabaseService {
     this.citizenTips = this.memoryCitizenTips;
     this.storyEmbeddings = this.memoryStoryEmbeddings;
     this.storyReads = this.memoryStoryReads;
+    this.studioBrandKits = this.memoryStudioBrandKits;
+    this.studioApiKeys = this.memoryStudioApiKeys;
+    this.studioVersions = this.memoryStudioVersions;
+    this.studioRenderJobs = this.memoryStudioRenderJobs;
+    this.studioDataSources = this.memoryStudioDataSources;
   }
 
   /**
@@ -304,6 +334,11 @@ export class DatabaseService {
         this.citizenTips = new PrismaCitizenTipRepository(getPrisma);
         this.storyEmbeddings = new PrismaStoryEmbeddingRepository(getPrisma);
         this.storyReads = new PrismaStoryReadRepository(getPrisma);
+        this.studioBrandKits = new PrismaStudioBrandKitRepository(getPrisma);
+        this.studioApiKeys = new PrismaStudioApiKeyRepository(getPrisma);
+        this.studioVersions = new PrismaStudioVersionRepository(getPrisma);
+        this.studioRenderJobs = new PrismaStudioRenderJobRepository(getPrisma);
+        this.studioDataSources = new PrismaStudioDataSourceRepository(getPrisma);
         this.isPrismaActive = true;
         logger.info('DatabaseService initialized in PostgreSQL Prisma mode (all 25 domains).');
         return true;
@@ -380,6 +415,11 @@ export class DatabaseService {
     const citizenTipSnap = this.memoryCitizenTips.snapshot();
     const storyEmbeddingSnap = this.memoryStoryEmbeddings.snapshot();
     const storyReadSnap = this.memoryStoryReads.snapshot();
+    const brandKitSnap = this.memoryStudioBrandKits.snapshot();
+    const apiKeySnap = this.memoryStudioApiKeys.snapshot();
+    const versionSnap = this.memoryStudioVersions.snapshot();
+    const renderJobSnap = this.memoryStudioRenderJobs.snapshot();
+    const dataSourceSnap = this.memoryStudioDataSources.snapshot();
 
     try {
       const result = await work(null);
@@ -417,6 +457,11 @@ export class DatabaseService {
       this.memoryCitizenTips.restore(citizenTipSnap);
       this.memoryStoryEmbeddings.restore(storyEmbeddingSnap);
       this.memoryStoryReads.restore(storyReadSnap);
+      this.memoryStudioBrandKits.restore(brandKitSnap);
+      this.memoryStudioApiKeys.restore(apiKeySnap);
+      this.memoryStudioVersions.restore(versionSnap);
+      this.memoryStudioRenderJobs.restore(renderJobSnap);
+      this.memoryStudioDataSources.restore(dataSourceSnap);
       throw err;
     } finally {
       this.releaseTransactionLock();
@@ -468,6 +513,11 @@ export class DatabaseService {
     this.memoryCitizenTips.clear();
     this.memoryStoryEmbeddings.clear();
     this.memoryStoryReads.clear();
+    this.memoryStudioBrandKits.clear();
+    this.memoryStudioApiKeys.clear();
+    this.memoryStudioVersions.clear();
+    this.memoryStudioRenderJobs.clear();
+    this.memoryStudioDataSources.clear();
   }
 }
 

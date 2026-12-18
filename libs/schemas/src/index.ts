@@ -1,6 +1,7 @@
 export * from './blocks';
 export * from './custom-block';
 export * from './block-template';
+export * from './studio-platform';
 export * from './block-variant';
 export * from './live-feed';
 export * from './story';

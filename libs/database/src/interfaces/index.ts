@@ -31,3 +31,4 @@ export * from './custom-block.repository';
 export * from './citizen-tip.repository';
 export * from './story-embedding.repository';
 export * from './story-read.repository';
+export * from './studio-platform.repository';
