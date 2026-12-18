@@ -3,6 +3,7 @@ import {
   BlockTemplateInputSchema,
   TEMPLATE_CANVAS_PRESETS,
   getBlockDefinition,
+  isRtlLocale,
   type BlockTemplate,
   type BlockTemplateBrand,
   type BlockTemplateCanvas,
@@ -177,7 +178,8 @@ export function resolveTemplateVariables(
 
 export function applyBindingTransform(
   value: unknown,
-  transform: TemplateBindingTransform = 'none'
+  transform: TemplateBindingTransform = 'none',
+  locale = 'en-US'
 ): unknown {
   if (value === undefined || value === null) return value;
 
@@ -198,17 +200,35 @@ export function applyBindingTransform(
     }
     case 'date': {
       const date = new Date(String(value));
-      return Number.isNaN(date.getTime()) ? String(value) : date.toISOString().slice(0, 10);
+      if (Number.isNaN(date.getTime())) return String(value);
+      if (locale && locale !== 'en-US') {
+        try {
+          return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date);
+        } catch {
+          return date.toISOString().slice(0, 10);
+        }
+      }
+      return date.toISOString().slice(0, 10);
     }
     case 'currency': {
       const amount = typeof value === 'number' ? value : Number(value);
       if (!Number.isFinite(amount)) return String(value);
-      return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD',
-        minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
-        maximumFractionDigits: 2,
-      }).format(amount);
+      const currencyCode = locale.toLowerCase().endsWith('-in') ? 'INR' : 'USD';
+      try {
+        return new Intl.NumberFormat(locale || 'en-US', {
+          style: 'currency',
+          currency: currencyCode,
+          minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+          maximumFractionDigits: 2,
+        }).format(amount);
+      } catch {
+        return new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: 'USD',
+          minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+          maximumFractionDigits: 2,
+        }).format(amount);
+      }
     }
     case 'markdown_bullets': {
       if (Array.isArray(value)) {
@@ -226,15 +246,72 @@ export function applyBindingTransform(
   }
 }
 
-export function interpolateTemplateValue(input: unknown, data: Record<string, unknown>): unknown {
+function resolveInlineExpression(
+  rawExpr: string,
+  data: Record<string, unknown>,
+  locale: string
+): { found: boolean; value: unknown } {
+  const numMatch = rawExpr.match(/^num(?:\s+|:)([a-zA-Z0-9_.-]+)$/);
+  if (numMatch) {
+    const raw = lookupTemplateData(data, numMatch[1]);
+    if (raw === undefined || raw === null) return { found: false, value: undefined };
+    const n = typeof raw === 'number' ? raw : Number(raw);
+    return {
+      found: true,
+      value: Number.isFinite(n) ? new Intl.NumberFormat(locale).format(n) : String(raw),
+    };
+  }
+
+  const curMatch = rawExpr.match(
+    /^currency(?:\s+|:)([a-zA-Z0-9_.-]+)(?:(?:\s+|:)"?([A-Za-z]{3})"?)?$/
+  );
+  if (curMatch) {
+    const raw = lookupTemplateData(data, curMatch[1]);
+    if (raw === undefined || raw === null) return { found: false, value: undefined };
+    const n = typeof raw === 'number' ? raw : Number(raw);
+    const currency = (curMatch[2] || 'USD').toUpperCase();
+    return {
+      found: true,
+      value: Number.isFinite(n)
+        ? new Intl.NumberFormat(locale, {
+            style: 'currency',
+            currency,
+            maximumFractionDigits: Number.isInteger(n) ? 0 : 2,
+          }).format(n)
+        : String(raw),
+    };
+  }
+
+  const dateMatch = rawExpr.match(/^date(?:\s+|:)([a-zA-Z0-9_.-]+)$/);
+  if (dateMatch) {
+    const raw = lookupTemplateData(data, dateMatch[1]);
+    if (raw === undefined || raw === null) return { found: false, value: undefined };
+    const parsed = new Date(String(raw));
+    return {
+      found: true,
+      value: Number.isNaN(parsed.getTime())
+        ? String(raw)
+        : new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(parsed),
+    };
+  }
+
+  const found = lookupTemplateData(data, rawExpr);
+  return { found: found !== undefined, value: found };
+}
+
+export function interpolateTemplateValue(
+  input: unknown,
+  data: Record<string, unknown>,
+  locale = 'en-US'
+): unknown {
   if (typeof input === 'string') {
     const exactMatch = input.match(EXACT_PLACEHOLDER_RE);
     if (exactMatch) {
       const key = exactMatch[1].trim();
       const rawFallback = exactMatch[2];
-      const found = lookupTemplateData(data, key);
-      if (found !== undefined) {
-        return structuredClone(found);
+      const { found, value } = resolveInlineExpression(key, data, locale);
+      if (found) {
+        return structuredClone(value);
       }
       if (rawFallback !== undefined) {
         return parseFallbackLiteral(rawFallback);
@@ -246,10 +323,10 @@ export function interpolateTemplateValue(input: unknown, data: Record<string, un
 
     return input.replace(INLINE_PLACEHOLDER_RE, (_full, rawKey: string, rawFallback?: string) => {
       const key = rawKey.trim();
-      const found = lookupTemplateData(data, key);
-      if (found !== undefined && found !== null) {
-        if (typeof found === 'object') return JSON.stringify(found);
-        return String(found);
+      const { found, value } = resolveInlineExpression(key, data, locale);
+      if (found && value !== null) {
+        if (typeof value === 'object') return JSON.stringify(value);
+        return String(value);
       }
       if (rawFallback !== undefined) {
         return rawFallback.trim();
@@ -259,13 +336,13 @@ export function interpolateTemplateValue(input: unknown, data: Record<string, un
   }
 
   if (Array.isArray(input)) {
-    return input.map((item) => interpolateTemplateValue(item, data));
+    return input.map((item) => interpolateTemplateValue(item, data, locale));
   }
 
   if (isPlainObject(input)) {
     const next: Record<string, unknown> = {};
     for (const [key, val] of Object.entries(input)) {
-      next[key] = interpolateTemplateValue(val, data);
+      next[key] = interpolateTemplateValue(val, data, locale);
     }
     return next;
   }
@@ -301,7 +378,8 @@ export function evaluateSlotCondition(
 function applySlotBindings(
   payload: StudioPayload,
   bindings: TemplateBinding[] | undefined,
-  data: Record<string, unknown>
+  data: Record<string, unknown>,
+  locale = 'en-US'
 ): StudioPayload {
   if (!bindings || bindings.length === 0) return payload;
 
@@ -310,7 +388,7 @@ function applySlotBindings(
     const rawValue = lookupTemplateData(data, binding.sourceKey);
     const selected = rawValue !== undefined ? rawValue : binding.fallback;
     if (selected === undefined) continue;
-    const transformed = applyBindingTransform(selected, binding.transform);
+    const transformed = applyBindingTransform(selected, binding.transform, locale);
     current = setAtPath(current, binding.targetPath, transformed);
   }
   return current;
@@ -324,6 +402,10 @@ export function resolveCanvasDimensions(
     height?: number | null;
     deviceScaleFactor?: number;
     brand?: Partial<BlockTemplateBrand>;
+    locale?: string;
+    rtl?: boolean;
+    bleedMm?: number;
+    cropMarks?: boolean;
   }
 ): BlockTemplateCanvas {
   const presetInfo = TEMPLATE_CANVAS_PRESETS[canvas.preset] ?? TEMPLATE_CANVAS_PRESETS.auto;
@@ -338,6 +420,8 @@ export function resolveCanvasDimensions(
     canvas.brand || overrides?.brand
       ? { ...(canvas.brand ?? {}), ...(overrides?.brand ?? {}) }
       : undefined;
+  const locale = overrides?.locale ?? canvas.locale;
+  const rtl = overrides?.rtl ?? canvas.rtl ?? (locale ? isRtlLocale(locale) : undefined);
 
   return {
     ...canvas,
@@ -345,6 +429,10 @@ export function resolveCanvasDimensions(
     height,
     theme: overrides?.theme ?? canvas.theme,
     deviceScaleFactor: overrides?.deviceScaleFactor ?? canvas.deviceScaleFactor,
+    locale,
+    rtl,
+    bleedMm: overrides?.bleedMm ?? canvas.bleedMm,
+    cropMarks: overrides?.cropMarks ?? canvas.cropMarks,
     brand,
   };
 }
@@ -356,6 +444,10 @@ export interface HydrateTemplateOptions {
   height?: number | null;
   deviceScaleFactor?: number;
   brand?: Partial<BlockTemplateBrand>;
+  locale?: string;
+  rtl?: boolean;
+  bleedMm?: number;
+  cropMarks?: boolean;
   customBlocks?: CustomBlockDefinition[] | Record<string, CustomBlockDefinition>;
 }
 
@@ -380,8 +472,9 @@ export function hydrateTemplate(
   const issues: ValidationIssue[] = [...varIssues];
   const parsedCanvas = BlockTemplateCanvasSchema.parse(template.canvas ?? {});
   const baseCanvas = resolveCanvasDimensions(parsedCanvas, options);
+  const activeLocale = baseCanvas.locale || 'en-US';
   const hydratedBrand = baseCanvas.brand
-    ? (interpolateTemplateValue(baseCanvas.brand, resolved) as BlockTemplateBrand)
+    ? (interpolateTemplateValue(baseCanvas.brand, resolved, activeLocale) as BlockTemplateBrand)
     : undefined;
   const canvas: BlockTemplateCanvas = {
     ...baseCanvas,
@@ -410,8 +503,17 @@ export function hydrateTemplate(
     scopeVars: Record<string, unknown>
   ): { slotEntry?: HydratedTemplateSlot; slotIssues: ValidationIssue[] } => {
     const slotIssues: ValidationIssue[] = [];
-    const interpolatedPayload = interpolateTemplateValue(slot.payload, scopeVars) as StudioPayload;
-    const boundPayload = applySlotBindings(interpolatedPayload, slot.bindings, scopeVars);
+    const interpolatedPayload = interpolateTemplateValue(
+      slot.payload,
+      scopeVars,
+      activeLocale
+    ) as StudioPayload;
+    const boundPayload = applySlotBindings(
+      interpolatedPayload,
+      slot.bindings,
+      scopeVars,
+      activeLocale
+    );
 
     if (getBlockDefinition(slot.blockType)) {
       if (slot.blockType === 'custom_block') {

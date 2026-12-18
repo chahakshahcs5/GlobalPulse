@@ -3,3 +3,7 @@ export * from './html-renderer';
 export * from './browser-renderer';
 export * from './exporter';
 export * from './embed';
+export * from './render-cache';
+export * from './preflight';
+export * from './video-exporter';
+export * from './office-exporter';

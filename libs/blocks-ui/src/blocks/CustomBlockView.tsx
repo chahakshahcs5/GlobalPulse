@@ -19,6 +19,12 @@ function buildCustomSandboxDocument(
   payload: unknown
 ): string {
   const encoded = JSON.stringify(payload ?? {}).replace(/</g, '\\u003c');
+  const trimmedScript = script?.trim() ?? '';
+  const scriptTag = !trimmedScript
+    ? ''
+    : trimmedScript.toLowerCase().startsWith('<script')
+      ? trimmedScript
+      : `<script>\n${trimmedScript}\n</script>`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -41,7 +47,7 @@ ${html}
     document.dispatchEvent(new CustomEvent('globalpulse:data', { detail: event.data.payload }));
   });
 </script>
-${script ?? ''}
+${scriptTag}
 </body>
 </html>`;
 }

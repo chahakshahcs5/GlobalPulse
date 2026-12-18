@@ -39,6 +39,8 @@ interface PlaywrightElementLocator {
 
 interface PlaywrightPage {
   setContent: (html: string, options?: { waitUntil?: string; timeout?: number }) => Promise<void>;
+  setViewportSize?: (size: { width: number; height: number }) => Promise<void>;
+  on?: (event: string, listener: (arg: unknown) => void) => void;
   waitForFunction: (
     fn: () => boolean,
     arg?: unknown,
@@ -247,14 +249,19 @@ async function captureBoxWithCdp(
   }
 }
 
-export async function renderDocumentWithBrowser(
+export async function withPreparedRenderPage<T>(
   doc: RenderedHtmlDocument,
-  options: BrowserCaptureOptions
-): Promise<BrowserCaptureResult> {
+  options: { canvas: BlockTemplateCanvas; scale?: number; timeoutMs?: number },
+  fn: (args: {
+    page: PlaywrightPage;
+    context: PlaywrightContext;
+    consoleErrors: string[];
+    scale: number;
+  }) => Promise<T>
+): Promise<T> {
   const timeoutMs = options.timeoutMs ?? 20_000;
-  const quality = options.quality ?? 92;
   const canvas = options.canvas;
-  const scale = Math.min(3, Math.max(1, canvas.deviceScaleFactor || 2));
+  const scale = options.scale ?? Math.min(3, Math.max(1, canvas.deviceScaleFactor || 2));
 
   await acquireSlot();
   let context: PlaywrightContext | null = null;
@@ -265,10 +272,21 @@ export async function renderDocumentWithBrowser(
         width: canvas.width,
         height: canvas.height ?? 900,
       },
-      deviceScaleFactor: options.format === 'pdf' ? 1 : scale,
+      deviceScaleFactor: scale,
     });
 
     const page = await context.newPage();
+    const consoleErrors: string[] = [];
+    page.on?.('pageerror', (err) => {
+      consoleErrors.push(err instanceof Error ? err.message : String(err));
+    });
+    page.on?.('console', (msg) => {
+      const m = msg as { type?: () => string; text?: () => string };
+      if (m.type?.() === 'error') {
+        consoleErrors.push(m.text?.() || 'Console error');
+      }
+    });
+
     await page.route('**/*', async (route) => {
       if (isBlockedNetworkUrl(route.request().url())) {
         await route.abort();
@@ -314,6 +332,26 @@ export async function renderDocumentWithBrowser(
       }
     });
 
+    return await fn({ page, context, consoleErrors, scale });
+  } finally {
+    if (context) {
+      await context.close().catch(() => undefined);
+    }
+    releaseSlot();
+  }
+}
+
+export async function renderDocumentWithBrowser(
+  doc: RenderedHtmlDocument,
+  options: BrowserCaptureOptions
+): Promise<BrowserCaptureResult> {
+  const timeoutMs = options.timeoutMs ?? 20_000;
+  const quality = options.quality ?? 92;
+  const canvas = options.canvas;
+  const scale =
+    options.format === 'pdf' ? 1 : Math.min(3, Math.max(1, canvas.deviceScaleFactor || 2));
+
+  return withPreparedRenderPage(doc, { canvas, scale, timeoutMs }, async ({ page, context }) => {
     const rootLocator = page.locator('#render-root').first();
     const rootBox = (await rootLocator.boundingBox()) ?? {
       x: 0,
@@ -377,7 +415,7 @@ export async function renderDocumentWithBrowser(
       // WebGL canvases (MapLibre/DeckGL/Three.js) continuously tick Chromium compositor frames,
       // which stalls Playwright stability checks. Capture composited surfaces directly via CDP.
       if (rasterFormat === 'webp' || doc.hasGeoBlocks) {
-        return captureBoxWithCdp(context!, page, box, rasterFormat, quality);
+        return captureBoxWithCdp(context, page, box, rasterFormat, quality);
       }
       try {
         return await locator.screenshot({
@@ -387,7 +425,7 @@ export async function renderDocumentWithBrowser(
           ...(rasterFormat === 'jpeg' ? { quality } : {}),
         });
       } catch {
-        return captureBoxWithCdp(context!, page, box, rasterFormat, quality);
+        return captureBoxWithCdp(context, page, box, rasterFormat, quality);
       }
     };
 
@@ -422,10 +460,5 @@ export async function renderDocumentWithBrowser(
       height: Math.round(rootBox.height * scale),
       slides,
     };
-  } finally {
-    if (context) {
-      await context.close().catch(() => undefined);
-    }
-    releaseSlot();
-  }
+  });
 }

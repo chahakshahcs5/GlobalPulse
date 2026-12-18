@@ -19,6 +19,8 @@ export * from './templates';
 export * from './template-presets';
 export * from './custom-blocks';
 export * from './validation';
+export * from './codegen';
+export * from './blueprint';
 export * from './components/BlockForm';
 export * from './components/FormEditor';
 export * from './components/JsonEditor';

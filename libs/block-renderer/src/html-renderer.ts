@@ -5,6 +5,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   TEMPLATE_CANVAS_PRESETS,
+  isRtlLocale,
   type BlockTemplateBrand,
   type BlockTemplateCanvas,
   type StoryBlock,
@@ -122,20 +123,46 @@ function sanitizeFontFamily(fontFamily: string | undefined): string {
   return cleaned || 'system-ui, sans-serif';
 }
 
+function sanitizeInlineSvg(svg: string | undefined): string | null {
+  if (!svg || !svg.includes('<svg')) return null;
+  const cleaned = svg
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+    .replace(/\bon[a-z]+\s*=\s*(?:'[^']*'|"[^"]*"|[^\s>]+)/gi, '');
+  const trimmed = cleaned.trim();
+  return trimmed.startsWith('<svg') ? trimmed : null;
+}
+
+function buildFontLinksHtml(fontUrls: string[] | undefined): string {
+  if (!fontUrls || fontUrls.length === 0) return '';
+  return fontUrls
+    .map((u) => sanitizeUrl(u))
+    .filter((u): u is string => Boolean(u))
+    .map((u) => `<link rel="stylesheet" href="${escapeHtml(u)}" />`)
+    .join('\n  ');
+}
+
 function renderBrandHeaderHtml(
   brand: BlockTemplateBrand | undefined,
   theme: 'light' | 'dark'
 ): string {
-  if (!brand || (!brand.name && !brand.headerText && !brand.logoUrl)) return '';
-  const accent = sanitizeColor(brand.accentColor, '#3b82f6');
+  if (!brand || (!brand.name && !brand.headerText && !brand.logoUrl && !brand.logoSvg)) return '';
+  const accent = sanitizeColor(brand.accentColor || brand.primaryColor, '#3b82f6');
   const logo = sanitizeUrl(brand.logoUrl);
-  const textColor = theme === 'dark' ? '#f8fafc' : '#0f172a';
+  const logoSvg = sanitizeInlineSvg(brand.logoSvg);
+  const defaultText = theme === 'dark' ? '#f8fafc' : '#0f172a';
+  const textColor = sanitizeColor(brand.textColor, defaultText);
   const mutedColor = theme === 'dark' ? '#94a3b8' : '#64748b';
   const borderColor = theme === 'dark' ? 'rgba(148,163,184,0.18)' : 'rgba(15,23,42,0.1)';
 
+  const logoVisual = logoSvg
+    ? `<span style="display:inline-flex;align-items:center;height:28px;max-width:120px;">${logoSvg}</span>`
+    : logo
+      ? `<img src="${escapeHtml(logo)}" alt="${escapeHtml(brand.name || 'Logo')}" style="height:28px;width:auto;border-radius:6px;object-fit:contain;" />`
+      : `<span style="display:inline-block;width:10px;height:10px;border-radius:9999px;background:${accent};flex-shrink:0;"></span>`;
+
   return `<header data-template-header="true" style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid ${borderColor};">
     <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-      ${logo ? `<img src="${escapeHtml(logo)}" alt="${escapeHtml(brand.name || 'Logo')}" style="height:28px;width:auto;border-radius:6px;object-fit:contain;" />` : `<span style="display:inline-block;width:10px;height:10px;border-radius:9999px;background:${accent};flex-shrink:0;"></span>`}
+      ${logoVisual}
       ${brand.name ? `<span style="font-size:13px;font-weight:700;letter-spacing:0.01em;color:${textColor};">${escapeHtml(brand.name)}</span>` : ''}
     </div>
     ${brand.headerText ? `<span style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${accent};background:${theme === 'dark' ? 'rgba(59,130,246,0.14)' : 'rgba(37,99,235,0.08)'};padding:4px 10px;border-radius:9999px;">${escapeHtml(brand.headerText)}</span>` : `<span style="font-size:11px;color:${mutedColor};"></span>`}
@@ -146,12 +173,24 @@ function renderBrandFooterHtml(
   brand: BlockTemplateBrand | undefined,
   theme: 'light' | 'dark'
 ): string {
-  if (!brand?.footerText) return '';
+  if (!brand?.footerText && !brand?.watermarkText) return '';
   const mutedColor = theme === 'dark' ? '#94a3b8' : '#64748b';
   const borderColor = theme === 'dark' ? 'rgba(148,163,184,0.18)' : 'rgba(15,23,42,0.1)';
   return `<footer data-template-footer="true" style="margin-top:auto;padding-top:16px;border-top:1px solid ${borderColor};display:flex;align-items:center;justify-content:space-between;font-size:11px;color:${mutedColor};">
-    <span>${escapeHtml(brand.footerText)}</span>
+    <span>${brand.footerText ? escapeHtml(brand.footerText) : ''}</span>
+    ${brand.watermarkText ? `<span data-template-watermark="true" style="opacity:0.7;font-family:monospace;font-size:10px;">${escapeHtml(brand.watermarkText)}</span>` : ''}
   </footer>`;
+}
+
+function renderCropMarksHtml(enabled: boolean | undefined): string {
+  if (!enabled) return '';
+  const line = 'rgba(148,163,184,0.65)';
+  return `<div data-crop-marks="true" aria-hidden="true" style="pointer-events:none;position:absolute;inset:0;">
+    <span style="position:absolute;top:0;left:0;width:14px;height:14px;border-right:1px solid ${line};border-bottom:1px solid ${line};"></span>
+    <span style="position:absolute;top:0;right:0;width:14px;height:14px;border-left:1px solid ${line};border-bottom:1px solid ${line};"></span>
+    <span style="position:absolute;bottom:0;left:0;width:14px;height:14px;border-right:1px solid ${line};border-top:1px solid ${line};"></span>
+    <span style="position:absolute;bottom:0;right:0;width:14px;height:14px;border-left:1px solid ${line};border-top:1px solid ${line};"></span>
+  </div>`;
 }
 
 function buildSlideMarkup(
@@ -161,13 +200,19 @@ function buildSlideMarkup(
 ): string {
   const isGrid = canvas.layout === 'grid' && canvas.columns > 1;
   const theme = canvas.theme;
-  const bg = sanitizeBackground(canvas);
-  const textColor = theme === 'dark' ? '#f8fafc' : '#0f172a';
+  const bg = canvas.background?.value
+    ? sanitizeBackground(canvas)
+    : sanitizeColor(canvas.brand?.surfaceColor, sanitizeBackground(canvas));
+  const textColor = sanitizeColor(
+    canvas.brand?.textColor,
+    theme === 'dark' ? '#f8fafc' : '#0f172a'
+  );
   const fontFamily = sanitizeFontFamily(canvas.brand?.fontFamily);
   const widthPx = `${canvas.width}px`;
   const minOrFixedHeight = canvas.height
     ? `height:${canvas.height}px;min-height:${canvas.height}px;`
     : '';
+  const rtl = canvas.rtl ?? isRtlLocale(canvas.locale);
 
   const slotsHtml = slide.slots
     .map((slot) => {
@@ -196,8 +241,10 @@ function buildSlideMarkup(
   return `<section
     class="block-slide preview-surface ${theme === 'dark' ? 'dark' : ''}"
     data-slide-index="${slide.index}"
-    style="width:${widthPx};${minOrFixedHeight}padding:${canvas.padding}px;background:${bg};color:${textColor};font-family:${fontFamily};display:flex;flex-direction:column;overflow:hidden;"
+    dir="${rtl ? 'rtl' : 'ltr'}"
+    style="position:relative;width:${widthPx};${minOrFixedHeight}padding:${canvas.padding}px;background:${bg};color:${textColor};font-family:${fontFamily};display:flex;flex-direction:column;overflow:hidden;direction:${rtl ? 'rtl' : 'ltr'};"
   >
+    ${renderCropMarksHtml(canvas.cropMarks)}
     ${renderBrandHeaderHtml(canvas.brand, theme)}
     <div style="${bodyStyle}flex:1 1 auto;">
       ${slotsHtml}
@@ -467,13 +514,17 @@ export async function renderHydratedTemplateToHtml(
     bodySlidesHtml = replaceMermaidSpinnersWithDeclarativeSvg(bodySlidesHtml, canvas.theme);
   }
   const presetInfo = TEMPLATE_CANVAS_PRESETS[canvas.preset] ?? TEMPLATE_CANVAS_PRESETS.auto;
-  const printPageRule = options.printPageCss
-    ? presetInfo.pageSize
-      ? `@page { size: ${presetInfo.pageSize}${presetInfo.landscape ? ' landscape' : ''}; margin: 0; }`
-      : canvas.height
-        ? `@page { size: ${canvas.width}px ${canvas.height}px; margin: 0; }`
-        : `@page { size: ${canvas.width}px auto; margin: 0; }`
-    : '';
+  const bleedRule = canvas.bleedMm ? ` bleed: ${canvas.bleedMm}mm;` : '';
+  const marksRule = canvas.cropMarks ? ' marks: crop cross;' : '';
+  const pageMargin = canvas.cropMarks && canvas.bleedMm ? `${canvas.bleedMm}mm` : '0';
+  const printPageRule =
+    options.printPageCss || Boolean(canvas.bleedMm || canvas.cropMarks)
+      ? presetInfo.pageSize
+        ? `@page { size: ${presetInfo.pageSize}${presetInfo.landscape ? ' landscape' : ''}; margin: ${pageMargin};${bleedRule}${marksRule} }`
+        : canvas.height
+          ? `@page { size: ${canvas.width}px ${canvas.height}px; margin: ${pageMargin};${bleedRule}${marksRule} }`
+          : `@page { size: ${canvas.width}px auto; margin: ${pageMargin};${bleedRule}${marksRule} }`
+      : '';
 
   const css = await compileTailwindForHtml(bodySlidesHtml, [
     'w-full',
@@ -521,12 +572,16 @@ export async function renderHydratedTemplateToHtml(
     interactiveGeoScript;
 
   const pageBackground = canvas.theme === 'dark' ? '#080c16' : '#f1f5f9';
+  const lang = canvas.locale || 'en';
+  const rtl = canvas.rtl ?? isRtlLocale(lang);
+  const fontLinks = buildFontLinksHtml(canvas.brand?.fontUrls);
   const html = `<!doctype html>
-<html lang="en" class="${canvas.theme === 'dark' ? 'dark' : ''}">
+<html lang="${escapeHtml(lang)}" dir="${rtl ? 'rtl' : 'ltr'}" class="${canvas.theme === 'dark' ? 'dark' : ''}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(options.title || hydrated.brand?.name || 'Block Studio Export')}</title>
+  ${fontLinks}
   <style>${css}
 ${printPageRule}
 body { background: ${pageBackground}; }
@@ -577,9 +632,11 @@ export async function renderHydratedTemplateToEmailHtml(
   const css = await compileTailwindForHtml(innerHtml);
   const outerBg = canvas.theme === 'dark' ? '#090d16' : '#f1f5f9';
   const cardBorder = canvas.theme === 'dark' ? '#1e293b' : '#e2e8f0';
+  const lang = canvas.locale || 'en';
+  const rtl = canvas.rtl ?? isRtlLocale(lang);
 
   const html = `<!doctype html>
-<html lang="en" class="${canvas.theme === 'dark' ? 'dark' : ''}">
+<html lang="${escapeHtml(lang)}" dir="${rtl ? 'rtl' : 'ltr'}" class="${canvas.theme === 'dark' ? 'dark' : ''}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />

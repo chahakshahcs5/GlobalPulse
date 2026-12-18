@@ -35,7 +35,9 @@
     "@ai-news/blocks-ui": "workspace:*",
     "@ai-news/media": "workspace:*",
     "@ai-news/schemas": "workspace:*",
-    "@ai-news/shared": "workspace:*"
+    "@ai-news/shared": "workspace:*",
+    "docx": "^9.17.0",
+    "pptxgenjs": "^4.0.1"
   },
   "peerDependencies": {
     "react": "^19.0.0",

@@ -131,3 +131,49 @@ export function registerBlockTemplateCustomElement(): void {
 
   customElements.define(tagName, GlobalPulseBlockTemplateElement);
 }
+
+export interface SignedEmbedSnippetOptions {
+  embedUrl: string;
+  title?: string;
+  width?: number;
+  height?: number;
+}
+
+export function buildSignedIframeEmbedHtml(options: SignedEmbedSnippetOptions): string {
+  const w = options.width ? `${options.width}px` : '100%';
+  const h = options.height ?? 560;
+  const safeSrc = options.embedUrl.replace(/"/g, '&quot;');
+  const safeTitle = (options.title || 'Interactive Block Studio Visual').replace(/"/g, '&quot;');
+  return `<iframe src="${safeSrc}" title="${safeTitle}" style="width:${w};max-width:100%;height:${h}px;border:0;border-radius:12px;overflow:hidden;" loading="lazy" allow="fullscreen"></iframe>`;
+}
+
+export function buildOEmbedResponse(input: {
+  embedUrl: string;
+  title?: string;
+  authorName?: string;
+  providerName?: string;
+  providerUrl?: string;
+  width?: number;
+  height?: number;
+  thumbnailUrl?: string;
+}): Record<string, unknown> {
+  const width = input.width ?? 1200;
+  const height = input.height ?? 630;
+  return {
+    type: 'rich',
+    version: '1.0',
+    title: input.title || 'Block Studio Visual',
+    author_name: input.authorName || 'Block Studio',
+    provider_name: input.providerName || 'GlobalPulse Studio',
+    provider_url: input.providerUrl || '',
+    width,
+    height,
+    html: buildSignedIframeEmbedHtml({
+      embedUrl: input.embedUrl,
+      title: input.title,
+      width,
+      height,
+    }),
+    ...(input.thumbnailUrl ? { thumbnail_url: input.thumbnailUrl } : {}),
+  };
+}

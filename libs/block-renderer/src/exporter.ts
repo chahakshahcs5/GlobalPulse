@@ -28,6 +28,9 @@ import {
   renderHydratedTemplateToEmailHtml,
   renderHydratedTemplateToHtml,
 } from './html-renderer';
+import { computeRenderCacheKey, sharedRenderCache } from './render-cache';
+import { exportHydratedToVideo } from './video-exporter';
+import { exportHydratedToDocx, exportHydratedToPptx } from './office-exporter';
 
 export interface ExportRenderOptions extends HydrateTemplateOptions {
   format: TemplateExportFormat;
@@ -39,6 +42,10 @@ export interface ExportRenderOptions extends HydrateTemplateOptions {
   quality?: number;
   timeoutMs?: number;
   skipValidation?: boolean;
+  skipCache?: boolean;
+  fps?: number;
+  durationMs?: number;
+  version?: number;
 }
 
 export interface ExportedAsset {
@@ -51,6 +58,8 @@ export interface ExportedAsset {
   slideCount: number;
   slides?: CapturedSlideArtifact[];
   durationMs: number;
+  etag?: string;
+  cacheHit?: boolean;
 }
 
 export interface UploadedSlideArtifact {
@@ -92,6 +101,16 @@ export function extensionForFormat(format: TemplateExportFormat): string {
       return 'svg';
     case 'json':
       return 'json';
+    case 'mp4':
+      return 'mp4';
+    case 'webm':
+      return 'webm';
+    case 'gif':
+      return 'gif';
+    case 'pptx':
+      return 'pptx';
+    case 'docx':
+      return 'docx';
   }
 }
 
@@ -185,6 +204,61 @@ export async function exportHydratedTemplate(
     }
   }
 
+  if (format === 'mp4' || format === 'webm' || format === 'gif') {
+    const vid = await exportHydratedToVideo(hydrated, {
+      format,
+      title: options.title,
+      fps: options.fps,
+      durationMs: options.durationMs,
+      quality: options.quality,
+      timeoutMs: options.timeoutMs,
+    });
+    return {
+      format,
+      mimeType: vid.mimeType,
+      extension,
+      buffer: vid.buffer,
+      width: vid.width,
+      height: vid.height,
+      slideCount: vid.slideCount,
+      durationMs: Date.now() - startedAt,
+    };
+  }
+
+  if (format === 'pptx') {
+    const pptxBuf = await exportHydratedToPptx(hydrated, {
+      title: options.title,
+      timeoutMs: options.timeoutMs,
+    });
+    return {
+      format,
+      mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      extension,
+      buffer: pptxBuf,
+      width: hydrated.canvas.width,
+      height: hydrated.canvas.height,
+      slideCount: hydrated.slides.length,
+      durationMs: Date.now() - startedAt,
+    };
+  }
+
+  if (format === 'docx') {
+    const docxBuf = await exportHydratedToDocx(hydrated, {
+      title: options.title,
+      timeoutMs: options.timeoutMs,
+    });
+    return {
+      format,
+      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      extension,
+      buffer: docxBuf,
+      width: hydrated.canvas.width,
+      height: hydrated.canvas.height,
+      slideCount: hydrated.slides.length,
+      durationMs: Date.now() - startedAt,
+    };
+  }
+
   // Headless browser pass for PNG, WebP, JPEG, PDF, Mermaid-flattened HTML, and full SVG.
   const renderDoc = await renderHydratedTemplateToHtml(hydrated, {
     title: options.title,
@@ -216,10 +290,42 @@ export async function exportHydratedTemplate(
 }
 
 export async function exportTemplate(
-  template: Pick<BlockTemplate, 'name' | 'canvas' | 'variables' | 'blocks'>,
+  template: Pick<BlockTemplate, 'name' | 'canvas' | 'variables' | 'blocks'> & {
+    id?: string;
+    version?: number;
+  },
   data: Record<string, unknown> = {},
   options: ExportRenderOptions
 ): Promise<ExportedAsset> {
+  const { cacheKey, etag } = computeRenderCacheKey({
+    templateId: template.id ?? template.name,
+    version: options.version ?? template.version ?? 1,
+    canvas: template.canvas,
+    blocks: template.blocks,
+    data,
+    format: options.format,
+    theme: options.theme,
+    width: options.width,
+    height: options.height,
+    deviceScaleFactor: options.deviceScaleFactor,
+    flattenClientBlocks: options.flattenClientBlocks,
+    interactive: options.interactive,
+    splitSlides: options.splitSlides,
+    brand: options.brand,
+    locale: options.locale,
+    rtl: options.rtl,
+    bleedMm: options.bleedMm,
+    cropMarks: options.cropMarks,
+    fps: options.fps,
+    durationMs: options.durationMs,
+    customBlocks: options.customBlocks,
+  });
+
+  if (!options.skipCache) {
+    const cached = sharedRenderCache.get(cacheKey);
+    if (cached) return cached;
+  }
+
   const hydrated = hydrateTemplate(template, data, {
     useExamples: options.useExamples,
     theme: options.theme,
@@ -227,6 +333,10 @@ export async function exportTemplate(
     height: options.height,
     deviceScaleFactor: options.deviceScaleFactor,
     brand: options.brand,
+    locale: options.locale,
+    rtl: options.rtl,
+    bleedMm: options.bleedMm,
+    cropMarks: options.cropMarks,
     customBlocks: options.customBlocks,
   });
 
@@ -237,10 +347,16 @@ export async function exportTemplate(
     throw new ValidationError(`Template hydration failed validation — ${detail}`, hydrated.issues);
   }
 
-  return exportHydratedTemplate(hydrated, {
+  const exported = await exportHydratedTemplate(hydrated, {
     ...options,
     title: options.title ?? template.name,
   });
+  exported.etag = etag;
+  exported.cacheHit = false;
+  if (!options.skipCache) {
+    sharedRenderCache.set(cacheKey, etag, exported);
+  }
+  return exported;
 }
 
 export async function exportTemplateSlots(
