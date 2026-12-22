@@ -76,6 +76,19 @@ import {
   CountdownMilestoneBlockSchema,
   CardFlipDeckBlockSchema,
   OrbitalConstellationBlockSchema,
+  BentoShowcaseBlockSchema,
+  HotspotTourBlockSchema,
+  Product360BlockSchema,
+  XrayRevealBlockSchema,
+  AudiogramCardBlockSchema,
+  VideoAbSyncBlockSchema,
+  VoiceDispatchBlockSchema,
+  CodeCinemaBlockSchema,
+  DeviceMockupBlockSchema,
+  SocialPostCardBlockSchema,
+  StoryboardComicBlockSchema,
+  BrandMoodboardBlockSchema,
+  VectorSceneBlockSchema,
   CustomBlockSchema,
 } from './blocks';
 
@@ -703,6 +716,89 @@ define('transcript', TranscriptBlockSchema, {
   description:
     'Timestamped transcript with speaker attribution, linked to the audio or video it belongs to.',
   recommendedFor: ['interviews', 'podcasts', 'accessibility'],
+});
+define('bento_showcase', BentoShowcaseBlockSchema, {
+  category: 'media',
+  description:
+    'Asymmetric magazine bento collage combining photography, micro-video loops, stat tiles, and glassmorphic callout badges.',
+  recommendedFor: ['feature recaps', 'product launches', 'visual essays', 'social carousels'],
+});
+define('hotspot_tour', HotspotTourBlockSchema, {
+  category: 'media',
+  description:
+    'Guided Ken Burns pan-and-zoom camera explorer that smoothly travels across numbered regions of a high-resolution visual.',
+  recommendedFor: ['infographics', 'satellite imagery', 'artwork guides', 'architecture'],
+});
+define('product_360', Product360BlockSchema, {
+  category: 'media',
+  description:
+    'Interactive 360-degree turntable spin viewer and contact sheet across multi-angle image frames with pinned detail callouts.',
+  recommendedFor: ['hardware reviews', 'e-commerce specs', 'museum artifacts', 'product teardowns'],
+});
+define('xray_reveal', XrayRevealBlockSchema, {
+  category: 'media',
+  description:
+    'Interactive multi-layer peel stack and movable circular X-ray lens revealing internal structure, blueprints, or thermal passes.',
+  recommendedFor: [
+    'engineering cutaways',
+    'medical explainers',
+    'AI generation pipelines',
+    'architecture',
+  ],
+});
+define('audiogram_card', AudiogramCardBlockSchema, {
+  category: 'media',
+  description:
+    'Shareable animated voice soundbite card pairing cover art, karaoke-synced captions, and reactive equalizer bars.',
+  recommendedFor: ['podcasts', 'social reels', 'key quotes', 'audio highlights'],
+});
+define('video_ab_sync', VideoAbSyncBlockSchema, {
+  category: 'media',
+  description:
+    'Synchronized multi-clip video comparator with draggable A/B wipe divider, telemetry badges, and quad-loop demo mode.',
+  recommendedFor: ['visual effects', 'model comparisons', 'quality benchmarks', 'product demos'],
+});
+define('voice_dispatch', VoiceDispatchBlockSchema, {
+  category: 'media',
+  description:
+    'Field dispatch and testimonial thread of playable voice notes with mini waveform peaks, transcripts, and speaker attribution.',
+  recommendedFor: ['field reporting', 'community voices', 'executive briefings', 'testimonials'],
+});
+define('code_cinema', CodeCinemaBlockSchema, {
+  category: 'media',
+  description:
+    'Animated IDE code walkthrough, terminal CLI replay, and syntax-highlighted git diff stage with step narration.',
+  recommendedFor: ['developer docs', 'changelogs', 'technical blogs', 'AI coding reports'],
+});
+define('device_mockup', DeviceMockupBlockSchema, {
+  category: 'media',
+  description:
+    'Realistic phone, laptop, tablet, and browser mockup stage supporting light/dark screenshots and numbered tap-target callouts.',
+  recommendedFor: ['SaaS launches', 'app UX walkthroughs', 'feature spotlights', 'pitch decks'],
+});
+define('social_post_card', SocialPostCardBlockSchema, {
+  category: 'media',
+  description:
+    'Archivable offline-safe social post, thread stack, GitHub PR, and YouTube preview card rendered without brittle external iframes.',
+  recommendedFor: ['news citations', 'creator roundups', 'social proof', 'PDF/PNG exports'],
+});
+define('storyboard_comic', StoryboardComicBlockSchema, {
+  category: 'media',
+  description:
+    'Sequential visual comic strip and production storyboard pairing shot types, SFX badges, dialogue bubbles, and narrator boxes.',
+  recommendedFor: ['visual storytelling', 'video pre-production', 'explainer strips', 'education'],
+});
+define('brand_moodboard', BrandMoodboardBlockSchema, {
+  category: 'media',
+  description:
+    'Visual identity tile combining hero imagery, logo lockup, WCAG contrast color swatches, and typography specimen previews.',
+  recommendedFor: ['brand kits', 'design systems', 'creative briefs', 'press kits'],
+});
+define('vector_scene', VectorSceneBlockSchema, {
+  category: 'media',
+  description:
+    'Procedural layered SVG parallax and isometric vector scene dynamically tinted with custom palette tokens.',
+  recommendedFor: ['hero visuals', 'cloud architectures', 'brand headers', 'crisp print graphics'],
 });
 define('dataset', DatasetBlockSchema, {
   category: 'data',

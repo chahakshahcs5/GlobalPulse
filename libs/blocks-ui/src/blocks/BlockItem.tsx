@@ -83,6 +83,23 @@ import {
   CardFlipDeckBlockView,
   OrbitalConstellationBlockView,
 } from './AnimatedShowcaseBlocks';
+import {
+  AudiogramCardBlockView,
+  BentoShowcaseBlockView,
+  HotspotTourBlockView,
+  Product360BlockView,
+  VideoAbSyncBlockView,
+  VoiceDispatchBlockView,
+  XrayRevealBlockView,
+} from './RichMediaBlocks';
+import {
+  BrandMoodboardBlockView,
+  CodeCinemaBlockView,
+  DeviceMockupBlockView,
+  SocialPostCardBlockView,
+  StoryboardComicBlockView,
+  VectorSceneBlockView,
+} from './StoryMediaBlocks';
 import { SandboxBlockView } from './SandboxBlockView';
 import { CustomBlockView } from './CustomBlockView';
 import { Scene3DBlockView } from './Scene3DBlockView';
@@ -1020,6 +1037,58 @@ function renderBlock(
 
     case 'orbital_constellation': {
       return <OrbitalConstellationBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'bento_showcase': {
+      return <BentoShowcaseBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'hotspot_tour': {
+      return <HotspotTourBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'product_360': {
+      return <Product360BlockView data={block.data} theme={theme} />;
+    }
+
+    case 'xray_reveal': {
+      return <XrayRevealBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'audiogram_card': {
+      return <AudiogramCardBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'video_ab_sync': {
+      return <VideoAbSyncBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'voice_dispatch': {
+      return <VoiceDispatchBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'code_cinema': {
+      return <CodeCinemaBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'device_mockup': {
+      return <DeviceMockupBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'social_post_card': {
+      return <SocialPostCardBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'storyboard_comic': {
+      return <StoryboardComicBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'brand_moodboard': {
+      return <BrandMoodboardBlockView data={block.data} theme={theme} />;
+    }
+
+    case 'vector_scene': {
+      return <VectorSceneBlockView data={block.data} theme={theme} />;
     }
 
     case 'sandbox': {

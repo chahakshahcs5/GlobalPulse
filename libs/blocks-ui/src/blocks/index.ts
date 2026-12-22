@@ -22,6 +22,8 @@ export * from './ScrollyBlockView';
 export * from './MotionChartBlockView';
 export * from './AnimatedMediaBlocks';
 export * from './AnimatedShowcaseBlocks';
+export * from './RichMediaBlocks';
+export * from './StoryMediaBlocks';
 export * from './SandboxBlockView';
 export * from './CustomBlockView';
 export * from './Scene3DBlockView';

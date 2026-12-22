@@ -2194,6 +2194,289 @@ export const CANONICAL_BLOCK_TEMPLATES: BlockTemplate[] = [
       },
     ],
   },
+  {
+    id: 'saas_product_launch_kit',
+    slug: 'saas-product-launch-kit',
+    name: 'SaaS Product Launch & Code Kit',
+    description:
+      'Product marketing and engineering launch pack combining a device mockup stage, interactive code walkthrough, bento feature mosaic, vector architecture graphic, and archived social proof.',
+    category: 'explainer',
+    version: 1,
+    shared: true,
+    builtIn: true,
+    createdAt: PRESET_TIMESTAMP,
+    updatedAt: PRESET_TIMESTAMP,
+    canvas: {
+      preset: 'auto',
+      width: 1200,
+      height: null,
+      padding: 40,
+      gap: 24,
+      theme: 'dark',
+      layout: 'stack',
+      columns: 1,
+      deviceScaleFactor: 2,
+      background: {
+        type: 'gradient',
+        value: 'linear-gradient(135deg, #040817 0%, #0f172a 60%, #091326 100%)',
+      },
+      brand: {
+        name: '{{productName | NovaCloud Engine}}',
+        accentColor: '#38bdf8',
+        headerText: 'PRODUCT LAUNCH BRIEF',
+        footerText: 'Generated via Rich Media Studio',
+      },
+    },
+    variables: [
+      {
+        key: 'productName',
+        label: 'Product Name',
+        type: 'string',
+        required: true,
+        defaultValue: 'NovaCloud Engine',
+        example: 'NovaCloud Engine',
+      },
+      {
+        key: 'screenUrl',
+        label: 'Hero Screenshot URL',
+        type: 'string',
+        required: false,
+        defaultValue: 'https://picsum.photos/seed/ui-dashboard-light/1280/720',
+      },
+    ],
+    blocks: [
+      {
+        id: 'mock_hero',
+        blockType: 'device_mockup',
+        sortOrder: 0,
+        payload: {
+          data: {
+            title: '{{productName}} Unified Control Plane',
+            layout: 'desktop_mobile_combo',
+            deviceType: 'browser',
+            addressBarUrl: 'https://app.novacloud.dev/overview',
+            screenImageUrl: '{{screenUrl}}',
+            altText: 'Product dashboard screenshot',
+            accentColor: '#38bdf8',
+          },
+        },
+      },
+      {
+        id: 'code_walk',
+        blockType: 'code_cinema',
+        sortOrder: 1,
+        payload: {
+          data: {
+            title: 'Zero-Config SDK Quickstart',
+            layout: 'ide_spotlight',
+            language: 'typescript',
+            filename: 'src/index.ts',
+            accentColor: '#34d399',
+            scenes: [
+              {
+                id: 'qs1',
+                label: 'Initialize Client',
+                narration: 'Create a deterministic render client with zero boilerplate.',
+                code: "import { createStudioClient } from '@novacloud/sdk';\nconst client = createStudioClient({ region: 'global' });",
+                highlightLines: [2],
+                terminalOutput: 'Connected to NovaCloud Edge (<18ms)',
+              },
+            ],
+          },
+        },
+      },
+      {
+        id: 'bento_feat',
+        blockType: 'bento_showcase',
+        sortOrder: 2,
+        payload: {
+          data: {
+            layout: 'editorial_grid',
+            title: 'Core Platform Capabilities',
+            tiles: [
+              {
+                id: 'bf1',
+                mediaKind: 'stat',
+                badge: 'LATENCY',
+                title: 'Global P95 Render Time',
+                statValue: '42 ms',
+                accentColor: '#38bdf8',
+              },
+              {
+                id: 'bf2',
+                mediaKind: 'stat',
+                badge: 'UPTIME',
+                title: 'Multi-Region SLA',
+                statValue: '99.99%',
+                accentColor: '#34d399',
+              },
+              {
+                id: 'bf3',
+                mediaKind: 'image',
+                mediaUrl: 'https://picsum.photos/seed/solar-array-1/900/700',
+                altText: 'Infrastructure telemetry hub',
+                title: 'Edge Pipeline Nodes',
+              },
+            ],
+          },
+        },
+      },
+      {
+        id: 'social_proof',
+        blockType: 'social_post_card',
+        sortOrder: 3,
+        payload: {
+          data: {
+            platform: 'github',
+            layout: 'github_pr_card',
+            title: 'Open Source Release Notes',
+            posts: [
+              {
+                id: 'gh_rel',
+                authorName: 'novacloud-team',
+                handle: 'novacloud/sdk#v4.2',
+                badge: 'RELEASED',
+                postedAt: 'Today',
+                body: 'Shipped multi-format PNG/PDF/MP4/PPTX templates with deterministic offline rendering.',
+              },
+            ],
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: 'visual_investigation_media_deck',
+    slug: 'visual-investigation-media-deck',
+    name: 'Visual Investigation & Field Dispatch Pack',
+    description:
+      'Editorial multimedia showcase pairing pan-and-zoom imagery, multi-layer X-ray inspection, field voice dispatches, audiogram highlights, comic explainer strip, and brand art direction.',
+    category: 'report',
+    version: 1,
+    shared: true,
+    builtIn: true,
+    createdAt: PRESET_TIMESTAMP,
+    updatedAt: PRESET_TIMESTAMP,
+    canvas: {
+      preset: 'auto',
+      width: 1120,
+      height: null,
+      padding: 40,
+      gap: 24,
+      theme: 'light',
+      layout: 'stack',
+      columns: 1,
+      deviceScaleFactor: 2,
+      background: {
+        type: 'solid',
+        value: '#f8fafc',
+      },
+      brand: {
+        name: '{{deskName | GlobalPulse Investigations}}',
+        accentColor: '#0284c7',
+        headerText: 'MULTIMEDIA FIELD PACK',
+        footerText: 'Offline HTML, PDF, and Social Ready',
+      },
+    },
+    variables: [
+      {
+        key: 'deskName',
+        label: 'Newsroom / Desk Name',
+        type: 'string',
+        required: false,
+        defaultValue: 'GlobalPulse Investigations',
+      },
+      {
+        key: 'storyHeadline',
+        label: 'Investigation Headline',
+        type: 'string',
+        required: true,
+        example: 'Inside Coastal Infrastructure Stress Testing',
+      },
+    ],
+    blocks: [
+      {
+        id: 'tour_slot',
+        blockType: 'hotspot_tour',
+        sortOrder: 0,
+        payload: {
+          data: {
+            layout: 'zoom_crop_strip',
+            title: '{{storyHeadline}} — Aerial Tour',
+            imageUrl: 'https://picsum.photos/seed/bridge-truss/1200/900',
+            altText: 'Aerial structural overview of suspension pier',
+            stops: [
+              {
+                id: 's1',
+                label: 'Caisson Foundation',
+                summary: 'Reinforced tidal barrier concrete core.',
+                xPercent: 30,
+                yPercent: 45,
+                zoom: 2.1,
+              },
+              {
+                id: 's2',
+                label: 'Sensor Mast',
+                summary: 'Solar anemometer and accelerometer telemetry array.',
+                xPercent: 70,
+                yPercent: 30,
+                zoom: 2.3,
+              },
+            ],
+          },
+        },
+      },
+      {
+        id: 'audio_slot',
+        blockType: 'audiogram_card',
+        sortOrder: 1,
+        payload: {
+          data: {
+            layout: 'soundbite_banner',
+            title: 'Key Finding Excerpt',
+            speaker: 'Meera Iyer',
+            speakerRole: 'Field Lead',
+            audioUrl: '/audio/sample-briefing.mp3',
+            captions: [
+              {
+                startSeconds: 0,
+                endSeconds: 12,
+                text: 'Acoustic sensors detected resonant vibration before visual cracks appeared.',
+                emphasis: 'VERIFIED',
+              },
+            ],
+          },
+        },
+      },
+      {
+        id: 'comic_slot',
+        blockType: 'storyboard_comic',
+        sortOrder: 2,
+        payload: {
+          data: {
+            layout: 'three_panel_strip',
+            title: 'How Early Structural Warnings Work',
+            panels: [
+              {
+                id: 'cm1',
+                panelNumber: 1,
+                imageUrl: 'https://picsum.photos/seed/comic-1/800/600',
+                altText: 'Bridge strain gauge panel',
+                narratorBox: 'Continuous strain logging runs every 200ms.',
+              },
+              {
+                id: 'cm2',
+                panelNumber: 2,
+                imageUrl: 'https://picsum.photos/seed/comic-2/800/600',
+                altText: 'Dispatch console routing alert',
+                narratorBox: 'Anomaly threshold alerts municipal engineers automatically.',
+              },
+            ],
+          },
+        },
+      },
+    ],
+  },
 ];
 
 export function listCanonicalBlockTemplates(): BlockTemplate[] {

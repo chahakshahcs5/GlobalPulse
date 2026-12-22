@@ -89,6 +89,21 @@ import {
   SurveyResultsBlockItem,
   TreemapBlockItem,
 } from './MobileAdvancedBlocks';
+import {
+  AudiogramCardBlockItem,
+  BentoShowcaseBlockItem,
+  BrandMoodboardBlockItem,
+  CodeCinemaBlockItem,
+  DeviceMockupBlockItem,
+  HotspotTourBlockItem,
+  Product360BlockItem,
+  SocialPostCardBlockItem,
+  StoryboardComicBlockItem,
+  VectorSceneBlockItem,
+  VideoAbSyncBlockItem,
+  VoiceDispatchBlockItem,
+  XrayRevealBlockItem,
+} from './MobileRichMediaBlocks';
 
 export interface MobileBlockItemProps {
   block: StoryBlock;
@@ -246,6 +261,32 @@ export function MobileBlockItem({ block, storyId }: MobileBlockItemProps) {
       return <CardFlipDeckBlockItem block={block} />;
     case 'orbital_constellation':
       return <OrbitalConstellationBlockItem block={block} />;
+    case 'bento_showcase':
+      return <BentoShowcaseBlockItem block={block} />;
+    case 'hotspot_tour':
+      return <HotspotTourBlockItem block={block} />;
+    case 'product_360':
+      return <Product360BlockItem block={block} />;
+    case 'xray_reveal':
+      return <XrayRevealBlockItem block={block} />;
+    case 'audiogram_card':
+      return <AudiogramCardBlockItem block={block} />;
+    case 'video_ab_sync':
+      return <VideoAbSyncBlockItem block={block} />;
+    case 'voice_dispatch':
+      return <VoiceDispatchBlockItem block={block} />;
+    case 'code_cinema':
+      return <CodeCinemaBlockItem block={block} />;
+    case 'device_mockup':
+      return <DeviceMockupBlockItem block={block} />;
+    case 'social_post_card':
+      return <SocialPostCardBlockItem block={block} />;
+    case 'storyboard_comic':
+      return <StoryboardComicBlockItem block={block} />;
+    case 'brand_moodboard':
+      return <BrandMoodboardBlockItem block={block} />;
+    case 'vector_scene':
+      return <VectorSceneBlockItem block={block} />;
     case 'sandbox':
       return <SandboxBlockItem block={block} />;
     case 'custom_block':

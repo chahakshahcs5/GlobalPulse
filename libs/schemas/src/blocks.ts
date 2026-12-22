@@ -3096,6 +3096,420 @@ export const OrbitalConstellationBlockSchema = BaseBlockSchema.extend({
 });
 export type OrbitalConstellationBlock = z.infer<typeof OrbitalConstellationBlockSchema>;
 
+/* ============================================================================
+ * Rich & Interactive Media Expansion Blocks (13 block types)
+ * ========================================================================== */
+
+const SafeMediaUrlSchema = z
+  .string()
+  .min(1)
+  .regex(
+    /^(https?:\/\/|\/|data:image\/(?:png|jpeg|webp|gif);base64,)/i,
+    'Media URL must use http(s), a root-relative / path, or a raster data:image URI'
+  );
+
+export const BentoTileSchema = z.object({
+  id: z.string().min(1),
+  span: z.enum(['hero', 'wide', 'tall', 'standard']).optional(),
+  mediaKind: z.enum(['image', 'video', 'stat', 'quote']).default('image'),
+  mediaUrl: SafeMediaUrlSchema.optional(),
+  posterUrl: SafeMediaUrlSchema.optional(),
+  altText: z.string().optional(),
+  badge: z.string().optional(),
+  title: z.string().min(1),
+  caption: z.string().optional(),
+  statValue: z.string().optional(),
+  accentColor: BlockColorSchema.optional(),
+});
+export type BentoTile = z.infer<typeof BentoTileSchema>;
+
+export const BentoShowcaseBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('bento_showcase'),
+  data: z.object({
+    layout: z.enum(['hero_mosaic', 'editorial_grid', 'polaroid_scrapbook']).optional(),
+    eyebrow: z.string().optional(),
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    accentColor: BlockColorSchema.optional(),
+    gapPx: z.number().int().min(4).max(32).optional(),
+    tiles: z.array(BentoTileSchema).min(2).max(9),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type BentoShowcaseBlock = z.infer<typeof BentoShowcaseBlockSchema>;
+
+export const HotspotTourStopSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  summary: z.string().min(1),
+  xPercent: z.number().min(0).max(100),
+  yPercent: z.number().min(0).max(100),
+  zoom: z.number().min(1).max(4).optional(),
+  badge: z.string().optional(),
+});
+export type HotspotTourStop = z.infer<typeof HotspotTourStopSchema>;
+
+export const HotspotTourBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('hotspot_tour'),
+  data: z.object({
+    layout: z.enum(['guided_pan_zoom', 'ken_burns_reel', 'zoom_crop_strip']).optional(),
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    imageUrl: SafeMediaUrlSchema,
+    altText: z.string().min(1),
+    aspectRatio: z.enum(['16:9', '4:3', '1:1']).optional(),
+    stepDurationMs: z.number().int().min(800).max(15000).optional(),
+    autoplay: z.boolean().optional(),
+    respectReducedMotion: z.boolean().optional(),
+    accentColor: BlockColorSchema.optional(),
+    stops: z.array(HotspotTourStopSchema).min(2).max(12),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type HotspotTourBlock = z.infer<typeof HotspotTourBlockSchema>;
+
+export const Product360FrameSchema = z.object({
+  id: z.string().min(1),
+  imageUrl: SafeMediaUrlSchema,
+  angleDeg: z.number().min(0).max(360),
+  angleLabel: z.string().optional(),
+  hotspotTitle: z.string().optional(),
+  hotspotNote: z.string().optional(),
+  hotspotXPercent: z.number().min(0).max(100).optional(),
+  hotspotYPercent: z.number().min(0).max(100).optional(),
+});
+export type Product360Frame = z.infer<typeof Product360FrameSchema>;
+
+export const Product360BlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('product_360'),
+  data: z.object({
+    layout: z.enum(['interactive_spin', 'auto_turntable', 'contact_sheet']).optional(),
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    spinSpeedMs: z.number().int().min(200).max(8000).optional(),
+    autoplay: z.boolean().optional(),
+    respectReducedMotion: z.boolean().optional(),
+    accentColor: BlockColorSchema.optional(),
+    frames: z.array(Product360FrameSchema).min(3).max(36),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type Product360Block = z.infer<typeof Product360BlockSchema>;
+
+export const XrayLayerSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  description: z.string().optional(),
+  imageUrl: SafeMediaUrlSchema,
+  altText: z.string().min(1),
+  tintColor: BlockColorSchema.optional(),
+});
+export type XrayLayer = z.infer<typeof XrayLayerSchema>;
+
+export const XrayRevealBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('xray_reveal'),
+  data: z.object({
+    layout: z.enum(['circular_xray_lens', 'layer_peel_stack', 'split_magnifier']).optional(),
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    lensRadiusPx: z.number().int().min(48).max(180).optional(),
+    defaultFocusXPercent: z.number().min(5).max(95).optional(),
+    defaultFocusYPercent: z.number().min(5).max(95).optional(),
+    accentColor: BlockColorSchema.optional(),
+    layers: z.array(XrayLayerSchema).min(2).max(5),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type XrayRevealBlock = z.infer<typeof XrayRevealBlockSchema>;
+
+export const AudiogramCaptionSchema = z.object({
+  startSeconds: z.number().nonnegative(),
+  endSeconds: z.number().nonnegative(),
+  text: z.string().min(1),
+  emphasis: z.string().optional(),
+});
+export type AudiogramCaption = z.infer<typeof AudiogramCaptionSchema>;
+
+export const AudiogramCardBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('audiogram_card'),
+  data: z.object({
+    layout: z.enum(['vertical_reel', 'soundbite_banner', 'vinyl_player']).optional(),
+    title: z.string().min(1),
+    speaker: z.string().min(1),
+    speakerRole: z.string().optional(),
+    showName: z.string().optional(),
+    audioUrl: SafeMediaUrlSchema,
+    coverUrl: SafeMediaUrlSchema.optional(),
+    durationSeconds: z.number().positive().optional(),
+    accentColor: BlockColorSchema.optional(),
+    autoplayBars: z.boolean().optional(),
+    respectReducedMotion: z.boolean().optional(),
+    bars: z.array(z.number().min(0.05).max(1)).min(8).max(64).optional(),
+    captions: z.array(AudiogramCaptionSchema).min(1).max(30),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type AudiogramCardBlock = z.infer<typeof AudiogramCardBlockSchema>;
+
+export const VideoSyncClipSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  videoUrl: SafeMediaUrlSchema,
+  posterUrl: SafeMediaUrlSchema.optional(),
+  badge: z.string().optional(),
+  metricNote: z.string().optional(),
+});
+export type VideoSyncClip = z.infer<typeof VideoSyncClipSchema>;
+
+export const VideoAbSyncBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('video_ab_sync'),
+  data: z.object({
+    layout: z.enum(['split_wipe_sync', 'side_by_side_sync', 'quad_loop_wall']).optional(),
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    defaultSplitPercent: z.number().min(5).max(95).optional(),
+    muted: z.boolean().optional(),
+    loop: z.boolean().optional(),
+    accentColor: BlockColorSchema.optional(),
+    clips: z.array(VideoSyncClipSchema).min(2).max(4),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type VideoAbSyncBlock = z.infer<typeof VideoAbSyncBlockSchema>;
+
+export const VoiceDispatchNoteSchema = z.object({
+  id: z.string().min(1),
+  speaker: z.string().min(1),
+  role: z.string().optional(),
+  location: z.string().optional(),
+  recordedAt: z.string().optional(),
+  avatarUrl: SafeMediaUrlSchema.optional(),
+  audioUrl: SafeMediaUrlSchema,
+  durationLabel: z.string().min(1),
+  quote: z.string().min(1),
+  summary: z.string().optional(),
+  peaks: z.array(z.number().min(0.05).max(1)).min(6).max(32).optional(),
+});
+export type VoiceDispatchNote = z.infer<typeof VoiceDispatchNoteSchema>;
+
+export const VoiceDispatchBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('voice_dispatch'),
+  data: z.object({
+    layout: z.enum(['dispatch_thread', 'bento_voice_cards', 'compact_quote_strip']).optional(),
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    accentColor: BlockColorSchema.optional(),
+    notes: z.array(VoiceDispatchNoteSchema).min(1).max(12),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type VoiceDispatchBlock = z.infer<typeof VoiceDispatchBlockSchema>;
+
+export const CodeCinemaSceneSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  narration: z.string().min(1),
+  code: z.string().min(1),
+  highlightLines: z.array(z.number().int().positive()).optional(),
+  addedLines: z.array(z.number().int().positive()).optional(),
+  removedLines: z.array(z.number().int().positive()).optional(),
+  terminalOutput: z.string().optional(),
+});
+export type CodeCinemaScene = z.infer<typeof CodeCinemaSceneSchema>;
+
+export const CodeCinemaBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('code_cinema'),
+  data: z.object({
+    layout: z.enum(['ide_spotlight', 'terminal_replay', 'animated_git_diff']).optional(),
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    language: z.string().min(1),
+    filename: z.string().optional(),
+    windowTheme: z.enum(['midnight', 'graphite', 'paper']).optional(),
+    stepDurationMs: z.number().int().min(800).max(15000).optional(),
+    autoplay: z.boolean().optional(),
+    respectReducedMotion: z.boolean().optional(),
+    accentColor: BlockColorSchema.optional(),
+    scenes: z.array(CodeCinemaSceneSchema).min(1).max(10),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type CodeCinemaBlock = z.infer<typeof CodeCinemaBlockSchema>;
+
+export const DeviceHotspotSchema = z.object({
+  step: z.number().int().positive(),
+  label: z.string().min(1),
+  detail: z.string().min(1),
+  xPercent: z.number().min(0).max(100),
+  yPercent: z.number().min(0).max(100),
+});
+export type DeviceHotspot = z.infer<typeof DeviceHotspotSchema>;
+
+export const DeviceMockupBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('device_mockup'),
+  data: z.object({
+    layout: z.enum(['desktop_mobile_combo', 'isometric_stage', 'tap_walkthrough']).optional(),
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    deviceType: z.enum(['laptop', 'phone', 'browser', 'tablet']).default('browser'),
+    osStyle: z.enum(['macos', 'ios', 'minimal']).optional(),
+    addressBarUrl: z.string().optional(),
+    screenImageUrl: SafeMediaUrlSchema,
+    secondaryMobileUrl: SafeMediaUrlSchema.optional(),
+    darkScreenImageUrl: SafeMediaUrlSchema.optional(),
+    altText: z.string().min(1),
+    backdropColor: BlockColorSchema.optional(),
+    accentColor: BlockColorSchema.optional(),
+    hotspots: z.array(DeviceHotspotSchema).max(8).optional(),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type DeviceMockupBlock = z.infer<typeof DeviceMockupBlockSchema>;
+
+export const SocialCardEntrySchema = z.object({
+  id: z.string().min(1),
+  authorName: z.string().min(1),
+  handle: z.string().min(1),
+  avatarUrl: SafeMediaUrlSchema.optional(),
+  verified: z.boolean().optional(),
+  badge: z.string().optional(),
+  postedAt: z.string().min(1),
+  body: z.string().min(1),
+  mediaUrl: SafeMediaUrlSchema.optional(),
+  mediaAlt: z.string().optional(),
+  quotedAuthor: z.string().optional(),
+  quotedBody: z.string().optional(),
+  stats: z
+    .array(
+      z.object({
+        label: z.string().min(1),
+        value: z.string().min(1),
+      })
+    )
+    .max(4)
+    .optional(),
+  permalink: SafeMediaUrlSchema.optional(),
+});
+export type SocialCardEntry = z.infer<typeof SocialCardEntrySchema>;
+
+export const SocialPostCardBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('social_post_card'),
+  data: z.object({
+    layout: z
+      .enum(['thread_stack', 'quoted_spotlight', 'github_pr_card', 'youtube_card'])
+      .optional(),
+    platform: z.enum(['x', 'linkedin', 'youtube', 'github', 'reddit', 'hackernews']),
+    title: z.string().optional(),
+    accentColor: BlockColorSchema.optional(),
+    posts: z.array(SocialCardEntrySchema).min(1).max(6),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type SocialPostCardBlock = z.infer<typeof SocialPostCardBlockSchema>;
+
+export const StoryboardPanelSchema = z.object({
+  id: z.string().min(1),
+  panelNumber: z.number().int().positive(),
+  shotType: z.string().optional(),
+  durationLabel: z.string().optional(),
+  imageUrl: SafeMediaUrlSchema,
+  altText: z.string().min(1),
+  sfxBadge: z.string().optional(),
+  dialogue: z.string().optional(),
+  narratorBox: z.string().min(1),
+  spanWide: z.boolean().optional(),
+});
+export type StoryboardPanel = z.infer<typeof StoryboardPanelSchema>;
+
+export const StoryboardComicBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('storyboard_comic'),
+  data: z.object({
+    layout: z.enum(['three_panel_strip', 'splash_grid', 'voiceover_board']).optional(),
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    accentColor: BlockColorSchema.optional(),
+    panels: z.array(StoryboardPanelSchema).min(2).max(12),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type StoryboardComicBlock = z.infer<typeof StoryboardComicBlockSchema>;
+
+export const MoodboardSwatchSchema = z.object({
+  name: z.string().min(1),
+  hex: BlockColorSchema,
+  role: z.string().min(1),
+  contrastBadge: z.string().optional(),
+});
+export type MoodboardSwatch = z.infer<typeof MoodboardSwatchSchema>;
+
+export const MoodboardTypeSpecimenSchema = z.object({
+  role: z.string().min(1),
+  fontName: z.string().min(1),
+  sampleLine: z.string().min(1),
+  weight: z.string().optional(),
+});
+export type MoodboardTypeSpecimen = z.infer<typeof MoodboardTypeSpecimenSchema>;
+
+export const BrandMoodboardBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('brand_moodboard'),
+  data: z.object({
+    layout: z.enum(['studio_style_tile', 'art_direction_brief', 'print_palette_sheet']).optional(),
+    brandName: z.string().min(1),
+    tagline: z.string().optional(),
+    logoUrl: SafeMediaUrlSchema.optional(),
+    heroImageUrl: SafeMediaUrlSchema.optional(),
+    heroAlt: z.string().optional(),
+    swatches: z.array(MoodboardSwatchSchema).min(2).max(10),
+    typography: z.array(MoodboardTypeSpecimenSchema).min(1).max(4),
+    textureNotes: z.array(z.string()).max(6).optional(),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type BrandMoodboardBlock = z.infer<typeof BrandMoodboardBlockSchema>;
+
+export const VectorSceneLayerSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  depth: z.number().min(0).max(10),
+  shape: z.enum(['ring', 'hex', 'wave', 'nodes', 'orb']).default('orb'),
+  metric: z.string().optional(),
+  tintColor: BlockColorSchema.optional(),
+});
+export type VectorSceneLayer = z.infer<typeof VectorSceneLayerSchema>;
+
+export const VectorSceneBlockSchema = BaseBlockSchema.extend({
+  blockType: z.literal('vector_scene'),
+  data: z.object({
+    layout: z.enum(['isometric_accent', 'layered_parallax', 'stateful_loop']).optional(),
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    scenePreset: z
+      .enum(['neural_network', 'cloud_mesh', 'data_prism', 'custom_layers'])
+      .default('data_prism'),
+    primaryColor: BlockColorSchema.default('#38bdf8'),
+    secondaryColor: BlockColorSchema.default('#818cf8'),
+    accentColor: BlockColorSchema.default('#34d399'),
+    animateLoop: z.boolean().optional(),
+    respectReducedMotion: z.boolean().optional(),
+    layers: z.array(VectorSceneLayerSchema).min(2).max(8),
+    caption: z.string().optional(),
+    sourceAttribution: z.string().optional(),
+  }),
+});
+export type VectorSceneBlock = z.infer<typeof VectorSceneBlockSchema>;
+
 /**
  * A hydrated instance of a user-defined reusable block created by an
  * external app, AI agent, or Block Studio author.
@@ -3202,6 +3616,19 @@ export const StoryBlockSchema = z.discriminatedUnion('blockType', [
   CountdownMilestoneBlockSchema,
   CardFlipDeckBlockSchema,
   OrbitalConstellationBlockSchema,
+  BentoShowcaseBlockSchema,
+  HotspotTourBlockSchema,
+  Product360BlockSchema,
+  XrayRevealBlockSchema,
+  AudiogramCardBlockSchema,
+  VideoAbSyncBlockSchema,
+  VoiceDispatchBlockSchema,
+  CodeCinemaBlockSchema,
+  DeviceMockupBlockSchema,
+  SocialPostCardBlockSchema,
+  StoryboardComicBlockSchema,
+  BrandMoodboardBlockSchema,
+  VectorSceneBlockSchema,
   CustomBlockSchema,
 ]);
 
@@ -3324,4 +3751,17 @@ export type CardFlipDeckBlockDataInput = BlockDataInput<typeof CardFlipDeckBlock
 export type OrbitalConstellationBlockDataInput = BlockDataInput<
   typeof OrbitalConstellationBlockSchema
 >;
+export type BentoShowcaseBlockDataInput = BlockDataInput<typeof BentoShowcaseBlockSchema>;
+export type HotspotTourBlockDataInput = BlockDataInput<typeof HotspotTourBlockSchema>;
+export type Product360BlockDataInput = BlockDataInput<typeof Product360BlockSchema>;
+export type XrayRevealBlockDataInput = BlockDataInput<typeof XrayRevealBlockSchema>;
+export type AudiogramCardBlockDataInput = BlockDataInput<typeof AudiogramCardBlockSchema>;
+export type VideoAbSyncBlockDataInput = BlockDataInput<typeof VideoAbSyncBlockSchema>;
+export type VoiceDispatchBlockDataInput = BlockDataInput<typeof VoiceDispatchBlockSchema>;
+export type CodeCinemaBlockDataInput = BlockDataInput<typeof CodeCinemaBlockSchema>;
+export type DeviceMockupBlockDataInput = BlockDataInput<typeof DeviceMockupBlockSchema>;
+export type SocialPostCardBlockDataInput = BlockDataInput<typeof SocialPostCardBlockSchema>;
+export type StoryboardComicBlockDataInput = BlockDataInput<typeof StoryboardComicBlockSchema>;
+export type BrandMoodboardBlockDataInput = BlockDataInput<typeof BrandMoodboardBlockSchema>;
+export type VectorSceneBlockDataInput = BlockDataInput<typeof VectorSceneBlockSchema>;
 export type CustomBlockDataInput = BlockDataInput<typeof CustomBlockSchema>;

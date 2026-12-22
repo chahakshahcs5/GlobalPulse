@@ -12,6 +12,7 @@
  */
 import type { StudioVariant } from '../types';
 import { image } from './assets';
+import { RICH_MEDIA_SAMPLES } from './media-rich';
 
 export const MEDIA_SAMPLES: Record<string, StudioVariant[]> = {
   image: [
@@ -1058,4 +1059,5 @@ export const MEDIA_SAMPLES: Record<string, StudioVariant[]> = {
       },
     },
   ],
+  ...RICH_MEDIA_SAMPLES,
 };

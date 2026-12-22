@@ -1,6 +1,6 @@
 # Structured Content Model & Block System
 
-This document outlines the structured block content model, discriminant union architecture, and full catalog of all 77 supported block types in **GlobalPulse**.
+This document outlines the structured block content model, discriminant union architecture, and full catalog of all 90 supported block types in **GlobalPulse**.
 
 ---
 
@@ -16,7 +16,7 @@ Traditional CMS platforms store monolithic HTML or raw Markdown blobs. In contra
 
 ---
 
-## 2. Complete Catalog of 77 Supported Block Types
+## 2. Complete Catalog of 90 Supported Block Types
 
 Every block contains common envelope metadata:
 
@@ -51,7 +51,7 @@ Zod definition — so an external agent can build a valid block without knowing 
 
 <!-- BEGIN GENERATED BLOCK CATALOG: media -->
 
-### 2.2 Media blocks (12)
+### 2.2 Media blocks (25)
 
 6. **`image`**: Single image with required alt text, caption, and credit.
 7. **`gallery`**: Grid, carousel, or masonry image gallery.
@@ -65,6 +65,19 @@ Zod definition — so an external agent can build a valid block without knowing 
 15. **`podcast`**: Podcast show with episodes: episode numbers, artwork, transcripts, chapters, and speakers.
 16. **`waveform`**: Audio/video waveform with amplitude samples and segments that reference other blocks (cue points).
 17. **`transcript`**: Timestamped transcript with speaker attribution, linked to the audio or video it belongs to.
+18. **`bento_showcase`**: Asymmetric magazine bento collage combining photography, micro-video loops, stat tiles, and glassmorphic callout badges.
+19. **`hotspot_tour`**: Guided Ken Burns pan-and-zoom camera explorer that smoothly travels across numbered regions of a high-resolution visual.
+20. **`product_360`**: Interactive 360-degree turntable spin viewer and contact sheet across multi-angle image frames with pinned detail callouts.
+21. **`xray_reveal`**: Interactive multi-layer peel stack and movable circular X-ray lens revealing internal structure, blueprints, or thermal passes.
+22. **`audiogram_card`**: Shareable animated voice soundbite card pairing cover art, karaoke-synced captions, and reactive equalizer bars.
+23. **`video_ab_sync`**: Synchronized multi-clip video comparator with draggable A/B wipe divider, telemetry badges, and quad-loop demo mode.
+24. **`voice_dispatch`**: Field dispatch and testimonial thread of playable voice notes with mini waveform peaks, transcripts, and speaker attribution.
+25. **`code_cinema`**: Animated IDE code walkthrough, terminal CLI replay, and syntax-highlighted git diff stage with step narration.
+26. **`device_mockup`**: Realistic phone, laptop, tablet, and browser mockup stage supporting light/dark screenshots and numbered tap-target callouts.
+27. **`social_post_card`**: Archivable offline-safe social post, thread stack, GitHub PR, and YouTube preview card rendered without brittle external iframes.
+28. **`storyboard_comic`**: Sequential visual comic strip and production storyboard pairing shot types, SFX badges, dialogue bubbles, and narrator boxes.
+29. **`brand_moodboard`**: Visual identity tile combining hero imagery, logo lockup, WCAG contrast color swatches, and typography specimen previews.
+30. **`vector_scene`**: Procedural layered SVG parallax and isometric vector scene dynamically tinted with custom palette tokens.
 
 <!-- END GENERATED BLOCK CATALOG: media -->
 
@@ -72,26 +85,26 @@ Zod definition — so an external agent can build a valid block without knowing 
 
 ### 2.3 Data & quantitative blocks (20)
 
-18. **`chart`**: Programmatic D3 visualization. 21 chart types: line, area, bar, stacked_bar, grouped_bar, scatter, heatmap, histogram, waterfall, donut, pie, kpi, comparison, slope, dot_plot, lollipop, diverging_bar, sparkline, bump, radar and small_multiples. Supports click-to-reveal annotations anchored to specific data points.
-19. **`table`**: Data table with optional sorting, filtering, search, pagination, and CSV download.
-20. **`data_explorer`**: Reusable interactive explorer over an embedded dataset. Supports dimension/metric switching, filters, and data download.
-21. **`statistic`**: KPI / fact card with unit, trend, comparison period, source, and methodology.
-22. **`ranking`**: Ranked list with rank movement, values, and explicit methodology.
-23. **`uncertainty`**: Estimates with confidence intervals. Each point carries a point estimate, its lower and upper bounds, an optional sample size, and an optional source. Also supports a reference line for a consensus or target value.
-24. **`correlation`**: Correlation matrix. The block carries the raw observations; the platform derives the Pearson coefficients, the sample sizes and the significance, so a reader can tell a well-evidenced relationship from one computed from three data points. Significant pairings are marked, and the summary states plainly that a correlation is not causation.
-25. **`sensitivity`**: Sensitivity analysis. A base case plus a range for each input and an expression producing the output; the renderer moves one input at a time to the ends of its range and shows how far the outcome travels, so the reader can see which assumption actually drives the result.
-26. **`prediction_leaderboard`**: Tracked predictions with a forecaster leaderboard. Each prediction carries a probability, and resolved ones carry an outcome; the platform scores forecasters by Brier score and reports whether they are well-calibrated rather than merely lucky.
-27. **`financial`**: Timestamped financial metrics and optional time series.
-28. **`election`**: Election results: seats, vote share, turnout, historical comparison.
-29. **`disaster`**: Earthquake, storm, flood, or fire metrics with timestamps and affected areas.
-30. **`science`**: Findings, measurements, equations, paper metadata, and scientific diagrams.
-31. **`dataset`**: Published dataset with column definitions, a preview table, download formats, license, and methodology.
-32. **`sankey`**: Flow diagram showing how a quantity moves between stages or sources, with the size of each flow drawn to scale.
-33. **`treemap`**: Nested rectangles whose area shows the size of each part of a hierarchy, from the whole down to the leaves.
-34. **`network_graph`**: Force-directed graph of people, organisations and things, showing who is connected to whom and how strongly.
-35. **`regression`**: A fitted curve through scattered measurements, with the fit, its confidence band, the residuals and the equation.
-36. **`anomaly`**: A series over time with the unusual readings marked out, and the method used to decide what counts as unusual.
-37. **`survey_results`**: The results of a poll or survey, with the breakdown by subgroup, the sample size and the margin of error.
+31. **`chart`**: Programmatic D3 visualization. 21 chart types: line, area, bar, stacked_bar, grouped_bar, scatter, heatmap, histogram, waterfall, donut, pie, kpi, comparison, slope, dot_plot, lollipop, diverging_bar, sparkline, bump, radar and small_multiples. Supports click-to-reveal annotations anchored to specific data points.
+32. **`table`**: Data table with optional sorting, filtering, search, pagination, and CSV download.
+33. **`data_explorer`**: Reusable interactive explorer over an embedded dataset. Supports dimension/metric switching, filters, and data download.
+34. **`statistic`**: KPI / fact card with unit, trend, comparison period, source, and methodology.
+35. **`ranking`**: Ranked list with rank movement, values, and explicit methodology.
+36. **`uncertainty`**: Estimates with confidence intervals. Each point carries a point estimate, its lower and upper bounds, an optional sample size, and an optional source. Also supports a reference line for a consensus or target value.
+37. **`correlation`**: Correlation matrix. The block carries the raw observations; the platform derives the Pearson coefficients, the sample sizes and the significance, so a reader can tell a well-evidenced relationship from one computed from three data points. Significant pairings are marked, and the summary states plainly that a correlation is not causation.
+38. **`sensitivity`**: Sensitivity analysis. A base case plus a range for each input and an expression producing the output; the renderer moves one input at a time to the ends of its range and shows how far the outcome travels, so the reader can see which assumption actually drives the result.
+39. **`prediction_leaderboard`**: Tracked predictions with a forecaster leaderboard. Each prediction carries a probability, and resolved ones carry an outcome; the platform scores forecasters by Brier score and reports whether they are well-calibrated rather than merely lucky.
+40. **`financial`**: Timestamped financial metrics and optional time series.
+41. **`election`**: Election results: seats, vote share, turnout, historical comparison.
+42. **`disaster`**: Earthquake, storm, flood, or fire metrics with timestamps and affected areas.
+43. **`science`**: Findings, measurements, equations, paper metadata, and scientific diagrams.
+44. **`dataset`**: Published dataset with column definitions, a preview table, download formats, license, and methodology.
+45. **`sankey`**: Flow diagram showing how a quantity moves between stages or sources, with the size of each flow drawn to scale.
+46. **`treemap`**: Nested rectangles whose area shows the size of each part of a hierarchy, from the whole down to the leaves.
+47. **`network_graph`**: Force-directed graph of people, organisations and things, showing who is connected to whom and how strongly.
+48. **`regression`**: A fitted curve through scattered measurements, with the fit, its confidence band, the residuals and the equation.
+49. **`anomaly`**: A series over time with the unusual readings marked out, and the method used to decide what counts as unusual.
+50. **`survey_results`**: The results of a poll or survey, with the breakdown by subgroup, the sample size and the margin of error.
 
 <!-- END GENERATED BLOCK CATALOG: data -->
 
@@ -318,12 +331,12 @@ values rather than an image, the annotations travel with the values they refer t
 
 ### 2.4 Map, timeline & diagram blocks (6)
 
-38. **`animated_map`**: Map that moves through time. The reader scrubs through the frames, so the story shows how a situation spread rather than only its end state. Marker size and colour follow the value, on a scale fixed across every frame so the markers do not jump as the reader scrubs.
-39. **`map`**: Map with point, choropleth, heatmap, route, or comparison layers. Markers and GeoJSON layers are structured data, not screenshots.
-40. **`timeline`**: Chronological milestones; each item can carry entities, sources, and media.
-41. **`diagram`**: Mermaid, declarative SVG, flowchart, or sequence diagram.
-42. **`flow`**: Process / explainer steps with optional branches and citations.
-43. **`geo_story`**: Programmable geospatial visualization and storytelling engine: 2D-to-3D globe camera flights, terrain, extruded districts, animated routes, heatmaps, and editable annotations.
+51. **`animated_map`**: Map that moves through time. The reader scrubs through the frames, so the story shows how a situation spread rather than only its end state. Marker size and colour follow the value, on a scale fixed across every frame so the markers do not jump as the reader scrubs.
+52. **`map`**: Map with point, choropleth, heatmap, route, or comparison layers. Markers and GeoJSON layers are structured data, not screenshots.
+53. **`timeline`**: Chronological milestones; each item can carry entities, sources, and media.
+54. **`diagram`**: Mermaid, declarative SVG, flowchart, or sequence diagram.
+55. **`flow`**: Process / explainer steps with optional branches and citations.
+56. **`geo_story`**: Programmable geospatial visualization and storytelling engine: 2D-to-3D globe camera flights, terrain, extruded districts, animated routes, heatmaps, and editable annotations.
 
 <!-- END GENERATED BLOCK CATALOG: map -->
 
@@ -331,14 +344,14 @@ values rather than an image, the annotations travel with the values they refer t
 
 ### 2.5 Interactive blocks (8)
 
-44. **`quiz`**: Knowledge check. Each question has options, one correct answer, and an explanation revealed once the reader has answered — so the block teaches rather than only scoring. The reader's answers stay in their own browser.
-45. **`what_if`**: Interactive scenario explorer. The reader moves sliders over a range for each input and the outcome recomputes live from the block's own expressions, with an optional breakdown of the outcome into components and a baseline for comparison.
-46. **`live_comments`**: Reader comments inside the article body. The thread is loaded on mount and kept live over the story's realtime channel, so a comment posted while the reader is mid-article appears without a refresh.
-47. **`live_ticker`**: Market and numerical ticker with per-item sparklines. Binds to a live feed key to refresh in place over the realtime channel.
-48. **`live_data`**: Named live datasets with provider, refresh interval, timestamp, license, and methodology. Binds to a live feed key to refresh in place over the realtime channel.
-49. **`calculator`**: Generic calculator with structured inputs, safe formula expressions, outputs, units, assumptions, and sources.
-50. **`poll`**: Reader poll. Votes are counted on the server — one vote per reader, shared live across everyone reading the story.
-51. **`document_viewer`**: Paginated document viewer with sourced highlights.
+57. **`quiz`**: Knowledge check. Each question has options, one correct answer, and an explanation revealed once the reader has answered — so the block teaches rather than only scoring. The reader's answers stay in their own browser.
+58. **`what_if`**: Interactive scenario explorer. The reader moves sliders over a range for each input and the outcome recomputes live from the block's own expressions, with an optional breakdown of the outcome into components and a baseline for comparison.
+59. **`live_comments`**: Reader comments inside the article body. The thread is loaded on mount and kept live over the story's realtime channel, so a comment posted while the reader is mid-article appears without a refresh.
+60. **`live_ticker`**: Market and numerical ticker with per-item sparklines. Binds to a live feed key to refresh in place over the realtime channel.
+61. **`live_data`**: Named live datasets with provider, refresh interval, timestamp, license, and methodology. Binds to a live feed key to refresh in place over the realtime channel.
+62. **`calculator`**: Generic calculator with structured inputs, safe formula expressions, outputs, units, assumptions, and sources.
+63. **`poll`**: Reader poll. Votes are counted on the server — one vote per reader, shared live across everyone reading the story.
+64. **`document_viewer`**: Paginated document viewer with sourced highlights.
 
 <!-- END GENERATED BLOCK CATALOG: interactive -->
 
@@ -346,20 +359,20 @@ values rather than an image, the annotations travel with the values they refer t
 
 ### 2.6 Immersive & motion blocks (14)
 
-52. **`scrolly`**: A scroll-driven narrative: a sticky scene that changes as the reader moves through each step of the story.
-53. **`motion_chart`**: A chart that draws itself in — bars growing, lines drawing on, figures counting up — honouring reduced-motion.
-54. **`bar_chart_race`**: Animated ranked bar-chart race across time keyframes with smooth overtaking bar transitions, speed controls, and a timeline scrubber.
-55. **`kinetic_metrics`**: Animated KPI telemetry wall featuring radial SVG progress rings, ease-out odometer number counters, sparklines, and staggered entrance reveals.
-56. **`kinetic_typography`**: Expressive animated statement choreography with sweeping gradient highlights, word-by-word staggers, typewriter mode, and clickable story beats.
-57. **`animated_process`**: Interactive multi-stage pipeline and orbital cycle visualizer with traveling SVG signal particles, pulsing active nodes, and step metrics.
-58. **`animated_comparison`**: Animated side-by-side contender duel bars, velocity drag-race tracks, and sweep comparison meters with winner callouts.
-59. **`live_pulse_feed`**: Continuous infinite scrolling marquee ribbon, terminal event stream, and pulsing waveform wall with severity beacons.
-60. **`countdown_milestone`**: Split-flap launch countdown clock, shimmering campaign milestone meter with checkpoints, and rotating orbital target rings.
-61. **`card_flip_deck`**: Interactive 3D perspective card-flip showcase and layered card deck revealing evidence and deep metrics on the reverse side.
-62. **`orbital_constellation`**: Conic sonar radar sweep scanner, concentric rotating orbital constellation, and pulsing neural hub connecting surrounding nodes.
-63. **`sandbox`**: Custom HTML, CSS and JavaScript drawn in a sandboxed frame, with the block’s own data handed to it.
-64. **`scene_3d`**: A three-dimensional scene — a globe, a point cloud, a bar chart or a model — drawn in WebGL and explorable.
-65. **`map_3d`**: A map in three dimensions: the land raised and shaded, the story’s own shapes lifted off it, or the round earth.
+65. **`scrolly`**: A scroll-driven narrative: a sticky scene that changes as the reader moves through each step of the story.
+66. **`motion_chart`**: A chart that draws itself in — bars growing, lines drawing on, figures counting up — honouring reduced-motion.
+67. **`bar_chart_race`**: Animated ranked bar-chart race across time keyframes with smooth overtaking bar transitions, speed controls, and a timeline scrubber.
+68. **`kinetic_metrics`**: Animated KPI telemetry wall featuring radial SVG progress rings, ease-out odometer number counters, sparklines, and staggered entrance reveals.
+69. **`kinetic_typography`**: Expressive animated statement choreography with sweeping gradient highlights, word-by-word staggers, typewriter mode, and clickable story beats.
+70. **`animated_process`**: Interactive multi-stage pipeline and orbital cycle visualizer with traveling SVG signal particles, pulsing active nodes, and step metrics.
+71. **`animated_comparison`**: Animated side-by-side contender duel bars, velocity drag-race tracks, and sweep comparison meters with winner callouts.
+72. **`live_pulse_feed`**: Continuous infinite scrolling marquee ribbon, terminal event stream, and pulsing waveform wall with severity beacons.
+73. **`countdown_milestone`**: Split-flap launch countdown clock, shimmering campaign milestone meter with checkpoints, and rotating orbital target rings.
+74. **`card_flip_deck`**: Interactive 3D perspective card-flip showcase and layered card deck revealing evidence and deep metrics on the reverse side.
+75. **`orbital_constellation`**: Conic sonar radar sweep scanner, concentric rotating orbital constellation, and pulsing neural hub connecting surrounding nodes.
+76. **`sandbox`**: Custom HTML, CSS and JavaScript drawn in a sandboxed frame, with the block’s own data handed to it.
+77. **`scene_3d`**: A three-dimensional scene — a globe, a point cloud, a bar chart or a model — drawn in WebGL and explorable.
+78. **`map_3d`**: A map in three dimensions: the land raised and shaded, the story’s own shapes lifted off it, or the round earth.
 
 <!-- END GENERATED BLOCK CATALOG: immersive -->
 
@@ -447,18 +460,18 @@ Two interactive blocks that need no authoring effort beyond their own data:
 
 ### 2.7 Evidence, source & context blocks (12)
 
-66. **`knowledge_graph`**: Knowledge graph over the entities, sources and events in a story. Nodes are typed, edges carry a named relationship, and the layout is a deterministic radial one — the focus node in the centre, its relationships in the first ring — so the picture does not shuffle between renders and two stories can be compared.
-67. **`source`**: Registered source citation card. Carries the kind of document it is, the passage the story leans on, and its place in a reference list, so it draws as a card, a line, a badge, a quote or a reference.
-68. **`entity`**: Person, organization, company, country, location, or product card. Carries the organisation and the role, and links out, so it draws as a card, a line, a chip, a profile or a directory entry.
-69. **`related_stories`**: Related story references resolved by the frontend. Where the stories are named, they are drawn from the name rather than the id, and the block draws as a grid, a list, a carousel, a featured story or a compact run of titles.
-70. **`what_changed`**: Structured change summary between two story versions.
-71. **`comparison`**: Two-option comparison card. Carries a score for each side, a verdict and the criteria both are judged against, so it draws as two columns, a table, a head-to-head, a scorecard, the verdict alone, or two bars.
-72. **`citation`**: A claim coupled to one or more registered source IDs. Carries its place in a reference list and the page it is taken from, so it draws inline, as a footnote, as a bibliography entry or as a bare marker.
-73. **`evidence`**: Claim/evidence summary: claims with status and methodology, plus supporting, contradicting, or contextual evidence.
-74. **`perspective`**: Documented perspectives anchored to their sources. Not a forced two-sides frame.
-75. **`fact_check`**: Claim-level fact-check result with confidence methodology and review metadata.
-76. **`interview`**: Structured Q&A interview with optional audio/video media and per-segment sources.
-77. **`custom_block`**: A user-specific reusable custom block defined by an external app, AI agent, or Block Studio author via declarative HTML templates, sandboxed scripts, or composite sub-blocks.
+79. **`knowledge_graph`**: Knowledge graph over the entities, sources and events in a story. Nodes are typed, edges carry a named relationship, and the layout is a deterministic radial one — the focus node in the centre, its relationships in the first ring — so the picture does not shuffle between renders and two stories can be compared.
+80. **`source`**: Registered source citation card. Carries the kind of document it is, the passage the story leans on, and its place in a reference list, so it draws as a card, a line, a badge, a quote or a reference.
+81. **`entity`**: Person, organization, company, country, location, or product card. Carries the organisation and the role, and links out, so it draws as a card, a line, a chip, a profile or a directory entry.
+82. **`related_stories`**: Related story references resolved by the frontend. Where the stories are named, they are drawn from the name rather than the id, and the block draws as a grid, a list, a carousel, a featured story or a compact run of titles.
+83. **`what_changed`**: Structured change summary between two story versions.
+84. **`comparison`**: Two-option comparison card. Carries a score for each side, a verdict and the criteria both are judged against, so it draws as two columns, a table, a head-to-head, a scorecard, the verdict alone, or two bars.
+85. **`citation`**: A claim coupled to one or more registered source IDs. Carries its place in a reference list and the page it is taken from, so it draws inline, as a footnote, as a bibliography entry or as a bare marker.
+86. **`evidence`**: Claim/evidence summary: claims with status and methodology, plus supporting, contradicting, or contextual evidence.
+87. **`perspective`**: Documented perspectives anchored to their sources. Not a forced two-sides frame.
+88. **`fact_check`**: Claim-level fact-check result with confidence methodology and review metadata.
+89. **`interview`**: Structured Q&A interview with optional audio/video media and per-segment sources.
+90. **`custom_block`**: A user-specific reusable custom block defined by an external app, AI agent, or Block Studio author via declarative HTML templates, sandboxed scripts, or composite sub-blocks.
 
 <!-- END GENERATED BLOCK CATALOG: context -->
 
