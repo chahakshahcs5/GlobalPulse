@@ -868,7 +868,11 @@ export const GeoStoryBlockView: React.FC<GeoStoryBlockViewProps> = ({ data, them
               })}
             </aside>
           )}
-          <div className="relative h-[460px] w-full overflow-hidden">
+          <div
+            className={`relative h-[460px] w-full overflow-hidden ${
+              isDark ? 'bg-[#040711]' : 'bg-sky-50'
+            }`}
+          >
             {isVector2DAtlas ? (
               <Atlas2DSvgView
                 svgMarkup={projectedSvg}
@@ -877,7 +881,12 @@ export const GeoStoryBlockView: React.FC<GeoStoryBlockViewProps> = ({ data, them
               />
             ) : (
               <>
-                <div className="h-full w-full" dangerouslySetInnerHTML={{ __html: projectedSvg }} />
+                <div
+                  className={`h-full w-full transition-opacity duration-300 ${
+                    liveReady ? 'pointer-events-none opacity-0' : 'opacity-100'
+                  }`}
+                  dangerouslySetInnerHTML={{ __html: projectedSvg }}
+                />
                 {rendererMode === 'three_globe' || rendererMode === 'terrain_diorama' ? (
                   <canvas
                     ref={globeCanvasRef}

@@ -51,8 +51,28 @@ export function BlockPreviewFrame({
   renderKey,
 }: BlockPreviewFrameProps) {
   const frameRef = React.useRef<HTMLIFrameElement | null>(null);
+  const latestPayloadRef = React.useRef({ block, theme, renderKey });
+  latestPayloadRef.current = { block, theme, renderKey };
   const [height, setHeight] = React.useState(320);
-  const [ready, setReady] = React.useState(false);
+
+  const sendRender = React.useCallback(() => {
+    const win = frameRef.current?.contentWindow;
+    if (!win) return;
+    const payload = latestPayloadRef.current;
+    try {
+      win.postMessage(
+        {
+          type: RENDER,
+          block: payload.block,
+          theme: payload.theme,
+          renderKey: payload.renderKey,
+        },
+        window.location.origin
+      );
+    } catch {
+      // Ignore transient cross-navigation postMessage errors before the frame finishes loading.
+    }
+  }, []);
 
   React.useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -61,7 +81,7 @@ export function BlockPreviewFrame({
 
       const message = event.data as { type?: string; height?: number };
       if (message?.type === READY) {
-        setReady(true);
+        sendRender();
         return;
       }
       if (message?.type === RESIZE && typeof message.height === 'number') {
@@ -70,20 +90,18 @@ export function BlockPreviewFrame({
     };
 
     window.addEventListener('message', onMessage);
+    // Cover the case where the iframe already posted READY before this listener mounted.
+    sendRender();
     return () => window.removeEventListener('message', onMessage);
-  }, []);
+  }, [sendRender]);
 
   /*
-   * Push the payload whenever it changes, and once more when the frame says
-   * it is ready — a frame that reloads starts out empty.
+   * Push the payload whenever it changes (even if the iframe finished loading
+   * before our READY listener attached).
    */
   React.useEffect(() => {
-    if (!ready) return;
-    frameRef.current?.contentWindow?.postMessage(
-      { type: RENDER, block, theme, renderKey },
-      window.location.origin
-    );
-  }, [ready, block, theme, renderKey]);
+    sendRender();
+  }, [block, theme, renderKey, sendRender]);
 
   return (
     <iframe
@@ -91,6 +109,7 @@ export function BlockPreviewFrame({
       title={label}
       src="/preview"
       scrolling="no"
+      onLoad={sendRender}
       style={{ width: `${width}px`, height: `${height}px` }}
       className="block border-0 bg-transparent"
     />

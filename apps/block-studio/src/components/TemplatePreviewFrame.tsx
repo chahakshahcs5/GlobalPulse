@@ -22,15 +22,35 @@ export function TemplatePreviewFrame({
   label = 'Template preview',
 }: TemplatePreviewFrameProps) {
   const frameRef = React.useRef<HTMLIFrameElement | null>(null);
+  const latestPayloadRef = React.useRef({ slides, canvas, renderKey });
+  latestPayloadRef.current = { slides, canvas, renderKey };
   const [height, setHeight] = React.useState(480);
-  const [ready, setReady] = React.useState(false);
+
+  const sendRender = React.useCallback(() => {
+    const win = frameRef.current?.contentWindow;
+    if (!win) return;
+    const payload = latestPayloadRef.current;
+    try {
+      win.postMessage(
+        {
+          type: TEMPLATE_RENDER,
+          slides: payload.slides,
+          canvas: payload.canvas,
+          renderKey: payload.renderKey,
+        },
+        window.location.origin
+      );
+    } catch {
+      // Ignore transient postMessage errors while the frame loads.
+    }
+  }, []);
 
   React.useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.source !== frameRef.current?.contentWindow) return;
       const msg = event.data as { type?: string; height?: number };
       if (msg?.type === TEMPLATE_READY) {
-        setReady(true);
+        sendRender();
         return;
       }
       if (msg?.type === TEMPLATE_RESIZE && typeof msg.height === 'number') {
@@ -38,16 +58,13 @@ export function TemplatePreviewFrame({
       }
     };
     window.addEventListener('message', onMessage);
+    sendRender();
     return () => window.removeEventListener('message', onMessage);
-  }, []);
+  }, [sendRender]);
 
   React.useEffect(() => {
-    if (!ready) return;
-    frameRef.current?.contentWindow?.postMessage(
-      { type: TEMPLATE_RENDER, slides, canvas, renderKey },
-      window.location.origin
-    );
-  }, [ready, slides, canvas, renderKey]);
+    sendRender();
+  }, [slides, canvas, renderKey, sendRender]);
 
   return (
     <iframe
@@ -55,6 +72,7 @@ export function TemplatePreviewFrame({
       title={label}
       src="/render"
       scrolling="no"
+      onLoad={sendRender}
       style={{ width: `${canvas.width}px`, height: `${height}px` }}
       className="block border-0 bg-transparent"
     />
