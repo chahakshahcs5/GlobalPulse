@@ -6,7 +6,7 @@
  * WEB_PORT (default 3002) to Next's `-p` flag so both can run in one process
  * tree without one overwriting the other.
  */
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +14,9 @@ import dotenv from 'dotenv';
 import { existsSync } from 'node:fs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+spawnSync(process.execPath, [join(ROOT, 'scripts', 'sync-maplibre-worker.mjs')], {
+  stdio: 'inherit',
+});
 const APP_DIR = join(ROOT, 'apps', 'web');
 for (const name of ['.env.local', '.env']) {
   const path = join(ROOT, name);

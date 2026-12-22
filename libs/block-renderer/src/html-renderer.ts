@@ -418,6 +418,7 @@ function buildGeoStoryInteractiveScript(
     loop: boolean;
     scenes: Array<{
       title: string;
+      timestamp: string;
       narration: string;
       durationMs: number;
       svg: string;
@@ -438,6 +439,7 @@ function buildGeoStoryInteractiveScript(
         ];
         return {
           title: scene.title,
+          timestamp: scene.timestamp ?? '',
           narration: scene.narration ?? '',
           durationMs: scene.durationMs ?? 3500,
           svg: GeoSvgRenderer.render(
@@ -486,46 +488,122 @@ function buildGeoStoryInteractiveScript(
     if (!slot) return;
     var root = slot.querySelector('[data-geo-story]');
     if (!root || !entry.scenes || !entry.scenes.length) return;
-    var svgWrap = root.querySelector('.h-full.w-full');
+    var viewport = root.querySelector('.relative');
+    var svgWrap = viewport ? viewport.querySelector('.h-full.w-full') : root.querySelector('.h-full.w-full');
+    var titleEl = root.querySelector('[data-geo-scene-title]');
+    var narrationEl = root.querySelector('[data-geo-scene-narration]');
+    var counterEl = root.querySelector('[data-geo-scene-counter]');
     var btns = Array.prototype.slice.call(root.querySelectorAll('button'));
+    var playBtn = null;
+    var pillBtns = [];
     var idx = 0;
     var timer = null;
+    var playing = false;
+
+    function stopPlayback() {
+      playing = false;
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      if (playBtn) {
+        playBtn.textContent = 'Play Story';
+        playBtn.setAttribute('aria-pressed', 'false');
+      }
+    }
+
     function applyScene(nextIdx) {
       idx = (nextIdx + entry.scenes.length) % entry.scenes.length;
       var sc = entry.scenes[idx];
-      if (svgWrap) svgWrap.innerHTML = sc.svg;
+      if (svgWrap) {
+        svgWrap.innerHTML = sc.svg;
+        svgWrap.style.opacity = '1';
+      }
+      // Hide static WebGL overlay snapshot when switching scenes in exported HTML so the new scene SVG is visible.
+      if (viewport) {
+        var overlays = viewport.querySelectorAll('canvas, div.absolute.inset-0');
+        for (var i = 0; i < overlays.length; i++) {
+          overlays[i].style.opacity = '0';
+          overlays[i].style.pointerEvents = 'none';
+        }
+      }
+      if (titleEl) {
+        titleEl.textContent = (sc.timestamp ? sc.timestamp + ' — ' : '') + sc.title;
+      }
+      if (narrationEl) {
+        narrationEl.textContent = sc.narration || '';
+        narrationEl.style.display = sc.narration ? '' : 'none';
+      }
+      if (counterEl) {
+        counterEl.textContent = 'Scene ' + (idx + 1) + ' / ' + entry.scenes.length;
+      }
+      pillBtns.forEach(function(item) {
+        if (item.target === idx) {
+          item.btn.classList.add('bg-sky-500', 'text-white');
+          item.btn.classList.remove('text-slate-400');
+        } else {
+          item.btn.classList.remove('bg-sky-500', 'text-white');
+          item.btn.classList.add('text-slate-400');
+        }
+      });
     }
+
+    function scheduleNext() {
+      if (!playing) return;
+      var duration = (entry.scenes[idx] && entry.scenes[idx].durationMs) || 3500;
+      timer = setTimeout(function() {
+        if (!playing) return;
+        if (idx + 1 >= entry.scenes.length) {
+          if (!entry.loop) {
+            stopPlayback();
+            return;
+          }
+          applyScene(0);
+        } else {
+          applyScene(idx + 1);
+        }
+        scheduleNext();
+      }, duration);
+    }
+
+    function startPlayback() {
+      if (entry.scenes.length < 2) return;
+      if (idx >= entry.scenes.length - 1) {
+        applyScene(0);
+      }
+      playing = true;
+      if (playBtn) {
+        playBtn.textContent = 'Pause';
+        playBtn.setAttribute('aria-pressed', 'true');
+      }
+      scheduleNext();
+    }
+
     btns.forEach(function(btn) {
       var label = (btn.textContent || '').trim();
-      if (label === 'Prev') btn.addEventListener('click', function() { applyScene(idx - 1); });
-      else if (label === 'Next') btn.addEventListener('click', function() { applyScene(idx + 1); });
-      else if (label === 'Play Story' || label === 'Pause') {
+      if (label === 'Prev') {
+        btn.addEventListener('click', function() { stopPlayback(); applyScene(idx - 1); });
+      } else if (label === 'Next') {
+        btn.addEventListener('click', function() { stopPlayback(); applyScene(idx + 1); });
+      } else if (label === 'Play Story' || label === 'Pause') {
+        playBtn = btn;
         btn.addEventListener('click', function() {
-          if (timer) {
-            clearInterval(timer);
-            timer = null;
-            btn.textContent = 'Play Story';
-          } else {
-            btn.textContent = 'Pause';
-            timer = setInterval(function() {
-              if (!entry.loop && idx + 1 >= entry.scenes.length) {
-                clearInterval(timer);
-                timer = null;
-                btn.textContent = 'Play Story';
-                return;
-              }
-              applyScene(idx + 1);
-            }, (entry.scenes[idx] && entry.scenes[idx].durationMs) || 3500);
-          }
+          if (playing) stopPlayback();
+          else startPlayback();
         });
       } else {
         var m = label.match(/^(\\d+)\\./);
         if (m) {
           var target = parseInt(m[1], 10) - 1;
-          btn.addEventListener('click', function() { applyScene(target); });
+          pillBtns.push({ btn: btn, target: target });
+          btn.addEventListener('click', function() { stopPlayback(); applyScene(target); });
         }
       }
     });
+
+    if (entry.autoplay && entry.scenes.length > 1) {
+      startPlayback();
+    }
   });
 })();
 </script>`;

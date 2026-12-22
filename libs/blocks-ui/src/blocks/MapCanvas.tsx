@@ -2,8 +2,9 @@
 
 import React from 'react';
 import type { MapConfig, LayerSpec, MarkerSpec, RouteSpec } from '@ai-news/media';
-import { buildRasterStyle } from '@ai-news/media';
+import { buildNaturalEarthFallbackStyle, buildRasterStyle } from '@ai-news/media';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { configureMapLibreWorker, isLightBasemapLabel } from './geo/maplibre-worker';
 
 /**
  * The map itself.
@@ -135,17 +136,22 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
   const markersRef = React.useRef<Array<{ remove: () => void }>>([]);
   const onReadyRef = React.useRef(onReady);
   const onFallbackRef = React.useRef(onFallback);
+  const basemapRef = React.useRef(config.basemap);
   const [ready, setReady] = React.useState(false);
+  const [styleVersion, setStyleVersion] = React.useState(0);
 
   React.useEffect(() => {
     onReadyRef.current = onReady;
     onFallbackRef.current = onFallback;
-  }, [onReady, onFallback]);
+    basemapRef.current = config.basemap;
+  }, [onReady, onFallback, config.basemap]);
 
   /**
    * The map is built from the settings that change what the map *is*, not
    * from the things drawn on it. The layers and the marks are updated in
    * place, so a reader who has moved the map does not lose their view.
+   * Depend on primitive values so re-renders with fresh array/object
+   * references do not destroy and rebuild the WebGL context.
    */
   const {
     styleUrl,
@@ -162,11 +168,34 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
     flat2d,
   } = config;
 
+  const centerLng = center[0];
+  const centerLat = center[1];
+  const basemapStyleUrl = styleUrl ?? basemap.styleUrl ?? '';
+  const basemapTilesKey = basemap.tiles?.join('|') ?? '';
+  const basemapLabel = basemap.label;
+  const basemapGlobe = basemap.globe;
+
   React.useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
     let cancelled = false;
+    let isLoaded = false;
+    let fallbackStyleApplied = false;
+    let controlsAdded = false;
+    let styleTimeoutTimer: number | null = null;
+    let hardTimeoutTimer: number | null = null;
+
+    const clearTimers = () => {
+      if (styleTimeoutTimer !== null) {
+        window.clearTimeout(styleTimeoutTimer);
+        styleTimeoutTimer = null;
+      }
+      if (hardTimeoutTimer !== null) {
+        window.clearTimeout(hardTimeoutTimer);
+        hardTimeoutTimer = null;
+      }
+    };
 
     const start = async () => {
       let engine: typeof import('maplibre-gl');
@@ -178,6 +207,7 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
       }
       if (cancelled) return;
       engineRef.current = engine;
+      configureMapLibreWorker(engine);
 
       // A browser without WebGL cannot draw a map at all.
       const supportsWebGl = (() => {
@@ -193,7 +223,8 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
         return;
       }
 
-      const style = (styleUrl ?? buildRasterStyle(basemap)) as
+      const currentBasemap = basemapRef.current;
+      const style = (basemapStyleUrl ? basemapStyleUrl : buildRasterStyle(currentBasemap)) as
         string | import('maplibre-gl').StyleSpecification;
 
       let map: import('maplibre-gl').Map;
@@ -201,7 +232,7 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
         map = new engine.Map({
           container,
           style,
-          center,
+          center: [centerLng, centerLat],
           zoom,
           pitch,
           bearing,
@@ -221,10 +252,12 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
 
       mapRef.current = map;
 
-      map.on('load', () => {
-        if (cancelled) return;
+      const finishLoad = () => {
+        if (cancelled || isLoaded) return;
+        isLoaded = true;
+        clearTimers();
 
-        if (projection === 'globe' && basemap.globe) {
+        if (projection === 'globe' && basemapGlobe) {
           try {
             map.setProjection({ type: 'globe' });
           } catch {
@@ -232,29 +265,78 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
           }
         }
 
-        if (showControls) {
+        if (showControls && !controlsAdded) {
+          controlsAdded = true;
           map.addControl(new engine.NavigationControl({ visualizePitch: true }), 'top-right');
           map.addControl(new engine.ScaleControl({ unit: 'metric' }), 'bottom-left');
           map.addControl(new engine.AttributionControl({ compact: true }), 'bottom-right');
         }
 
         setReady(true);
+        setStyleVersion((v) => v + 1);
         onReadyRef.current?.(map);
-      });
+      };
+
+      const applyOfflineFallbackStyle = (reason: string) => {
+        if (cancelled || fallbackStyleApplied) {
+          if (!cancelled && !isLoaded) {
+            clearTimers();
+            onFallbackRef.current?.(reason);
+          }
+          return;
+        }
+        fallbackStyleApplied = true;
+        try {
+          const fallbackTheme = isLightBasemapLabel(basemapLabel) ? 'light' : 'dark';
+          map.setStyle(
+            buildNaturalEarthFallbackStyle(
+              fallbackTheme
+            ) as import('maplibre-gl').StyleSpecification
+          );
+          map.once('style.load', () => {
+            if (!cancelled) {
+              finishLoad();
+              setStyleVersion((v) => v + 1);
+            }
+          });
+        } catch {
+          clearTimers();
+          onFallbackRef.current?.(reason);
+        }
+      };
+
+      map.on('load', finishLoad);
 
       map.on('error', (event) => {
+        if (cancelled) return;
         const error = (event as { error?: { message?: string } }).error;
-        // A tile that will not load is not worth tearing the map down for.
-        if (error && /style|json|glyphs|sprite/i.test(error.message ?? '')) {
-          onFallbackRef.current?.(error.message ?? 'Map style failed to load');
+        const msg = error?.message ?? '';
+        // Once loaded, ignore individual missing tiles.
+        if (isLoaded) return;
+        if (/style|json|glyphs|sprite|failed to fetch|network|cors|worker|abort/i.test(msg)) {
+          applyOfflineFallbackStyle(msg || 'Map style failed to load');
         }
       });
+
+      // Avoid hanging indefinitely on "Loading map…" when remote styles or workers stall.
+      styleTimeoutTimer = window.setTimeout(() => {
+        if (!cancelled && !isLoaded) {
+          applyOfflineFallbackStyle('Map style timed out.');
+        }
+      }, 6000);
+
+      hardTimeoutTimer = window.setTimeout(() => {
+        if (!cancelled && !isLoaded) {
+          onFallbackRef.current?.('Map took too long to load.');
+        }
+      }, 10000);
     };
 
     void start();
 
     return () => {
       cancelled = true;
+      clearTimers();
       setReady(false);
       for (const marker of markersRef.current) marker.remove();
       markersRef.current = [];
@@ -263,9 +345,12 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
       engineRef.current = null;
     };
   }, [
-    styleUrl,
-    basemap,
-    center,
+    basemapStyleUrl,
+    basemapTilesKey,
+    basemapLabel,
+    basemapGlobe,
+    centerLng,
+    centerLat,
     zoom,
     pitch,
     bearing,
@@ -303,52 +388,50 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
         // whole map with it.
       }
     }
-  }, [ready, layers]);
+  }, [ready, styleVersion, layers]);
 
   /** Polyline routes and optional 3D vector buildings. */
   React.useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
 
-    if (routes && routes.length > 0) {
-      const fc = {
-        type: 'FeatureCollection',
-        features: routes.map((r) => ({
-          type: 'Feature',
-          properties: { id: r.id, name: r.name, color: r.color },
-          geometry: (r.data as { geometry?: unknown }).geometry ?? {
-            type: 'LineString',
-            coordinates: [],
+    const fc = {
+      type: 'FeatureCollection',
+      features: (routes ?? []).map((r) => ({
+        type: 'Feature',
+        properties: { id: r.id, name: r.name, color: r.color },
+        geometry: (r.data as { geometry?: unknown }).geometry ?? {
+          type: 'LineString',
+          coordinates: [],
+        },
+      })),
+    };
+    try {
+      const existing = map.getSource('block-routes') as
+        { setData?: (d: unknown) => void } | undefined;
+      if (existing?.setData) {
+        existing.setData(fc);
+      } else if (fc.features.length > 0) {
+        map.addSource('block-routes', { type: 'geojson', data: fc as never });
+        map.addLayer({
+          id: 'block-routes',
+          type: 'line',
+          source: 'block-routes',
+          paint: {
+            'line-color': ['coalesce', ['get', 'color'], '#f59e0b'],
+            'line-width': 3,
+            'line-dasharray': [2, 1.5],
+            'line-opacity': 0.9,
           },
-        })),
-      };
-      try {
-        const existing = map.getSource('block-routes') as
-          { setData?: (d: unknown) => void } | undefined;
-        if (existing?.setData) {
-          existing.setData(fc);
-        } else {
-          map.addSource('block-routes', { type: 'geojson', data: fc as never });
-          map.addLayer({
-            id: 'block-routes',
-            type: 'line',
-            source: 'block-routes',
-            paint: {
-              'line-color': ['coalesce', ['get', 'color'], '#f59e0b'],
-              'line-width': 3,
-              'line-dasharray': [2, 1.5],
-              'line-opacity': 0.9,
-            },
-            layout: { 'line-cap': 'round', 'line-join': 'round' },
-          });
-        }
-      } catch {
-        // Ignore if style does not support route overlay
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+        });
       }
+    } catch {
+      // Ignore if style does not support route overlay
     }
 
-    if (buildings3d) {
-      try {
+    try {
+      if (buildings3d) {
         if (!map.getLayer('block-3d-buildings')) {
           const sources = map.getStyle()?.sources ?? {};
           const vecKey = Object.keys(sources).find(
@@ -372,11 +455,13 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
         } else {
           map.setLayoutProperty('block-3d-buildings', 'visibility', 'visible');
         }
-      } catch {
-        // Basemap does not carry vector buildings
+      } else if (map.getLayer('block-3d-buildings')) {
+        map.setLayoutProperty('block-3d-buildings', 'visibility', 'none');
       }
+    } catch {
+      // Basemap does not carry vector buildings
     }
-  }, [ready, routes, buildings3d]);
+  }, [ready, styleVersion, routes, buildings3d]);
 
   /** The points the block owns, which change as it runs. */
   React.useEffect(() => {
@@ -395,7 +480,7 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
         type: 'circle',
         source: 'block-points',
         paint: {
-          'circle-color': ['boolean', ['get', 'highlight'], '#ef4444', '#f59e0b'],
+          'circle-color': ['case', ['boolean', ['get', 'highlight'], false], '#ef4444', '#f59e0b'],
           'circle-radius': ['interpolate', ['linear'], ['get', 'value'], 0, 5, 100, 18],
           'circle-stroke-color': '#ffffff',
           'circle-stroke-width': 1.5,
@@ -406,7 +491,7 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
       // The points are drawn by the fallback if the engine will not take
       // them.
     }
-  }, [ready, points]);
+  }, [ready, styleVersion, points]);
 
   /** The land, raised. */
   React.useEffect(() => {
@@ -420,7 +505,7 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
     } catch {
       // Without a terrain source the scene is simply flat.
     }
-  }, [ready, terrainSource, terrainExaggeration]);
+  }, [ready, styleVersion, terrainSource, terrainExaggeration]);
 
   /** The marks, placed on the map. */
   React.useEffect(() => {

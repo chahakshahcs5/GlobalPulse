@@ -69,7 +69,8 @@ export const AnimatedMapBlockView: React.FC<{
     }
   }, [data.autoplay, isSlideshow]);
 
-  const frame = data.frames[frameIndex];
+  const frame = data.frames[frameIndex] ?? data.frames[0];
+  const initialPoint = data.frames[0]?.points[0];
 
   /*
    * The frame becomes a set of points the map draws.
@@ -80,7 +81,7 @@ export const AnimatedMapBlockView: React.FC<{
   const points = React.useMemo(
     () => ({
       type: 'FeatureCollection',
-      features: frame.points.map((point) => ({
+      features: (frame?.points ?? []).map((point) => ({
         type: 'Feature',
         properties: {
           value: point.value ?? 0,
@@ -93,11 +94,15 @@ export const AnimatedMapBlockView: React.FC<{
     [frame]
   );
 
+  // Keep the base map config stable across frames so scrubbing/playing updates
+  // the GeoJSON points in place instead of destroying and reloading WebGL.
+  const initialLng = initialPoint?.lng ?? 0;
+  const initialLat = initialPoint?.lat ?? 20;
   const config = React.useMemo(
     () =>
       buildMapConfig(
         {
-          center: frame.points[0] ? [frame.points[0].lng, frame.points[0].lat] : [0, 20],
+          center: [initialLng, initialLat],
           // A globe only reads as a globe when the camera is far enough out.
           zoom: data.projection === 'globe' ? 2 : 3,
           style: data.style,
@@ -108,7 +113,7 @@ export const AnimatedMapBlockView: React.FC<{
           pitch: data.pitch,
         }
       ),
-    [frame, data.style, data.showControls, data.projection, data.pitch]
+    [initialLng, initialLat, data.style, data.showControls, data.projection, data.pitch]
   );
 
   /*
@@ -120,21 +125,19 @@ export const AnimatedMapBlockView: React.FC<{
   const fitTo = React.useMemo(
     () =>
       data.flyToFrame
-        ? frame.points.map((point) => [point.lng, point.lat] as [number, number])
+        ? (frame?.points ?? []).map((point) => [point.lng, point.lat] as [number, number])
         : undefined,
     [frame, data.flyToFrame]
   );
 
   const svg = React.useMemo(
     () =>
-      fallback
-        ? AnimatedMapRenderer.renderFrame(data, frameIndex, {
-            theme,
-            width: 800,
-            height: 450,
-          })
-        : '',
-    [fallback, data, frameIndex, theme]
+      AnimatedMapRenderer.renderFrame(data, frameIndex, {
+        theme,
+        width: 800,
+        height: 450,
+      }),
+    [data, frameIndex, theme]
   );
 
   const totalValue = frame.points.reduce((sum, point) => sum + (point.value ?? 0), 0);

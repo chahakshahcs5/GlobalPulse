@@ -75,6 +75,9 @@ export const GeoStoryBlockView: React.FC<GeoStoryBlockViewProps> = ({ data, them
   const mapContainerRef = React.useRef<HTMLDivElement | null>(null);
   const globeCanvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const adapterRef = React.useRef<GeoVisualization | null>(null);
+  const prevSceneIdxRef = React.useRef<number>(sceneIdx);
+  const projectionModeRef = React.useRef<GeoProjectionMode>(projectionMode);
+  projectionModeRef.current = projectionMode;
 
   const activeScene = scenes[Math.max(0, Math.min(scenes.length - 1, sceneIdx))] ?? scenes[0];
   const compareScene =
@@ -302,7 +305,11 @@ export const GeoStoryBlockView: React.FC<GeoStoryBlockViewProps> = ({ data, them
       showControls: data.showControls !== false,
       onReady: () => setLiveReady(true),
       onFallback: () => {
-        setRendererMode('three_globe');
+        if (projectionModeRef.current === 'globe') {
+          setRendererMode('three_globe');
+        } else {
+          setLiveReady(false);
+        }
       },
       onDrawChange: (fc) => {
         setDrawnGeoJson(fc as GeoFeatureCollection);
@@ -335,18 +342,28 @@ export const GeoStoryBlockView: React.FC<GeoStoryBlockViewProps> = ({ data, them
     };
   }, [rendererMode, basemapStyle, theme, compareMode, isVector2DAtlas]);
 
-  // Synchronize camera flyTo & active layers smoothly per scene
+  // Synchronize camera flyTo & active layers smoothly per scene.
+  // Only adopt `activeScene.projection` when navigating to a new scene so
+  // manual projection changes from the toolbar are never snapped back.
   React.useEffect(() => {
     const adapter = adapterRef.current;
-    if (!adapter || !activeScene) return;
-    if (activeScene.projection && activeScene.projection !== projectionMode) {
-      setProjectionMode(activeScene.projection);
+    if (!activeScene) return;
+
+    let targetProjection = projectionModeRef.current;
+    if (prevSceneIdxRef.current !== sceneIdx) {
+      prevSceneIdxRef.current = sceneIdx;
+      if (activeScene.projection && activeScene.projection !== targetProjection) {
+        targetProjection = activeScene.projection;
+        setProjectionMode(activeScene.projection);
+      }
     }
+
+    if (!adapter) return;
     adapter.flyTo({
       ...activeScene.camera,
       durationMs: Math.min(2400, activeScene.durationMs),
       transition: activeScene.transition ?? 'fly',
-      projection: activeScene.projection ?? projectionMode,
+      projection: targetProjection,
     });
     void adapter.loadData({
       layers: effectiveLayers,
@@ -355,15 +372,15 @@ export const GeoStoryBlockView: React.FC<GeoStoryBlockViewProps> = ({ data, them
       annotations: mergedAnnotations,
       highlightRegion: activeScene.highlightRegion,
     });
-  }, [
-    sceneIdx,
-    activeScene,
-    effectiveLayers,
-    mergedAnnotations,
-    data.routes,
-    data.markers,
-    projectionMode,
-  ]);
+  }, [sceneIdx, activeScene, effectiveLayers, mergedAnnotations, data.routes, data.markers]);
+
+  // Keep globe rotation paused while narrating/playing scenes
+  React.useEffect(() => {
+    const adapter = adapterRef.current;
+    if (adapter instanceof ThreeGlobeGeoAdapter) {
+      adapter.setAutoRotate(layout === 'cinematic' && !playing);
+    }
+  }, [playing, layout]);
 
   // Sync TerraDraw tool mode & live MapLibre toggles
   React.useEffect(() => {
@@ -388,26 +405,38 @@ export const GeoStoryBlockView: React.FC<GeoStoryBlockViewProps> = ({ data, them
     data.terrainExaggeration,
   ]);
 
-  // Cinematic autoplay timer
+  // Cinematic autoplay timer (keeps state updates pure, avoids side effects inside updaters)
   React.useEffect(() => {
     if (!playing || scenes.length < 2) return;
     const duration = activeScene?.durationMs ?? 3500;
     const timer = window.setTimeout(() => {
-      setSceneIdx((prev) => {
-        if (prev + 1 >= scenes.length) {
-          if (data.loop === false) {
-            setPlaying(false);
-            return prev;
-          }
-          director.goTo(0);
-          return 0;
+      const nextIdx = sceneIdx + 1;
+      if (nextIdx >= scenes.length) {
+        if (data.loop === false) {
+          setPlaying(false);
+          return;
         }
-        director.goTo(prev + 1);
-        return prev + 1;
-      });
+        director.goTo(0);
+        setSceneIdx(0);
+        return;
+      }
+      director.goTo(nextIdx);
+      setSceneIdx(nextIdx);
     }, duration);
     return () => window.clearTimeout(timer);
   }, [playing, sceneIdx, scenes.length, activeScene?.durationMs, data.loop, director]);
+
+  const handleTogglePlay = () => {
+    if (playing) {
+      setPlaying(false);
+      return;
+    }
+    if (sceneIdx >= scenes.length - 1) {
+      director.goTo(0);
+      setSceneIdx(0);
+    }
+    setPlaying(true);
+  };
 
   const handleStep = (nextIndex: number) => {
     setPlaying(false);
@@ -545,7 +574,7 @@ export const GeoStoryBlockView: React.FC<GeoStoryBlockViewProps> = ({ data, them
             <span className="rounded bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-400">
               {layout.toUpperCase()} GEO ENGINE
             </span>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-slate-400" data-geo-scene-counter="">
               Scene {sceneIdx + 1} / {scenes.length}
             </span>
           </div>
@@ -869,12 +898,28 @@ export const GeoStoryBlockView: React.FC<GeoStoryBlockViewProps> = ({ data, them
 
             {activeScene && (
               <div className="pointer-events-none absolute left-3 bottom-3 z-10 max-w-md rounded-xl border border-white/10 bg-slate-950/85 px-3.5 py-2.5 text-slate-100 backdrop-blur">
-                <div className="text-xs font-bold text-sky-300">
+                <div className="text-xs font-bold text-sky-300" data-geo-scene-title="">
                   {activeScene.timestamp ? `${activeScene.timestamp} — ` : ''}
                   {activeScene.title}
                 </div>
                 {activeScene.narration && (
-                  <p className="mt-0.5 text-xs text-slate-300">{activeScene.narration}</p>
+                  <p className="mt-0.5 text-xs text-slate-300" data-geo-scene-narration="">
+                    {activeScene.narration}
+                  </p>
+                )}
+                {playing && scenes.length > 1 && (
+                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div
+                      key={`${sceneIdx}-${playing}`}
+                      className="h-full bg-sky-400"
+                      style={{
+                        width: '100%',
+                        transformOrigin: 'left center',
+                        animation: `geoStoryProgress ${activeScene.durationMs ?? 3500}ms linear forwards`,
+                      }}
+                    />
+                    <style>{`@keyframes geoStoryProgress { from { transform: scaleX(0); } to { transform: scaleX(1); } }`}</style>
+                  </div>
                 )}
               </div>
             )}
@@ -900,7 +945,8 @@ export const GeoStoryBlockView: React.FC<GeoStoryBlockViewProps> = ({ data, them
               </button>
               <button
                 type="button"
-                onClick={() => setPlaying((p) => !p)}
+                aria-pressed={playing}
+                onClick={handleTogglePlay}
                 className="rounded bg-sky-600 px-2.5 py-1 font-bold text-white"
               >
                 {playing ? 'Pause' : 'Play Story'}

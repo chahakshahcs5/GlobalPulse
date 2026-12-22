@@ -64,6 +64,7 @@ const nextConfig = {
       "media-src 'self' https:",
       "font-src 'self' data:",
       "connect-src 'self' https: wss:",
+      "worker-src 'self' blob:",
       "frame-src 'self' https:",
       "object-src 'none'",
       "base-uri 'self'",

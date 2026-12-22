@@ -722,6 +722,10 @@ export class ThreeGlobeGeoAdapter implements GeoVisualization {
     this.timePhase = typeof time === 'number' ? time : time.getTime() * 0.001;
   }
 
+  setAutoRotate(enabled: boolean): void {
+    this.autoRotate = enabled;
+  }
+
   async exportImage(): Promise<Blob> {
     if (!this.rendererRef) {
       throw new Error('Three.js WebGLRenderer is not ready');

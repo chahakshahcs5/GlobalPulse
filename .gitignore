@@ -16,3 +16,5 @@ coverage/
 *.tsbuildinfo
 test-results/
 playwright-report/
+apps/web/public/maplibre-gl-worker.mjs
+apps/block-studio/public/maplibre-gl-worker.mjs

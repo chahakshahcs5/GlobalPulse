@@ -19,6 +19,7 @@ import {
   type GeoSceneDefinition,
   type GeoVisualization,
 } from '@ai-news/media';
+import { configureMapLibreWorker } from './maplibre-worker';
 
 export type GeoDrawToolMode = 'off' | 'point' | 'linestring' | 'polygon' | 'circle' | 'select';
 
@@ -47,7 +48,6 @@ const HIGHLIGHT_LINE_ID = 'geo-highlight-line';
 const BUILDINGS_LAYER_ID = 'geo-3d-buildings';
 
 let pmtilesProtocolRegistered = false;
-let configuredBlobWorkerUrl: string | null = null;
 
 function hexToRgbaTuple(hex: string | undefined, alpha = 215): [number, number, number, number] {
   if (!hex || !hex.startsWith('#')) return [56, 189, 248, alpha];
@@ -78,6 +78,17 @@ export class MapLibreGeoAdapter implements GeoVisualization {
   private pendingLayers = new Map<string, GeoLayer>();
   private managedLayerIds = new Set<string>();
   private markers: Marker[] = [];
+  private markersData: Array<{
+    coordinates: [number, number];
+    title: string;
+    description?: string;
+    color?: string;
+    severity?: string;
+  }> = [];
+  private annotationsData: GeoAnnotation[] = [];
+  private highlightRegionData: GeoSceneDefinition['highlightRegion'] | undefined;
+  private pendingCamera: { options: GeoCameraOptions; mode: 'set' | 'fly' } | null = null;
+  private loadTimers: number[] = [];
   private routesData: Array<{
     id: string;
     name?: string;
@@ -108,26 +119,7 @@ export class MapLibreGeoAdapter implements GeoVisualization {
     }
     if (this.destroyed) return;
     this.engine = engine;
-
-    if (!engine.getWorkerUrl?.() && typeof document !== 'undefined') {
-      const workerEl = document.getElementById('maplibre-worker-source');
-      if (workerEl?.textContent) {
-        try {
-          if (!configuredBlobWorkerUrl) {
-            const workerSrc = JSON.parse(workerEl.textContent) as string;
-            if (workerSrc) {
-              configuredBlobWorkerUrl =
-                URL.createObjectURL(new Blob([workerSrc], { type: 'text/javascript' })) + '#.cjs';
-            }
-          }
-          if (configuredBlobWorkerUrl) {
-            engine.setWorkerUrl?.(configuredBlobWorkerUrl);
-          }
-        } catch {
-          // Ignore malformed inline worker payload
-        }
-      }
-    }
+    configureMapLibreWorker(engine);
 
     if (!pmtilesProtocolRegistered) {
       try {
@@ -188,37 +180,26 @@ export class MapLibreGeoAdapter implements GeoVisualization {
       this.options.onClickLngLat?.([ev.lngLat.lng, ev.lngLat.lat]);
     });
 
-    map.on('error', (event) => {
-      const err = (event as { error?: { message?: string } }).error;
-      if (
-        err &&
-        /style|json|failed to fetch/i.test(err.message ?? '') &&
-        !this.fallbackStyleApplied
-      ) {
-        this.fallbackStyleApplied = true;
-        const isLight = this.options.style === 'light' || this.options.style === 'bright';
-        try {
-          map.setStyle(
-            buildNaturalEarthFallbackStyle(isLight ? 'light' : 'dark') as StyleSpecification
-          );
-        } catch {
-          this.options.onFallback?.(err.message ?? 'Map style failed');
-        }
-      }
-    });
-
     await new Promise<void>((resolve) => {
-      map.on('load', async () => {
-        if (this.destroyed) {
-          resolve();
-          return;
-        }
-        this.ready = true;
-        if (this.options.showControls !== false) {
-          map.addControl(new engine.NavigationControl({ visualizePitch: true }), 'top-right');
-          map.addControl(new engine.ScaleControl({ unit: 'metric' }), 'bottom-left');
-        }
+      let resolved = false;
+      let controlsAdded = false;
+      let fallbackTriggered = false;
 
+      const clearTimers = () => {
+        for (const t of this.loadTimers) {
+          window.clearTimeout(t);
+        }
+        this.loadTimers = [];
+      };
+
+      const finishResolve = () => {
+        if (resolved) return;
+        resolved = true;
+        clearTimers();
+        resolve();
+      };
+
+      const syncAllOverlays = async () => {
         this.applyAtmosphereSky();
         this.applyProjection(this.currentProjection);
         this.applyTerrain(this.terrainExaggeration);
@@ -234,9 +215,97 @@ export class MapLibreGeoAdapter implements GeoVisualization {
         }
         await this.syncDeckLayers();
         this.syncRoutesLayer();
-        this.options.onReady?.();
-        resolve();
+        if (this.highlightRegionData !== undefined) {
+          this.setHighlightRegion(this.highlightRegionData);
+        }
+        if (this.markersData.length > 0 || this.annotationsData.length > 0) {
+          this.setMarkersAndAnnotations(this.markersData, this.annotationsData);
+        }
+      };
+
+      const handleLoad = async () => {
+        if (this.destroyed) {
+          finishResolve();
+          return;
+        }
+        const firstLoad = !this.ready;
+        this.ready = true;
+        clearTimers();
+        if (this.options.showControls !== false && !controlsAdded) {
+          controlsAdded = true;
+          map.addControl(new engine.NavigationControl({ visualizePitch: true }), 'top-right');
+          map.addControl(new engine.ScaleControl({ unit: 'metric' }), 'bottom-left');
+        }
+
+        await syncAllOverlays();
+
+        if (this.pendingCamera) {
+          const pending = this.pendingCamera;
+          this.pendingCamera = null;
+          if (pending.mode === 'fly') this.flyTo(pending.options);
+          else this.setCamera(pending.options);
+        }
+
+        if (firstLoad) {
+          this.options.onReady?.();
+        }
+        finishResolve();
+      };
+
+      const applyOfflineFallback = (reason: string) => {
+        if (this.destroyed || this.fallbackStyleApplied) {
+          if (!this.ready && !fallbackTriggered) {
+            fallbackTriggered = true;
+            finishResolve();
+            this.options.onFallback?.(reason);
+          }
+          return;
+        }
+        this.fallbackStyleApplied = true;
+        const lightTheme = this.options.style === 'light' || this.options.style === 'bright';
+        try {
+          map.setStyle(
+            buildNaturalEarthFallbackStyle(lightTheme ? 'light' : 'dark') as StyleSpecification
+          );
+          map.once('style.load', () => {
+            void handleLoad();
+          });
+        } catch {
+          fallbackTriggered = true;
+          finishResolve();
+          this.options.onFallback?.(reason);
+        }
+      };
+
+      map.on('error', (event) => {
+        if (this.destroyed || this.ready) return;
+        const err = (event as { error?: { message?: string } }).error;
+        const msg = err?.message ?? '';
+        if (/style|json|glyphs|sprite|failed to fetch|network|cors|worker|abort/i.test(msg)) {
+          applyOfflineFallback(msg || 'Map style failed');
+        }
       });
+
+      map.on('load', () => {
+        void handleLoad();
+      });
+
+      if (!this.options.staticFrame) {
+        this.loadTimers.push(
+          window.setTimeout(() => {
+            if (!this.destroyed && !this.ready) {
+              applyOfflineFallback('Map style timed out.');
+            }
+          }, 6000),
+          window.setTimeout(() => {
+            if (!this.destroyed && !this.ready && !fallbackTriggered) {
+              fallbackTriggered = true;
+              finishResolve();
+              this.options.onFallback?.('Map took too long to load.');
+            }
+          }, 10000)
+        );
+      }
     });
   }
 
@@ -376,9 +445,12 @@ export class MapLibreGeoAdapter implements GeoVisualization {
       if (this.ready) this.syncRoutesLayer();
     }
     if (payload.markers || payload.annotations) {
-      this.setMarkersAndAnnotations(payload.markers ?? [], payload.annotations ?? []);
+      this.markersData = payload.markers ?? [];
+      this.annotationsData = payload.annotations ?? [];
+      this.setMarkersAndAnnotations(this.markersData, this.annotationsData);
     }
     if (payload.highlightRegion !== undefined) {
+      this.highlightRegionData = payload.highlightRegion;
       this.setHighlightRegion(payload.highlightRegion);
     }
   }
@@ -388,7 +460,10 @@ export class MapLibreGeoAdapter implements GeoVisualization {
     if (!this.flat2d && requestedProj !== this.currentProjection) {
       this.applyProjection(requestedProj);
     }
-    if (!this.map) return;
+    if (!this.map || !this.ready) {
+      this.pendingCamera = { options, mode: 'set' };
+      return;
+    }
     this.map.jumpTo({
       center: [options.longitude, options.latitude],
       zoom: options.zoom ?? this.map.getZoom(),
@@ -402,7 +477,10 @@ export class MapLibreGeoAdapter implements GeoVisualization {
     if (!this.flat2d && requestedProj !== this.currentProjection) {
       this.applyProjection(requestedProj);
     }
-    if (!this.map) return;
+    if (!this.map || !this.ready) {
+      this.pendingCamera = { options, mode: 'fly' };
+      return;
+    }
     const method =
       options.transition === 'jump' ? 'jumpTo' : options.transition === 'ease' ? 'easeTo' : 'flyTo';
     this.map[method]({
@@ -634,6 +712,11 @@ export class MapLibreGeoAdapter implements GeoVisualization {
   destroy(): void {
     this.destroyed = true;
     this.ready = false;
+    for (const t of this.loadTimers) {
+      window.clearTimeout(t);
+    }
+    this.loadTimers = [];
+    this.pendingCamera = null;
     for (const m of this.markers) m.remove();
     this.markers = [];
     if (this.terraDraw) {
