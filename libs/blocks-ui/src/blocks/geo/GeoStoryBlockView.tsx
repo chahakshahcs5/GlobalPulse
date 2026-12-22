@@ -71,6 +71,24 @@ export const GeoStoryBlockView: React.FC<GeoStoryBlockViewProps> = ({ data, them
     () => data.annotations ?? []
   );
   const [liveReady, setLiveReady] = React.useState(false);
+  const [exportMenuOpen, setExportMenuOpen] = React.useState(false);
+  const exportMenuRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    if (!exportMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setExportMenuOpen(false);
+    };
+    const onPointerDown = (event: MouseEvent) => {
+      if (!exportMenuRef.current?.contains(event.target as Node)) setExportMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onPointerDown);
+    };
+  }, [exportMenuOpen]);
 
   const mapContainerRef = React.useRef<HTMLDivElement | null>(null);
   const globeCanvasRef = React.useRef<HTMLCanvasElement | null>(null);
@@ -667,26 +685,19 @@ export const GeoStoryBlockView: React.FC<GeoStoryBlockViewProps> = ({ data, them
             <button
               type="button"
               onClick={() => setCompareMode((c) => !c)}
-              className={`rounded-lg border px-2.5 py-1 font-semibold ${
+              className={`rounded-lg border px-2 py-1 font-semibold ${
                 compareMode
                   ? 'border-amber-400 bg-amber-500/20 text-amber-300'
                   : 'border-slate-700/60'
               }`}
             >
-              Compare Split
+              Compare
             </button>
           )}
           <button
             type="button"
-            onClick={() => setProjectionMode((p) => (p === 'globe' ? 'mercator' : 'globe'))}
-            className="rounded-lg border border-slate-700/60 px-2.5 py-1 font-semibold hover:bg-sky-500/15"
-          >
-            {projectionMode === 'globe' ? 'Globe' : '2D/3D Map'}
-          </button>
-          <button
-            type="button"
             onClick={() => setTerrainEnabled((v) => !v)}
-            className={`rounded-lg border px-2.5 py-1 font-semibold ${
+            className={`rounded-lg border px-2 py-1 font-semibold ${
               terrainEnabled ? 'border-sky-500 bg-sky-500/20 text-sky-300' : 'border-slate-700/60'
             }`}
           >
@@ -695,11 +706,11 @@ export const GeoStoryBlockView: React.FC<GeoStoryBlockViewProps> = ({ data, them
           <button
             type="button"
             onClick={() => setBuildingsEnabled((v) => !v)}
-            className={`rounded-lg border px-2.5 py-1 font-semibold ${
+            className={`rounded-lg border px-2 py-1 font-semibold ${
               buildingsEnabled ? 'border-sky-500 bg-sky-500/20 text-sky-300' : 'border-slate-700/60'
             }`}
           >
-            3D Buildings
+            3D
           </button>
           <button
             type="button"
@@ -707,40 +718,72 @@ export const GeoStoryBlockView: React.FC<GeoStoryBlockViewProps> = ({ data, them
               setEditMode((v) => !v);
               if (drawTool === 'off') setDrawTool('polygon');
             }}
-            className={`rounded-lg border px-2.5 py-1 font-semibold ${
+            className={`rounded-lg border px-2 py-1 font-semibold ${
               editMode ? 'border-cyan-400 bg-cyan-500/20 text-cyan-300' : 'border-slate-700/60'
             }`}
           >
-            {editMode ? 'Draw Active' : 'Draw / Edit'}
+            {editMode ? 'Drawing' : 'Draw'}
           </button>
-          <button
-            type="button"
-            onClick={handleExportSnapshot}
-            className="rounded-lg border border-slate-700/60 px-2.5 py-1 font-semibold hover:bg-slate-800/40"
-          >
-            Snapshot
-          </button>
-          <button
-            type="button"
-            onClick={handleExportSvg}
-            className="rounded-lg border border-slate-700/60 px-2.5 py-1 font-semibold hover:bg-slate-800/40"
-          >
-            Layered SVG
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleExportGlb()}
-            className="rounded-lg border border-slate-700/60 px-2.5 py-1 font-semibold hover:bg-slate-800/40"
-          >
-            GLB 3D
-          </button>
-          <button
-            type="button"
-            onClick={handleExportGeoJson}
-            className="rounded-lg border border-slate-700/60 px-2.5 py-1 font-semibold hover:bg-slate-800/40"
-          >
-            GeoJSON
-          </button>
+          <div className="relative" ref={exportMenuRef}>
+            <button
+              type="button"
+              aria-expanded={exportMenuOpen}
+              onClick={() => setExportMenuOpen((v) => !v)}
+              className="rounded-lg border border-slate-700/60 px-2.5 py-1 font-semibold hover:bg-slate-800/40"
+            >
+              Export ▾
+            </button>
+            {exportMenuOpen && (
+              <div
+                className={`absolute right-0 top-full z-30 mt-1.5 w-36 overflow-hidden rounded-xl border p-1 shadow-xl ${
+                  isDark
+                    ? 'border-slate-700 bg-slate-900 text-slate-100'
+                    : 'border-slate-200 bg-white text-slate-800'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExportMenuOpen(false);
+                    handleExportSnapshot();
+                  }}
+                  className="block w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-medium hover:bg-sky-500/15"
+                >
+                  Snapshot (PNG)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExportMenuOpen(false);
+                    handleExportSvg();
+                  }}
+                  className="block w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-medium hover:bg-sky-500/15"
+                >
+                  Layered SVG
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExportMenuOpen(false);
+                    void handleExportGlb();
+                  }}
+                  className="block w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-medium hover:bg-sky-500/15"
+                >
+                  GLB 3D
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExportMenuOpen(false);
+                    handleExportGeoJson();
+                  }}
+                  className="block w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-medium hover:bg-sky-500/15"
+                >
+                  GeoJSON
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

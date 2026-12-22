@@ -202,17 +202,17 @@ export function BlockSidebar({
     <aside
       className={`flex h-screen flex-col overflow-hidden border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0d1220] ${darkClass}`}
     >
-      <div className="border-b border-slate-200 px-4 py-3.5 dark:border-slate-800">
+      <div className="border-b border-slate-200 px-3 py-3 dark:border-slate-800">
         <div className="flex items-center gap-2">
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-blue-600 text-[12px] font-black text-white">
             B
           </span>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-sm font-bold text-slate-900 dark:text-white">
+            <h1 className="truncate text-[13.5px] font-bold leading-tight text-slate-900 dark:text-white">
               Block Studio
             </h1>
-            <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-              {total} block type{total === 1 ? '' : 's'} in view
+            <p className="truncate text-[10.5px] text-slate-500 dark:text-slate-400">
+              {total} block{total === 1 ? '' : 's'}
             </p>
           </div>
           <button
@@ -282,16 +282,16 @@ export function BlockSidebar({
 
       <nav className="flex-1 overflow-y-auto px-2 py-3">
         {(onNewCustomBlock || visibleCustomBlocks.length > 0) && (
-          <section className="mb-3 border-b border-slate-200 pb-2.5 dark:border-slate-800">
+          <section className="mb-2.5 border-b border-slate-200/80 pb-2 dark:border-slate-800/80">
             <div className="mb-1 flex items-center justify-between px-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
-                My Custom Blocks ({visibleCustomBlocks.length})
+              <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Custom{visibleCustomBlocks.length > 0 ? ` (${visibleCustomBlocks.length})` : ''}
               </span>
               {onNewCustomBlock && (
                 <button
                   type="button"
                   onClick={onNewCustomBlock}
-                  className="flex items-center gap-0.5 rounded border border-violet-300 bg-violet-50 px-1.5 py-0.5 text-[10px] font-bold text-violet-700 hover:bg-violet-100 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-300"
+                  className="flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10.5px] font-semibold text-violet-600 transition-colors hover:bg-violet-50 dark:text-violet-300 dark:hover:bg-violet-500/15"
                 >
                   <Plus className="h-3 w-3" />
                   New

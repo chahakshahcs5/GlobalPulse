@@ -133,11 +133,25 @@ export function DataInspector({
         </div>
 
         <div className="flex items-center gap-1.5">
+          {validation.ok ? (
+            <span
+              title="Payload matches the block schema"
+              className="flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              Valid
+            </span>
+          ) : (
+            <span className="flex items-center gap-1 rounded-md bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">
+              <AlertTriangle className="h-3 w-3" />
+              {validation.issues.length}
+            </span>
+          )}
           <button
             type="button"
             onClick={onReset}
             title="Restore this variant's content"
-            className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-100 px-2.5 py-1.5 text-[12px] font-semibold text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white"
+            className="flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-100 px-2 py-1 text-[11.5px] font-semibold text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset
@@ -145,18 +159,9 @@ export function DataInspector({
         </div>
       </div>
 
-      {validation.ok ? (
-        <div className="flex items-center gap-2 border-b border-slate-200 bg-emerald-50 px-4 py-2 text-[12px] font-semibold text-emerald-700 dark:border-slate-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          Valid payload
-        </div>
-      ) : (
-        <div className="border-b border-rose-200 bg-rose-50 px-4 py-2 dark:border-rose-500/20 dark:bg-rose-500/10">
-          <p className="flex items-center gap-1.5 text-[12px] font-bold text-rose-700 dark:text-rose-300">
-            <AlertTriangle className="h-3.5 w-3.5" />
-            {validation.issues.length} issue{validation.issues.length === 1 ? '' : 's'}
-          </p>
-          <ul className="mt-1 space-y-0.5">
+      {!validation.ok && (
+        <div className="border-b border-rose-200 bg-rose-50 px-3.5 py-2 dark:border-rose-500/20 dark:bg-rose-500/10">
+          <ul className="space-y-0.5">
             {validation.issues.slice(0, 4).map((issue, index) => (
               <li key={index} className="font-mono text-[11px] text-rose-600 dark:text-rose-300/80">
                 {issue.path || '(root)'} — {issue.message}
@@ -166,7 +171,7 @@ export function DataInspector({
         </div>
       )}
 
-      <div className="flex-1 overflow-y-auto p-4">
+      <div className="flex-1 overflow-y-auto p-3">
         {/*
           Both panels stay mounted and are toggled with `hidden`, so switching
           tabs does not discard the expanded state of a list, or a half-typed

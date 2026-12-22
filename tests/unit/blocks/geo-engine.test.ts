@@ -360,8 +360,7 @@ describe('Geospatial Visualization & Storytelling Engine (Unit Suite)', () => {
     expect((compareSsr.match(/<svg/g) ?? []).length).toBeGreaterThanOrEqual(2);
     expect(compareSsr).toContain('2014');
     expect(compareSsr).toContain('2024');
-    expect(compareSsr).toContain('Layered SVG');
-    expect(compareSsr).toContain('GLB 3D');
+    expect(compareSsr).toContain('Export ▾');
     expect(compareSsr).toContain('3D Terrain Block');
 
     const dioramaParsed = GeoStoryBlockSchema.safeParse({

@@ -12,9 +12,11 @@ import {
   Maximize2,
   Monitor,
   Moon,
+  MoreHorizontal,
   Plus,
   Send,
   Smartphone,
+  Sun,
   Tablet,
   Trash2,
 } from 'lucide-react';
@@ -109,6 +111,24 @@ export function PreviewCanvas({
   const [exportDialogOpen, setExportDialogOpen] = React.useState(false);
   const [fullscreenOpen, setFullscreenOpen] = React.useState(false);
   const [csvDownloaded, setCsvDownloaded] = React.useState(false);
+  const [moreOpen, setMoreOpen] = React.useState(false);
+  const moreMenuRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    if (!moreOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMoreOpen(false);
+    };
+    const onPointerDown = (event: MouseEvent) => {
+      if (!moreMenuRef.current?.contains(event.target as Node)) setMoreOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onPointerDown);
+    };
+  }, [moreOpen]);
 
   const csvContent = React.useMemo(() => {
     return extractBlockDataAsCsv(previewBlock.blockType, previewBlock.data);
@@ -225,33 +245,29 @@ export function PreviewCanvas({
       }`}
     >
       <header
-        className={`flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-6 py-2.5 dark:border-slate-800 dark:bg-[#0d1220] ${darkClass}`}
+        className={`flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-2 dark:border-slate-800 dark:bg-[#0d1220] ${darkClass}`}
       >
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h2 className="truncate font-mono text-sm font-bold text-slate-900 dark:text-white">
-              {block?.type ?? '—'}
-            </h2>
-            {block && (
-              <span className="shrink-0 rounded bg-slate-200 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                {block.category}
-              </span>
-            )}
-            {!isValid && (
-              <span className="shrink-0 rounded bg-rose-100 px-1.5 py-0.5 text-[11px] font-bold text-rose-700 ring-1 ring-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
-                invalid payload
-              </span>
-            )}
-          </div>
+        <div className="flex min-w-0 items-center gap-2">
+          <h2
+            title={block?.description}
+            className="truncate font-mono text-[13.5px] font-bold text-slate-900 dark:text-white"
+          >
+            {block?.type ?? '—'}
+          </h2>
           {block && (
-            <p className="mt-0.5 max-w-xl truncate text-[12px] text-slate-500 dark:text-slate-400">
-              {block.description}
-            </p>
+            <span className="hidden shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-medium text-slate-500 sm:inline-block dark:bg-slate-800/80 dark:text-slate-400">
+              {block.category}
+            </span>
+          )}
+          {!isValid && (
+            <span className="shrink-0 rounded bg-rose-100 px-1.5 py-0.5 text-[10.5px] font-bold text-rose-700 ring-1 ring-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
+              invalid
+            </span>
           )}
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <div className="flex items-center rounded-lg border border-slate-300 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-900/60">
+        <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700/80 dark:bg-slate-900/60">
             {VIEWPORTS.map((option) => (
               <button
                 key={option.id}
@@ -260,7 +276,7 @@ export function PreviewCanvas({
                 aria-label={option.label}
                 aria-pressed={viewport === option.id}
                 onClick={() => onViewportChange(option.id)}
-                className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
+                className={`flex h-6 w-6 items-center justify-center rounded-md transition-colors ${
                   viewport === option.id
                     ? 'bg-blue-600 text-white'
                     : 'text-slate-500 hover:bg-slate-200 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200'
@@ -271,14 +287,9 @@ export function PreviewCanvas({
             ))}
           </div>
 
-          {/*
-            The width the block is actually drawn at, so the preset is never
-            a guess: "full width" is whatever the canvas can give, and the
-            canvas is only as wide as the window allows.
-          */}
           <span
             title={`The block is drawn at ${previewWidth} pixels wide`}
-            className="whitespace-nowrap rounded-lg border border-slate-300 bg-slate-100 px-2.5 py-1.5 font-mono text-[12px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300"
+            className="hidden whitespace-nowrap rounded-md px-1.5 py-1 font-mono text-[11px] font-medium tabular-nums text-slate-500 xl:inline-block dark:text-slate-400"
           >
             {previewWidth}px
           </span>
@@ -286,124 +297,145 @@ export function PreviewCanvas({
           <button
             type="button"
             onClick={() => onThemeChange(theme === 'dark' ? 'light' : 'dark')}
-            title="Toggle the preview theme"
-            className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-slate-100 px-2.5 py-1.5 text-[12px] font-semibold text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white"
+            title={`Preview theme: ${theme === 'dark' ? 'Dark' : 'Light'} (click to toggle)`}
+            aria-label="Toggle preview theme"
+            className="flex h-7 items-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-100 px-2 text-[11.5px] font-semibold text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white"
           >
             {theme === 'dark' ? (
               <Moon className="h-3.5 w-3.5" />
             ) : (
-              <Check className="h-3.5 w-3.5 text-amber-500" />
+              <Sun className="h-3.5 w-3.5 text-amber-500" />
             )}
-            Preview: {theme === 'dark' ? 'Dark' : 'Light'}
+            <span className="hidden md:inline">{theme === 'dark' ? 'Dark' : 'Light'}</span>
           </button>
 
-          <div className="flex items-center gap-1.5">
+          {connectedToComposer && !storyContext && (
             <button
               type="button"
-              onClick={onOpenLoader}
-              title="Open a block from a live story"
-              className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-slate-100 px-2.5 py-1.5 text-[12px] font-semibold text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white"
+              onClick={onSendToComposer}
+              title="Send this block to the story you are writing"
+              className="flex h-7 items-center gap-1 whitespace-nowrap rounded-lg bg-blue-600 px-2.5 text-[11.5px] font-semibold text-white transition-colors hover:bg-blue-700"
             >
-              <BookOpen className="h-3.5 w-3.5" />
-              From a story
+              <Send className="h-3.5 w-3.5" />
+              Send
+            </button>
+          )}
+
+          {storyContext && (
+            <button
+              type="button"
+              onClick={onImportToStory}
+              title={`Import this block into “${storyContext.storyTitle}”`}
+              className="flex h-7 items-center gap-1 whitespace-nowrap rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 text-[11.5px] font-semibold text-emerald-800 transition-colors hover:border-emerald-400 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-300"
+            >
+              <FilePlus2 className="h-3.5 w-3.5" />
+              {storyContext.blockId ? 'Save' : 'Add'}
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setExportDialogOpen(true)}
+            title="Export React component, Iframe embed, or Schema.org JSON-LD"
+            className="flex h-7 items-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-100 px-2.5 text-[11.5px] font-semibold text-slate-700 transition-colors hover:border-blue-400 hover:text-blue-700 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:border-blue-500 dark:hover:text-blue-300"
+          >
+            <Code className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Export</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setFullscreenOpen(true)}
+            title="Open full-viewport preview"
+            aria-label="Fullscreen preview"
+            className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white"
+          >
+            <Maximize2 className="h-3.5 w-3.5" />
+          </button>
+
+          <div className="relative" ref={moreMenuRef}>
+            <button
+              type="button"
+              onClick={() => setMoreOpen((open) => !open)}
+              aria-expanded={moreOpen}
+              aria-label="More actions"
+              title="More actions (copy, CSV, load from story)"
+              className={`flex h-7 w-7 items-center justify-center rounded-lg border transition-colors ${
+                moreOpen
+                  ? 'border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300'
+                  : 'border-slate-200 bg-slate-100 text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white'
+              }`}
+            >
+              {copied || csvDownloaded ? (
+                <Check className="h-3.5 w-3.5 text-emerald-500" />
+              ) : (
+                <MoreHorizontal className="h-3.5 w-3.5" />
+              )}
             </button>
 
-            {connectedToComposer && !storyContext && (
-              <button
-                type="button"
-                onClick={onSendToComposer}
-                title="Send this block to the story you are writing"
-                className="flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-600 px-2.5 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-blue-700"
+            {moreOpen && (
+              <div
+                className={`absolute right-0 top-full z-50 mt-1.5 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-xl dark:border-slate-700 dark:bg-[#0d1220] ${darkClass}`}
               >
-                <Send className="h-3.5 w-3.5" />
-                Send to story
-              </button>
-            )}
-
-            {storyContext && (
-              <button
-                type="button"
-                onClick={onImportToStory}
-                title={`Import this block into “${storyContext.storyTitle}”`}
-                className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-[12px] font-semibold text-emerald-800 transition-colors hover:border-emerald-400 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-300"
-              >
-                <FilePlus2 className="h-3.5 w-3.5" />
-                {storyContext.blockId ? 'Save to story' : 'Add to story'}
-              </button>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            {csvContent && (
-              <button
-                type="button"
-                onClick={handleDownloadCsv}
-                title="Download tabular data series as CSV"
-                className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-slate-100 px-2.5 py-1.5 text-[12px] font-semibold text-slate-700 transition-colors hover:border-emerald-400 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-emerald-500 dark:hover:text-emerald-300"
-              >
-                {csvDownloaded ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-500" />
-                ) : (
-                  <Download className="h-3.5 w-3.5" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreOpen(false);
+                    onOpenLoader();
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  <BookOpen className="h-3.5 w-3.5 text-slate-400" />
+                  From a story
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void copy('json');
+                    setMoreOpen(false);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  {copied === 'json' ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5 text-slate-400" />
+                  )}
+                  Copy JSON
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void copy('block');
+                    setMoreOpen(false);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  {copied === 'block' ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5 text-slate-400" />
+                  )}
+                  Copy block
+                </button>
+                {csvContent && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleDownloadCsv();
+                      setMoreOpen(false);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                  >
+                    <Download className="h-3.5 w-3.5 text-slate-400" />
+                    Export CSV
+                  </button>
                 )}
-                {csvDownloaded ? 'Downloaded' : 'Export CSV'}
-              </button>
+              </div>
             )}
-
-            <button
-              type="button"
-              onClick={() => setExportDialogOpen(true)}
-              title="Export React component, Iframe embed, or Schema.org JSON-LD"
-              className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-slate-100 px-2.5 py-1.5 text-[12px] font-semibold text-slate-700 transition-colors hover:border-blue-400 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-blue-500 dark:hover:text-blue-300"
-            >
-              <Code className="h-3.5 w-3.5" />
-              Export Code
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setFullscreenOpen(true)}
-              title="Open full-viewport modal with zoom controls"
-              className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-slate-100 px-2.5 py-1.5 text-[12px] font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white"
-            >
-              <Maximize2 className="h-3.5 w-3.5" />
-              Fullscreen
-            </button>
-
-            <button
-              type="button"
-              onClick={() => copy('json')}
-              title="Copy the block's data payload as JSON"
-              className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-slate-100 px-2.5 py-1.5 text-[12px] font-semibold text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white"
-            >
-              {copied === 'json' ? (
-                <Check className="h-3.5 w-3.5 text-emerald-500" />
-              ) : (
-                <Copy className="h-3.5 w-3.5" />
-              )}
-              {copied === 'json' ? 'Copied' : 'Copy JSON'}
-            </button>
-            <button
-              type="button"
-              onClick={() => copy('block')}
-              title="Copy the whole block — id, type, sort order and data — ready to paste into a story"
-              className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-slate-100 px-2.5 py-1.5 text-[12px] font-semibold text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white"
-            >
-              {copied === 'block' ? (
-                <Check className="h-3.5 w-3.5 text-emerald-500" />
-              ) : (
-                <Copy className="h-3.5 w-3.5" />
-              )}
-              {copied === 'block' ? 'Copied' : 'Copy block'}
-            </button>
-
-            {/*
-              The session sits at the end of the toolbar. It is the state
-              of the editor rather than an action on the block, so it reads
-              last — after the things you can do to the block itself.
-            */}
-            <SessionBadge darkClass={darkClass} />
           </div>
+
+          <SessionBadge darkClass={darkClass} />
         </div>
       </header>
 
@@ -436,20 +468,12 @@ export function PreviewCanvas({
 
       {block && block.variants.length > 0 && (
         <div
-          className={`border-b border-slate-200 bg-slate-50 px-6 py-2 dark:border-slate-800 dark:bg-[#0b101c] ${darkClass}`}
+          className={`border-b border-slate-200 bg-slate-50/90 px-4 py-2 dark:border-slate-800 dark:bg-[#0b101c] ${darkClass}`}
         >
           <div className="flex items-center gap-2">
-            {/*
-              The variants scroll on their own, so a block with a dozen of
-              them cannot push the controls beside them off the end of the bar.
-            */}
-            <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+            <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto pb-0.5">
               {block.variants.map((candidate) => {
                 const isActive = candidate.id === variant?.id;
-                /*
-                 * A shipped variant belongs to the repository and cannot be
-                 * removed; a saved one belongs to the newsroom and can.
-                 */
                 const isSaved = Boolean(candidate.saved);
                 return (
                   <span key={candidate.id} className="group relative flex shrink-0 items-center">
@@ -458,10 +482,10 @@ export function PreviewCanvas({
                       onClick={() => onSelectVariant(candidate.id)}
                       title={candidate.description}
                       aria-current={isActive ? 'true' : undefined}
-                      className={`rounded-md px-2.5 py-1 text-[12px] font-semibold transition-colors ${
+                      className={`whitespace-nowrap rounded-md px-2.5 py-1 text-[11.5px] font-semibold transition-colors ${
                         isActive
                           ? 'bg-blue-600 text-white'
-                          : 'bg-slate-200 text-slate-600 hover:bg-slate-300 dark:bg-slate-800/60 dark:text-slate-400 dark:hover:bg-slate-700/70 dark:hover:text-slate-200'
+                          : 'bg-slate-200/80 text-slate-600 hover:bg-slate-300/80 dark:bg-slate-800/60 dark:text-slate-400 dark:hover:bg-slate-700/70 dark:hover:text-slate-200'
                       }`}
                     >
                       {candidate.label}
@@ -472,9 +496,9 @@ export function PreviewCanvas({
                         onClick={() => onDeleteVariant(candidate.id)}
                         title="Remove this saved variant"
                         aria-label={`Remove the ${candidate.label} variant`}
-                        className="ml-1 flex h-6 w-6 items-center justify-center rounded text-slate-500 opacity-0 transition-opacity hover:text-rose-500 focus:opacity-100 group-hover:opacity-100 dark:text-slate-400"
+                        className="ml-0.5 flex h-6 w-6 items-center justify-center rounded text-slate-500 opacity-0 transition-opacity hover:text-rose-500 focus:opacity-100 group-hover:opacity-100 dark:text-slate-400"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-3 w-3" />
                       </button>
                     )}
                   </span>
@@ -483,37 +507,43 @@ export function PreviewCanvas({
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
+              {variantSource === 'local' && (
+                <span
+                  title="Saved variants are being read from this browser only — the newsroom API could not be reached."
+                  className="hidden items-center gap-1 rounded-md bg-amber-100/80 px-1.5 py-1 text-[10px] font-semibold text-amber-800 lg:inline-flex dark:bg-amber-500/15 dark:text-amber-300"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                  Local
+                </span>
+              )}
+
               <button
                 type="button"
                 onClick={() => setNamingVariant(true)}
                 title="Save the payload as it stands now as a new variant"
-                className="flex min-h-7 items-center gap-1 rounded-md border border-dashed border-slate-300 px-2 py-1 text-[11px] font-semibold text-slate-500 transition-colors hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:text-slate-400 dark:hover:border-blue-500 dark:hover:text-blue-300"
+                className="flex h-7 items-center gap-1 whitespace-nowrap rounded-md border border-dashed border-slate-300 px-2 text-[11px] font-semibold text-slate-500 transition-colors hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:text-slate-400 dark:hover:border-blue-500 dark:hover:text-blue-300"
               >
                 <Plus className="h-3 w-3" />
-                Save as variant
+                Save
               </button>
 
               {block && block.variants.length > 1 && (
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    Compare
-                  </span>
-                  <select
-                    value={compareWith}
-                    onChange={(event) => setCompareWith(event.target.value)}
-                    aria-label="Compare with another variant"
-                    className="min-h-7 rounded-md border border-slate-300 bg-white px-1.5 py-1 text-[11px] font-semibold text-slate-600 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300"
-                  >
-                    <option value="">Off</option>
-                    {block.variants
-                      .filter((candidate) => candidate.id !== variant?.id)
-                      .map((candidate) => (
-                        <option key={candidate.id} value={candidate.id}>
-                          {candidate.label}
-                        </option>
-                      ))}
-                  </select>
-                </div>
+                <select
+                  value={compareWith}
+                  onChange={(event) => setCompareWith(event.target.value)}
+                  aria-label="Compare with another variant"
+                  title="Compare with another variant"
+                  className="h-7 rounded-md border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-600 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300"
+                >
+                  <option value="">Compare: Off</option>
+                  {block.variants
+                    .filter((candidate) => candidate.id !== variant?.id)
+                    .map((candidate) => (
+                      <option key={candidate.id} value={candidate.id}>
+                        vs {candidate.label}
+                      </option>
+                    ))}
+                </select>
               )}
 
               {payload &&
@@ -529,27 +559,11 @@ export function PreviewCanvas({
             </div>
           </div>
 
-          {/*
-            A label says what a variant is called; the description says what
-            it is. With a treatment for every branch of a block, that line
-            is what tells two of them apart.
-          */}
           {variant?.description && (
             <p className="mt-1 truncate text-[11px] text-slate-500 dark:text-slate-400">
               {variant.description}
             </p>
           )}
-        </div>
-      )}
-
-      {/*
-        Where the saved variants came from. A studio reading the browser's
-        own variants is not the same as one reading the newsroom's, and an
-        editor should not have to guess which they are looking at.
-      */}
-      {block && variantSource === 'local' && (
-        <div className="border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-[11px] font-medium text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
-          Saved variants are being read from this browser only — the newsroom could not be reached.
         </div>
       )}
 
@@ -583,25 +597,18 @@ export function PreviewCanvas({
         />
       )}
 
-      <div ref={scrollerRef} className="@container flex-1 overflow-auto p-6">
-        {/*
-          The preview is drawn in a frame, so the block is laid out for the
-          width that was chosen rather than for the studio's own window.
-
-          A comparison puts two blocks side by side when the canvas has room
-          for them, and stacks them when it does not. The window is mostly
-          taken by the catalog and the inspector, so a window-sized rule
-          would almost never fire and the comparison would always stack.
-        */}
+      <div ref={scrollerRef} className="@container flex-1 overflow-auto p-4 sm:p-5">
         <div
           className={`preview-surface mx-auto ${
             isComparing ? (sideBySide ? 'grid grid-cols-2 gap-4' : 'flex flex-col gap-4') : ''
           }`}
         >
           <div>
-            <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              {isComparing ? 'Editing' : (variant?.label ?? 'Preview')}
-            </p>
+            {isComparing && (
+              <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Editing
+              </p>
+            )}
             <div className="mx-auto flex w-fit min-w-full justify-center">
               <BlockPreviewFrame
                 block={previewBlock}
@@ -611,12 +618,6 @@ export function PreviewCanvas({
                 renderKey={variant?.id}
               />
             </div>
-
-            {variant?.description && (
-              <p className="mt-3 text-center text-[12px] text-slate-500 dark:text-slate-400">
-                {variant.description}
-              </p>
-            )}
           </div>
 
           {isComparing && compareVariant && compareBlock && (
@@ -633,9 +634,6 @@ export function PreviewCanvas({
                   renderKey={compareVariant.id}
                 />
               </div>
-              <p className="mt-3 text-center text-[12px] text-slate-500 dark:text-slate-400">
-                {compareVariant.description ? `— ${compareVariant.description}` : '—'}
-              </p>
             </div>
           )}
         </div>

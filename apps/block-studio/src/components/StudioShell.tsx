@@ -49,8 +49,8 @@ export type ChromeTheme = 'light' | 'dark';
  * the inspector can never be pushed off the edge of the window, where it
  * could not be reached.
  */
-const SIDEBAR_WIDTH = 300;
-const INSPECTOR_WIDTH = 420;
+const SIDEBAR_WIDTH = 248;
+const INSPECTOR_WIDTH = 320;
 const COLLAPSED_WIDTH = 44;
 
 const THEME_STORAGE_KEY = 'block_studio_theme';
@@ -601,8 +601,8 @@ export function StudioShell() {
          * the canvas is squeezed to nothing, and the inspector is pushed off
          * the edge where it cannot be reached at all.
          */
-        gridTemplateColumns: `${sidebarOpen ? `min(${SIDEBAR_WIDTH}px, 30vw)` : `${COLLAPSED_WIDTH}px`} minmax(0,1fr) ${
-          inspectorOpen ? `min(${INSPECTOR_WIDTH}px, 34vw)` : `${COLLAPSED_WIDTH}px`
+        gridTemplateColumns: `${sidebarOpen ? `min(${SIDEBAR_WIDTH}px, 22vw)` : `${COLLAPSED_WIDTH}px`} minmax(0,1fr) ${
+          inspectorOpen ? `min(${INSPECTOR_WIDTH}px, 26vw)` : `${COLLAPSED_WIDTH}px`
         }`,
       }}
     >

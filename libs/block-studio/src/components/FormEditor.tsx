@@ -135,6 +135,11 @@ function JsonField({
     }
   };
 
+  const smartRows = React.useMemo(() => {
+    const lineCount = text ? text.split('\n').length : 2;
+    return Math.min(8, Math.max(2, lineCount));
+  }, [text]);
+
   return (
     <div>
       <textarea
@@ -153,7 +158,7 @@ function JsonField({
           }
         }}
         spellCheck={false}
-        rows={6}
+        rows={smartRows}
         className={`w-full resize-y rounded-md border bg-white p-2 font-mono text-[12px] leading-relaxed text-slate-800 focus:outline-none dark:bg-slate-950/70 dark:text-slate-200 ${
           error
             ? 'border-rose-400 dark:border-rose-500/60'
@@ -626,33 +631,46 @@ function FieldControl({
     );
   }
 
-  /** The control itself, drawn the way the field's control asks for. */
-  const control = (() => {
-    if (field.kind === 'boolean') {
-      /*
-       * A boolean the payload leaves unset shows its schema default, so the
-       * control agrees with what the renderer actually does. `chart.legend.show`
-       * defaults to true, so an absent legend is drawn — and the checkbox says
-       * so too.
-       */
-      const effective = value === undefined ? Boolean(field.defaultValue) : Boolean(value);
+  if (field.kind === 'boolean') {
+    const effective = value === undefined ? Boolean(field.defaultValue) : Boolean(value);
 
-      return (
-        <div className="flex items-center gap-2">
+    return (
+      <div>
+        <label
+          htmlFor={`field_${path}`}
+          className="flex items-center gap-2 rounded-md py-0.5 text-[12.5px] font-medium text-slate-700 dark:text-slate-200"
+        >
           <input
             id={`field_${path}`}
             type="checkbox"
             checked={effective}
             onChange={(event) => onChange(path, event.target.checked)}
-            className="h-3.5 w-3.5 accent-blue-500"
+            className="h-3.5 w-3.5 shrink-0 accent-blue-500"
           />
-          <label htmlFor={`field_${path}`} className="text-[12px] text-slate-600">
-            {field.label}
-          </label>
-        </div>
-      );
-    }
+          <span className="truncate">{field.label}</span>
+          {!field.required && <span className="text-[9px] uppercase text-slate-400">optional</span>}
+          {changed && (
+            <span
+              title="Changed since this payload was loaded"
+              className="rounded bg-amber-100 px-1 py-px text-[9px] font-bold uppercase text-amber-700 dark:bg-amber-500/15 dark:text-amber-400"
+            >
+              edited
+            </span>
+          )}
+          {hasError && (
+            <span className="text-[9px] font-bold uppercase text-rose-600 dark:text-rose-400">
+              invalid
+            </span>
+          )}
+        </label>
+        {helpLine}
+        {errorLine}
+      </div>
+    );
+  }
 
+  /** The control itself, drawn the way the field's control asks for. */
+  const control = (() => {
     if (field.control === 'segment') {
       return <SegmentField field={field} path={path} value={value} onChange={onChange} />;
     }
@@ -699,7 +717,6 @@ function FieldControl({
     if (field.kind === 'number') {
       return (
         <div>
-          {label}
           <input
             id={`field_${path}`}
             type="number"
@@ -737,11 +754,11 @@ function FieldControl({
     if (field.kind === 'textarea') {
       return (
         <textarea
-          rows={3}
+          rows={2}
           value={value === undefined || value === null ? '' : String(value)}
           placeholder={placeholderFor(field)}
           onChange={(event) => onChange(path, event.target.value)}
-          className={`${INPUT_CLASS} resize-y font-mono leading-relaxed`}
+          className={`${INPUT_CLASS} resize-y leading-relaxed`}
         />
       );
     }

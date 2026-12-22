@@ -87,7 +87,7 @@ export default function PreviewPage() {
         ref={cardRef}
         className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
       >
-        <div className="px-6 py-5">
+        <div className="px-4 py-3.5 sm:px-5 sm:py-4">
           {block ? (
             <BlockItem
               key={`${block.blockType}:${renderKey}`}

@@ -50,7 +50,7 @@ export function BlockForm({ sections, payload, baseline, onChange, issues }: Blo
     });
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       {sections.map((section, index) => {
         const expanded = isOpen(section.id, index);
         const sectionData = getAtPath(payload, section.path);
@@ -58,37 +58,37 @@ export function BlockForm({ sections, payload, baseline, onChange, issues }: Blo
         return (
           <section
             key={section.id}
-            className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/30"
+            className="overflow-hidden rounded-lg border border-slate-200/80 bg-white dark:border-slate-800/80 dark:bg-slate-900/25"
           >
             <button
               type="button"
               onClick={() => toggle(section.id, index)}
               aria-expanded={expanded}
-              className="flex w-full items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-slate-100 dark:hover:bg-slate-800/60"
+              className="flex w-full items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-slate-100 dark:hover:bg-slate-800/50"
             >
               {expanded ? (
                 <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400" />
               ) : (
                 <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400" />
               )}
-              <span className="flex-1 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              <span className="flex-1 text-[10.5px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                 {section.label}
               </span>
             </button>
 
             {expanded && (
-              <div className="border-t border-slate-200 p-3 dark:border-slate-800">
+              <div className="border-t border-slate-200/70 p-3 dark:border-slate-800/70">
                 {section.description && (
                   <p className="mb-3 text-[11px] leading-relaxed text-slate-500">
                     {section.description}
                   </p>
                 )}
 
-                <div className="space-y-4">
+                <div className="space-y-3.5">
                   {section.groups.map((group) => (
                     <div key={group.id}>
                       {group.id !== 'default' && (
-                        <h4 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        <h4 className="mb-2 text-[10.5px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                           {group.label}
                         </h4>
                       )}
