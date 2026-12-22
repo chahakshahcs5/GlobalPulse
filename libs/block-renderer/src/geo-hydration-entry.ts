@@ -95,26 +95,31 @@ function hydrateSlot(entry: GeoHydrationSlotEntry): Promise<void> {
             height: 460,
             autoRotate: false,
             staticFrame: true,
-            onReady: () => {
-              window.clearTimeout(guardTimer);
-              revealTarget(targetCanvas);
-              finish();
-            },
             onError: () => {
               window.clearTimeout(guardTimer);
               finish();
             },
           });
-          void threeAdapter.loadData({
-            layers: entry.data.layers,
-            routes: entry.data.routes,
-            markers: entry.data.markers,
-            annotations: [
-              ...((firstScene.annotations as unknown[] | undefined) ?? []),
-              ...((entry.data.annotations as unknown[] | undefined) ?? []),
-            ],
-            highlightRegion: firstScene.highlightRegion,
-          });
+          void threeAdapter
+            .loadData({
+              layers: entry.data.layers,
+              routes: entry.data.routes,
+              markers: entry.data.markers,
+              annotations: [
+                ...((firstScene.annotations as unknown[] | undefined) ?? []),
+                ...((entry.data.annotations as unknown[] | undefined) ?? []),
+              ],
+              highlightRegion: firstScene.highlightRegion,
+            })
+            .then(() => {
+              window.clearTimeout(guardTimer);
+              revealTarget(targetCanvas);
+              finish();
+            })
+            .catch(() => {
+              window.clearTimeout(guardTimer);
+              finish();
+            });
           return;
         }
 
@@ -136,23 +141,28 @@ function hydrateSlot(entry: GeoHydrationSlotEntry): Promise<void> {
             interactive: false,
             showControls: false,
             staticFrame: true,
-            onReady: () => {
-              window.clearTimeout(guardTimer);
-              revealTarget(host);
-              finish();
-            },
             onFallback: () => {
               window.clearTimeout(guardTimer);
               finish();
             },
           });
-          void mlAdapter.loadData({
-            layers: entry.data.layers,
-            routes: entry.data.routes,
-            markers: entry.data.markers,
-            annotations: entry.data.annotations,
-            highlightRegion: firstScene.highlightRegion,
-          });
+          void mlAdapter
+            .loadData({
+              layers: entry.data.layers,
+              routes: entry.data.routes,
+              markers: entry.data.markers,
+              annotations: entry.data.annotations,
+              highlightRegion: firstScene.highlightRegion,
+            })
+            .then(() => {
+              window.clearTimeout(guardTimer);
+              revealTarget(host);
+              finish();
+            })
+            .catch(() => {
+              window.clearTimeout(guardTimer);
+              finish();
+            });
           return;
         }
       }
@@ -200,22 +210,27 @@ function hydrateSlot(entry: GeoHydrationSlotEntry): Promise<void> {
             interactive: false,
             showControls: false,
             staticFrame: true,
-            onReady: () => {
-              window.clearTimeout(guardTimer);
-              if (svgBackdrop) svgBackdrop.style.display = 'none';
-              finish();
-            },
             onFallback: () => {
               window.clearTimeout(guardTimer);
               finish();
             },
           });
-          void mlAdapter.loadData({
-            layers: entry.data.layers,
-            routes: entry.data.routes,
-            markers: entry.data.markers,
-            annotations: entry.data.annotations,
-          });
+          void mlAdapter
+            .loadData({
+              layers: entry.data.layers,
+              routes: entry.data.routes,
+              markers: entry.data.markers,
+              annotations: entry.data.annotations,
+            })
+            .then(() => {
+              window.clearTimeout(guardTimer);
+              if (svgBackdrop) svgBackdrop.style.display = 'none';
+              finish();
+            })
+            .catch(() => {
+              window.clearTimeout(guardTimer);
+              finish();
+            });
           return;
         }
       }

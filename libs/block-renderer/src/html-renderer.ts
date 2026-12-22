@@ -38,6 +38,32 @@ export interface RenderedHtmlDocument {
 
 let cachedMermaidScript: string | null | undefined;
 let cachedGeoHydrationScript: string | null | undefined;
+let cachedMapLibreWorkerScript: string | null | undefined;
+
+function loadLocalMapLibreWorkerScript(): string | null {
+  if (cachedMapLibreWorkerScript !== undefined) return cachedMapLibreWorkerScript;
+  const req = createRequire(path.join(process.cwd(), 'package.json'));
+  const searchPaths = [
+    process.cwd(),
+    path.join(process.cwd(), 'libs', 'blocks-ui'),
+    path.join(process.cwd(), 'apps', 'web'),
+    path.join(process.cwd(), 'apps', 'block-studio'),
+  ];
+  try {
+    const pkgJson = req.resolve('maplibre-gl/package.json', { paths: searchPaths });
+    const workerPath = path.join(path.dirname(pkgJson), 'dist', 'maplibre-gl-worker.mjs');
+    if (fs.existsSync(workerPath)) {
+      const raw = fs.readFileSync(workerPath, 'utf8');
+      // Strip trailing ESM export so the worker executes cleanly via classic Blob URL under about:blank
+      cachedMapLibreWorkerScript = raw.replace(/export\s*\{[^}]*\}\s*;?\s*(\/\/#[^\n]*)?$/m, '');
+      return cachedMapLibreWorkerScript;
+    }
+  } catch {
+    // MapLibre worker script optional when maplibre-gl is not installed
+  }
+  cachedMapLibreWorkerScript = null;
+  return null;
+}
 
 function loadLocalGeoHydrationBundle(): string | null {
   if (cachedGeoHydrationScript !== undefined) return cachedGeoHydrationScript;
@@ -287,12 +313,21 @@ function buildGeoWebGlHydrationScript(
 
   if (geoSlots.length === 0) return '';
 
-  return `<script type="application/json" id="geo-blocks-payload">${JSON.stringify(geoSlots).replace(/</g, '\\u003c')}</script>
+  const workerScript = loadLocalMapLibreWorkerScript();
+  const workerTag = workerScript
+    ? `<script type="application/json" id="maplibre-worker-source">${JSON.stringify(workerScript).replace(/</g, '\\u003c')}</script>\n`
+    : '';
+
+  return `${workerTag}<script type="application/json" id="geo-blocks-payload">${JSON.stringify(geoSlots).replace(/</g, '\\u003c')}</script>
 <script>${bundle}</script>`;
 }
 
-function buildMermaidHydrationScript(theme: 'light' | 'dark', hasGeoBundle = false): string {
-  const bundle = loadLocalMermaidBundle();
+function buildMermaidHydrationScript(
+  theme: 'light' | 'dark',
+  hasGeoBundle = false,
+  includeMermaid = true
+): string {
+  const bundle = includeMermaid ? loadLocalMermaidBundle() : null;
   if (!bundle) {
     return hasGeoBundle
       ? `<script>
@@ -558,7 +593,7 @@ export async function renderHydratedTemplateToHtml(
 
   const hydrationScript =
     options.includeClientHydration && (hasMermaidDiagrams || Boolean(geoWebGlScript))
-      ? buildMermaidHydrationScript(canvas.theme, Boolean(geoWebGlScript))
+      ? buildMermaidHydrationScript(canvas.theme, Boolean(geoWebGlScript), hasMermaidDiagrams)
       : hasSandboxFrames && options.includeClientHydration
         ? sandboxWaitSnippet
         : `<script>window.__BLOCK_RENDER_READY__ = true;</script>`;

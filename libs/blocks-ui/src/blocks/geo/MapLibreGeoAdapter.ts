@@ -47,6 +47,7 @@ const HIGHLIGHT_LINE_ID = 'geo-highlight-line';
 const BUILDINGS_LAYER_ID = 'geo-3d-buildings';
 
 let pmtilesProtocolRegistered = false;
+let configuredBlobWorkerUrl: string | null = null;
 
 function hexToRgbaTuple(hex: string | undefined, alpha = 215): [number, number, number, number] {
   if (!hex || !hex.startsWith('#')) return [56, 189, 248, alpha];
@@ -107,6 +108,26 @@ export class MapLibreGeoAdapter implements GeoVisualization {
     }
     if (this.destroyed) return;
     this.engine = engine;
+
+    if (!engine.getWorkerUrl?.() && typeof document !== 'undefined') {
+      const workerEl = document.getElementById('maplibre-worker-source');
+      if (workerEl?.textContent) {
+        try {
+          if (!configuredBlobWorkerUrl) {
+            const workerSrc = JSON.parse(workerEl.textContent) as string;
+            if (workerSrc) {
+              configuredBlobWorkerUrl =
+                URL.createObjectURL(new Blob([workerSrc], { type: 'text/javascript' })) + '#.cjs';
+            }
+          }
+          if (configuredBlobWorkerUrl) {
+            engine.setWorkerUrl?.(configuredBlobWorkerUrl);
+          }
+        } catch {
+          // Ignore malformed inline worker payload
+        }
+      }
+    }
 
     if (!pmtilesProtocolRegistered) {
       try {
@@ -204,7 +225,9 @@ export class MapLibreGeoAdapter implements GeoVisualization {
         this.applyBuildings3d(this.buildings3d);
 
         await this.attachDeckOverlay();
-        await this.attachTerraDraw();
+        if (this.options.interactive !== false && !this.options.staticFrame) {
+          await this.attachTerraDraw();
+        }
 
         for (const layer of this.pendingLayers.values()) {
           this.renderMapLibreLayer(layer);
