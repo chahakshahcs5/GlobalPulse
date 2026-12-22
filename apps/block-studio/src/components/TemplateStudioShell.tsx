@@ -361,24 +361,24 @@ export function TemplateStudioShell({
   return (
     <div
       className="grid h-screen overflow-hidden bg-[#f8fafc] dark:bg-[#080c16]"
-      style={{ gridTemplateColumns: 'min(320px, 28vw) minmax(0, 1fr) min(430px, 34vw)' }}
+      style={{ gridTemplateColumns: 'min(264px, 22vw) minmax(0, 1fr) min(336px, 26vw)' }}
     >
       {/* LEFT PANEL: Template Gallery + Block Slot Stack */}
       <aside
         className={`flex h-screen flex-col overflow-hidden border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0d1220] ${darkClass}`}
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800">
-          <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-900">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-2.5 dark:border-slate-800">
+          <div className="flex min-w-0 flex-1 items-center gap-0.5 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-900">
             <button
               type="button"
               onClick={onSwitchToSingleBlock}
-              className="rounded-md px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+              className="flex-1 rounded-md px-2 py-1 text-[11px] font-bold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
             >
-              Single Block
+              Single
             </button>
             <button
               type="button"
-              className="flex items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-bold text-white"
+              className="flex flex-1 items-center justify-center gap-1 rounded-md bg-blue-600 px-2 py-1 text-[11px] font-bold text-white"
             >
               <Layers className="h-3 w-3" />
               Templates
@@ -388,7 +388,8 @@ export function TemplateStudioShell({
             type="button"
             onClick={onToggleChromeTheme}
             title="Toggle studio chrome theme"
-            className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 text-slate-500 hover:text-slate-900 dark:border-slate-700 dark:text-slate-400"
+            aria-label="Toggle studio chrome theme"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 dark:border-slate-700 dark:text-slate-400"
           >
             {chromeTheme === 'dark' ? (
               <Sun className="h-3.5 w-3.5" />
@@ -626,37 +627,42 @@ export function TemplateStudioShell({
         }`}
       >
         <header
-          className={`flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-2.5 dark:border-slate-800 dark:bg-[#0d1220] ${darkClass}`}
+          className={`flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-2 dark:border-slate-800 dark:bg-[#0d1220] ${darkClass}`}
         >
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                value={template.name}
-                onChange={(e) => {
-                  setTemplate((curr) => ({ ...curr, name: e.target.value }));
-                  setIsUnsavedDraft(true);
-                }}
-                aria-label="Template name"
-                className="min-w-[200px] rounded border border-transparent bg-transparent px-1 py-0.5 text-sm font-bold text-slate-900 focus:border-blue-500 focus:outline-none dark:text-white"
-              />
-              <span className="rounded bg-slate-200 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                {source === 'server' ? 'synced' : 'local'}
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <input
+              type="text"
+              value={template.name}
+              onChange={(e) => {
+                setTemplate((curr) => ({ ...curr, name: e.target.value }));
+                setIsUnsavedDraft(true);
+              }}
+              aria-label="Template name"
+              className="min-w-0 max-w-[240px] flex-1 truncate rounded border border-transparent bg-transparent px-1 py-0.5 text-[13.5px] font-bold text-slate-900 focus:border-blue-500 focus:outline-none dark:text-white"
+            />
+            <span
+              title={
+                source === 'server'
+                  ? 'Synced with the newsroom API'
+                  : 'Stored in this browser only — newsroom API unreachable'
+              }
+              className="hidden shrink-0 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 xl:inline-block dark:bg-slate-800 dark:text-slate-400"
+            >
+              {source === 'server' ? 'synced' : 'local'}
+            </span>
+            {!hydrated.ok && (
+              <span className="shrink-0 rounded bg-rose-100 px-1.5 py-0.5 text-[10.5px] font-bold text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
+                {hydrated.issues.length} issue{hydrated.issues.length === 1 ? '' : 's'}
               </span>
-              {!hydrated.ok && (
-                <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[11px] font-bold text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
-                  {hydrated.issues.length} issue{hydrated.issues.length === 1 ? '' : 's'}
-                </span>
-              )}
-            </div>
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5">
             <select
               value={template.canvas.preset}
               onChange={(e) => applyPresetDimensions(e.target.value as TemplateCanvasPreset)}
               aria-label="Canvas preset size"
-              className="rounded-lg border border-slate-300 bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200"
+              className="h-7 max-w-[140px] rounded-lg border border-slate-200 bg-slate-100 px-2 text-[11.5px] font-semibold text-slate-700 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-200"
             >
               {Object.values(TEMPLATE_CANVAS_PRESETS).map((p) => (
                 <option key={p.preset} value={p.preset}>
@@ -678,12 +684,13 @@ export function TemplateStudioShell({
                 }));
                 setIsUnsavedDraft(true);
               }}
-              className="flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200"
+              title="Toggle stack / grid layout"
+              className="flex h-7 items-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-100 px-2 text-[11.5px] font-semibold text-slate-700 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-200"
             >
               <LayoutGrid className="h-3.5 w-3.5" />
-              {template.canvas.layout === 'grid'
-                ? `Grid (${template.canvas.columns} cols)`
-                : 'Stack'}
+              <span className="hidden lg:inline">
+                {template.canvas.layout === 'grid' ? `Grid ${template.canvas.columns}c` : 'Stack'}
+              </span>
             </button>
 
             <button
@@ -698,37 +705,41 @@ export function TemplateStudioShell({
                 }));
                 setIsUnsavedDraft(true);
               }}
-              className="flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200"
+              title={`Preview theme: ${template.canvas.theme === 'dark' ? 'Dark' : 'Light'}`}
+              aria-label="Toggle preview theme"
+              className="flex h-7 items-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-100 px-2 text-[11.5px] font-semibold text-slate-700 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-200"
             >
               {template.canvas.theme === 'dark' ? (
                 <Moon className="h-3.5 w-3.5" />
               ) : (
                 <Sun className="h-3.5 w-3.5 text-amber-500" />
               )}
-              {template.canvas.theme === 'dark' ? 'Dark' : 'Light'}
+              <span className="hidden md:inline">
+                {template.canvas.theme === 'dark' ? 'Dark' : 'Light'}
+              </span>
             </button>
 
             <button
               type="button"
               onClick={handleSaveTemplate}
-              className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200"
+              className="flex h-7 items-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-100 px-2.5 text-[11.5px] font-semibold text-slate-700 hover:border-blue-400 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-200"
             >
               <Save className="h-3.5 w-3.5" />
-              {template.builtIn ? 'Save Copy' : 'Save'}
+              {template.builtIn ? 'Copy' : 'Save'}
             </button>
 
             <button
               type="button"
               onClick={() => setExportOpen(true)}
-              className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-500"
+              className="flex h-7 items-center gap-1 whitespace-nowrap rounded-lg bg-blue-600 px-2.5 text-[11.5px] font-semibold text-white hover:bg-blue-500"
             >
               <Download className="h-3.5 w-3.5" />
-              Export / API
+              Export
             </button>
           </div>
         </header>
 
-        <div className="flex-1 overflow-auto p-6">
+        <div className="flex-1 overflow-auto p-4 sm:p-5">
           <div className="mx-auto flex w-fit min-w-full justify-center">
             <TemplatePreviewFrame
               slides={hydrated.slides}
@@ -743,20 +754,20 @@ export function TemplateStudioShell({
       <aside
         className={`flex h-screen flex-col overflow-hidden border-l border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0d1220] ${darkClass}`}
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2.5 dark:border-slate-800">
-          <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-900/70">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-2 dark:border-slate-800">
+          <div className="flex items-center gap-0.5 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-900/70">
             {(
               [
-                { id: 'data', label: 'Data Feed' },
-                { id: 'slot', label: 'Slot Editor' },
-                { id: 'canvas', label: 'Canvas & Brand' },
+                { id: 'data', label: 'Data' },
+                { id: 'slot', label: 'Slot' },
+                { id: 'canvas', label: 'Brand' },
               ] as Array<{ id: RightTab; label: string }>
             ).map((t) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => setRightTab(t.id)}
-                className={`rounded-md px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors ${
+                className={`rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider transition-colors ${
                   rightTab === t.id
                     ? 'bg-blue-600 text-white'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
@@ -771,7 +782,7 @@ export function TemplateStudioShell({
             type="button"
             onClick={() => setData(buildSampleDataForTemplate(template))}
             title="Reset data feed to template example data"
-            className="flex items-center gap-1 rounded-lg border border-slate-300 px-2 py-1 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300"
+            className="flex h-7 items-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 px-2 text-[11px] font-semibold text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:text-slate-300"
           >
             <RotateCcw className="h-3 w-3" />
             Sample

@@ -110,8 +110,12 @@ export function BlockPreviewFrame({
       src="/preview"
       scrolling="no"
       onLoad={sendRender}
-      style={{ width: `${width}px`, height: `${height}px` }}
-      className="block border-0 bg-transparent"
+      style={{
+        width: `${width}px`,
+        height: `${height}px`,
+        colorScheme: theme,
+      }}
+      className="block overflow-hidden rounded-xl border-0 bg-transparent"
     />
   );
 }

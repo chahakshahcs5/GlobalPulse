@@ -73,8 +73,12 @@ export function TemplatePreviewFrame({
       src="/render"
       scrolling="no"
       onLoad={sendRender}
-      style={{ width: `${canvas.width}px`, height: `${height}px` }}
-      className="block border-0 bg-transparent"
+      style={{
+        width: `${canvas.width}px`,
+        height: `${height}px`,
+        colorScheme: canvas.theme,
+      }}
+      className="block overflow-hidden rounded-xl border-0 bg-transparent"
     />
   );
 }

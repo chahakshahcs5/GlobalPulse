@@ -87,7 +87,11 @@
    */
   html:has(.preview-frame),
   body:has(.preview-frame) {
-    background: transparent;
+    background: transparent !important;
+  }
+
+  html:has(.preview-frame.dark) {
+    color-scheme: dark;
   }
 
   /*
