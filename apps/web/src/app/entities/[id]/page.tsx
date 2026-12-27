@@ -6,6 +6,10 @@ import { ArrowLeft, Calendar, Newspaper } from 'lucide-react';
 import type { Story, Event as NewsEvent, Entity } from '@ai-news/schemas';
 import { DEMO_ENTITIES, DEMO_STORIES, DEMO_EVENTS } from '../../../lib/demo-data';
 
+export function generateStaticParams() {
+  return process.env.STATIC_EXPORT === '1' ? Object.keys(DEMO_ENTITIES).map((id) => ({ id })) : [];
+}
+
 interface EntityPageProps {
   params: Promise<{ id: string }>;
 }

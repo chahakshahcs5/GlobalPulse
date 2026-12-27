@@ -15,6 +15,8 @@ export interface TemplatePreviewFrameProps {
   label?: string;
 }
 
+const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/$/, '');
+
 export function TemplatePreviewFrame({
   slides,
   canvas,
@@ -70,7 +72,7 @@ export function TemplatePreviewFrame({
     <iframe
       ref={frameRef}
       title={label}
-      src="/render"
+      src={`${BASE_PATH}/render`}
       scrolling="no"
       onLoad={sendRender}
       style={{

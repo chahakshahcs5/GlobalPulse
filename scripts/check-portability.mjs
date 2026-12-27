@@ -15,6 +15,7 @@ const SKIP_DIRS = new Set([
   '.next',
   'dist',
   'build',
+  'out',
   'coverage',
   '.nx',
   '.turbo',

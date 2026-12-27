@@ -6,6 +6,10 @@ interface StoryLayoutProps {
   params: Promise<{ slug: string }> | { slug: string };
 }
 
+export function generateStaticParams() {
+  return process.env.STATIC_EXPORT === '1' ? [{ slug: '_' }] : [];
+}
+
 export async function generateMetadata({
   params,
 }: {

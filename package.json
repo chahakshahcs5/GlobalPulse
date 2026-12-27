@@ -34,6 +34,9 @@
   "scripts": {
     "build": "nx run-many --target=build",
     "build:packages": "node scripts/build-packages.mjs",
+    "release:build": "node scripts/build-release.mjs --target=all",
+    "release:win": "node scripts/build-release.mjs --target=win32-x64",
+    "release:android": "node scripts/build-release.mjs --target=android-arm64",
     "test": "vitest run tests/unit tests/integration",
     "test:unit": "vitest run tests/unit --maxWorkers=4",
     "test:integration": "vitest run tests/integration",

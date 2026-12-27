@@ -327,7 +327,14 @@ export async function seedDatabase(db: DatabaseService): Promise<void> {
   );
 }
 
-if (require.main === module) {
+// Guard against running when bundled into a single-file server executable where
+// esbuild shares `require.main === module` across all bundled modules.
+const isSeedCliEntry =
+  require.main === module &&
+  typeof process.argv[1] === 'string' &&
+  /(?:^|[\\/])seed\.(?:ts|js|cjs|mjs)$/.test(process.argv[1]);
+
+if (isSeedCliEntry) {
   const dbInstance = new DatabaseService();
   dbInstance
     .initialize()

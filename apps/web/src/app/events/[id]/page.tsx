@@ -6,6 +6,10 @@ import { formatDeterministicDate } from '../../../lib/date-utils';
 import type { Story, Entity, Event as NewsEvent } from '@ai-news/schemas';
 import { DEMO_EVENTS, DEMO_STORIES, DEMO_ENTITIES } from '../../../lib/demo-data';
 
+export function generateStaticParams() {
+  return process.env.STATIC_EXPORT === '1' ? Object.keys(DEMO_EVENTS).map((id) => ({ id })) : [];
+}
+
 interface EventPageProps {
   params: Promise<{ id: string }>;
 }

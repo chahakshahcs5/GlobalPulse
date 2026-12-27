@@ -150,3 +150,59 @@ google-chrome \
 - **Auto-rotation**: Cycles lead stories every 25 seconds without page reload.
 - **Live Clock**: Synchronized UTC millisecond-precision clock display.
 - **Multi-Pane Layout**: Side-by-side D3 settlement bar charts, MapLibre geographic epicenters, and breaking ticker ribbons.
+
+---
+
+## 4. Release Binaries & Android APK (CI/CD)
+
+The GitHub Actions workflow `.github/workflows/release.yml` builds and publishes downloadable release assets on every `v*` tag push (and via manual `workflow_dispatch`, with an optional `prerelease` / `tag` input).
+
+### 4.1 Published Artifacts
+
+| App                   | Windows x64 (`win32-x64`)                | Android arm64 (`android-arm64`)                 | Static Export / APK                      |
+| :-------------------- | :--------------------------------------- | :---------------------------------------------- | :--------------------------------------- |
+| `server` (all-in-one) | `globalpulse-server-win32-x64.zip`       | `globalpulse-server-android-arm64.tar.gz`       | —                                        |
+| `api`                 | `globalpulse-api-win32-x64.exe`          | `globalpulse-api-android-arm64.tar.gz`          | —                                        |
+| `mcp-server`          | `globalpulse-mcp-server-win32-x64.exe`   | `globalpulse-mcp-server-android-arm64.tar.gz`   | —                                        |
+| `worker`              | `globalpulse-worker-win32-x64.exe`       | `globalpulse-worker-android-arm64.tar.gz`       | —                                        |
+| `web`                 | `globalpulse-web-win32-x64.zip`          | `globalpulse-web-android-arm64.tar.gz`          | `globalpulse-web-static.tar.gz`          |
+| `block-studio`        | `globalpulse-block-studio-win32-x64.zip` | `globalpulse-block-studio-android-arm64.tar.gz` | `globalpulse-block-studio-static.tar.gz` |
+| `mobile`              | —                                        | —                                               | `globalpulse-mobile-android.apk`         |
+
+Every release also includes `SHA256SUMS.txt` for integrity verification.
+
+- **Low-RAM All-in-One `server`** runs `api`, `mcp-server`, `worker`, and (when `static-web/` / `static-studio/` sit beside it) both static frontends inside **one** Node.js process with a single V8 isolate, Prisma WASM instance, and database pool. Toggle services with `ENABLE_MCP=false` or `ENABLE_WORKER=false`, or override static paths with `STATIC_WEB_DIR` / `STATIC_STUDIO_DIR`.
+- **Static frontend exports** (`STATIC_EXPORT=1`) emit pure HTML/CSS/JS bundles (`globalpulse-web-static.tar.gz`, `globalpulse-block-studio-static.tar.gz`) that need zero Node.js runtime to serve.
+- **Minified backend bundles**: `scripts/build-release.mjs` minifies all esbuild bundles (`minify: true`, `keepNames: true`) to reduce disk size, V8 parse memory, and cold-boot time.
+- **Windows backend `.exe` files** are standalone Node.js Single Executable Applications (SEA) with Prisma's `query_compiler_bg.wasm` embedded directly—no Node.js installation is required.
+- **Windows `web` / `block-studio` `.zip` archives** include a standalone `.exe` launcher (`globalpulse-web.exe` / `globalpulse-block-studio.exe`) alongside the Next.js standalone `app/` folder. Keep `app/` next to the `.exe`.
+- **Android `arm64` `.tar.gz` bundles** are pure JS + WASM (zero glibc binaries, zero `node_modules` install, zero root/proot). Launchers pass `--optimize-for-size` directly to `node` and set per-app `--max-old-space-size` defaults via `NODE_OPTIONS` (overridable in env). They run directly on Termux with `pkg install nodejs-lts` (or any Linux arm64 host with Node.js >= 20).
+- **Mobile APK** is built with `expo prebuild --platform android --clean` and Gradle `assembleRelease`. When `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` secrets are configured, the APK is signed with that keystore; otherwise Expo's default debug-signed release APK is produced for immediate sideloading.
+
+### 4.2 Optional Repository Variables & Secrets
+
+- `EXPO_PUBLIC_API_URL` (variable): API base URL baked into the mobile APK (falls back to `NEXT_PUBLIC_API_URL`, then `http://localhost:4000`).
+- `NEXT_PUBLIC_API_URL` / `MCP_BASE_URL` (variables): Public URLs baked into `web` and `block-studio` Next.js bundles.
+- `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` (secrets): Optional production release signing keystore for the Android APK.
+
+### 4.3 Local Release Builds
+
+```bash
+pnpm run release:build     # Build both win32-x64 (on Windows) and android-arm64 artifacts
+pnpm run release:win       # Windows x64 only
+pnpm run release:android   # Android arm64 portable bundles only
+```
+
+Outputs are written to `dist/releases/`.
+
+### 4.4 Single-Port All-in-One Deployment
+
+`globalpulse-server-android-arm64.tar.gz` and `globalpulse-server-win32-x64.zip` run the entire platform in one low-RAM process. It honours injected `PORT` and `HOST` environment variables and routes every surface through that single URL (`SINGLE_PORT=true`, default):
+
+- `/` → Static Web Portal (`static-web/`)
+- `/studio/` → Static Block Studio (`static-studio/`, built with `basePath: '/studio'`)
+- `/api/*`, `/graphql`, `/graphiql`, `/health`, `/docs/*`, `/.well-known/*`, `/oauth/*`, `/rss.xml`, `/atom.xml`, `/sitemap.xml`, `/feeds/*` → API Gateway
+- `/mcp`, `/mcp/*`, `/messages`, `/sse` → MCP Server
+- In-process background worker (no port)
+
+Set `SINGLE_PORT=false` if you need separate ports (`PORT`, `MCP_PORT`, `WEB_PORT`, `STUDIO_PORT`).

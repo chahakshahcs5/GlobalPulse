@@ -43,6 +43,8 @@ export interface BlockPreviewFrameProps {
   renderKey?: string;
 }
 
+const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/$/, '');
+
 export function BlockPreviewFrame({
   block,
   theme,
@@ -107,7 +109,7 @@ export function BlockPreviewFrame({
     <iframe
       ref={frameRef}
       title={label}
-      src="/preview"
+      src={`${BASE_PATH}/preview`}
       scrolling="no"
       onLoad={sendRender}
       style={{
