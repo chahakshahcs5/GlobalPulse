@@ -802,12 +802,18 @@ importers:
       '@ai-news/auth':
         specifier: workspace:*
         version: link:../auth
+      '@ai-news/block-renderer':
+        specifier: workspace:*
+        version: link:../block-renderer
       '@ai-news/block-studio':
         specifier: workspace:*
         version: link:../block-studio
       '@ai-news/database':
         specifier: workspace:*
         version: link:../database
+      '@ai-news/media':
+        specifier: workspace:*
+        version: link:../media
       '@ai-news/observability':
         specifier: workspace:*
         version: link:../observability
